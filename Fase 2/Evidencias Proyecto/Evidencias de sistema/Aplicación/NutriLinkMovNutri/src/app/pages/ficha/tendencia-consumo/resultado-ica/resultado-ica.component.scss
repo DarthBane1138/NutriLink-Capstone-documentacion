@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  text-align: center;
+}
+
+.resultado-sub {
+  margin: 0;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.resultado-medidor {
+  display: block;
+  margin: 1rem auto 0.75rem;
+}
+
+.resultado-medidor-fondo {
+  stroke: var(--nl-separador);
+}
+
+.resultado-puntaje {
+  margin: 0;
+  color: var(--ion-color-primary);
+  font-size: 3rem;
+  font-weight: bold;
+  line-height: 1.1;
+}
+
+.resultado-categoria {
+  margin: 0.5rem 0 1rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.95rem;
+}
+
+// La alerta de la web, en rojo
+.resultado-alerta {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ion-color-danger);
+  border-radius: 8px;
+  background: rgba(var(--ion-color-danger-rgb), 0.1);
+  color: var(--ion-color-danger);
+  font-size: 0.9rem;
+  text-align: left;
+}

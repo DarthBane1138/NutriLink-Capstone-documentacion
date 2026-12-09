@@ -1,0 +1,52 @@
+// Como los tiempos de comida de la ventana, con las tarjetas del Registro de 24 horas
+.especialidad {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--nl-separador);
+}
+
+h3 {
+  margin: 0 0 0.5rem;
+  color: var(--ion-color-primary);
+  font-size: 1.05rem;
+  font-weight: bold;
+}
+
+.especialidad-tarjeta {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-borde);
+  border-radius: 8px;
+}
+
+.especialidad-titulo {
+  margin: 0 0 0.25rem;
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+// El nombre a la izquierda y el valor a la derecha. Un valor largo baja de línea.
+.especialidad-par {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.15rem 0;
+  font-size: 0.9rem;
+
+  span {
+    color: var(--nl-texto-suave);
+  }
+
+  strong {
+    color: var(--ion-color-primary);
+    font-weight: normal;
+    text-align: right;
+  }
+}
+
+.especialidad-indicaciones {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  white-space: pre-line;
+}

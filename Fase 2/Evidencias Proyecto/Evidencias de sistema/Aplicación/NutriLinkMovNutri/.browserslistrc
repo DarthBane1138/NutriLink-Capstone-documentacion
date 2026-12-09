@@ -1,0 +1,9 @@
+# Navegadores para los que se genera el CSS y el JS. La misma lista de NutriLinkMov.
+# No acortarla: solo con Chrome, la compilación de producción dejó la app en blanco (30-10-2026).
+
+Chrome >=79
+ChromeAndroid >=79
+Firefox >=70
+Edge >=79
+Safari >=14
+iOS >=14

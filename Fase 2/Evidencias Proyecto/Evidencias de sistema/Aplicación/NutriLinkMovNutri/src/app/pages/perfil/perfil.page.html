@@ -1,0 +1,65 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <ion-title>Perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="cargando" class="perfil-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+
+  <div *ngIf="mensajeError" class="perfil-estado">
+    <p>{{ mensajeError }}</p>
+    <ion-button fill="outline" (click)="cargarPerfil()">Reintentar</ion-button>
+  </div>
+
+  <ng-container *ngIf="datos.length > 0">
+    <div class="perfil-foto">
+      <img *ngIf="foto; else sinFoto" [src]="foto" alt="Foto de perfil" />
+      <ng-template #sinFoto>
+        <ion-icon name="person-circle" aria-hidden="true"></ion-icon>
+      </ng-template>
+    </div>
+
+    <ion-card class="perfil-tarjeta">
+      <ion-card-header>
+        <ion-card-title>Mis datos</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="full">
+          <ion-item *ngFor="let dato of datos">
+            <ion-icon [name]="dato.icono" slot="start" aria-hidden="true"></ion-icon>
+            <ion-label class="ion-text-wrap">
+              <p>{{ dato.titulo }}</p>
+              <h3>{{ dato.valor }}</h3>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </ng-container>
+
+  <!-- Fuera de las condiciones de arriba: el modo se puede cambiar aunque el perfil no cargue -->
+  <ion-card class="perfil-tarjeta">
+    <ion-card-header>
+      <ion-card-title>Apariencia</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="none">
+        <ion-item>
+          <ion-icon name="moon-outline" slot="start" aria-hidden="true"></ion-icon>
+          <ion-toggle [checked]="tema.modoOscuro" (ionChange)="cambiarModo($event)">Modo oscuro</ion-toggle>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Fuera de las condiciones de arriba: se puede cerrar sesión aunque el perfil no cargue -->
+  <div class="perfil-sesion">
+    <p *ngIf="finDeSesion">Tu sesión vence a las {{ finDeSesion | date: 'HH:mm' }}.</p>
+    <ion-button color="danger" (click)="confirmarCierreDeSesion()">Cerrar sesión</ion-button>
+  </div>
+</ion-content>
+
+<app-nav-bar activa="perfil"></app-nav-bar>

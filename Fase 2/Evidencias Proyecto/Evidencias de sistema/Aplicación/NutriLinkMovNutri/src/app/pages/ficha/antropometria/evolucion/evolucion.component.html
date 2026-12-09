@@ -1,0 +1,31 @@
+<!-- La web oculta los gráficos sin datos; aquí se dice por qué falta cada uno -->
+<p *ngIf="serie.fechas.length === 0" class="evolucion-ayuda">No hay registros antropométricos.</p>
+
+<!-- Los lienzos están siempre en la página: chart.js los necesita para dibujar, aunque se oculten -->
+<div [class.evolucion-oculto]="serie.fechas.length === 0">
+  <!-- Los títulos de la web -->
+  <p class="evolucion-titulo">IMC (kg/m²)</p>
+  <div class="evolucion-lienzo">
+    <canvas #lienzoImc aria-label="Evolución del IMC"></canvas>
+  </div>
+
+  <p class="evolucion-titulo">Peso (kg)</p>
+  <div class="evolucion-lienzo">
+    <canvas #lienzoPeso aria-label="Evolución del peso"></canvas>
+  </div>
+
+  <p class="evolucion-titulo">% Grasa corporal</p>
+  <div *ngIf="cargandoGrasa" class="evolucion-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+  <div *ngIf="errorGrasa" class="evolucion-estado">
+    <p>{{ errorGrasa }}</p>
+    <ion-button fill="outline" size="small" (click)="cargarGrasa()">Reintentar</ion-button>
+  </div>
+  <p *ngIf="!cargandoGrasa && !errorGrasa && !hayGrasa" class="evolucion-ayuda">
+    El % de grasa necesita los cuatro pliegues: tricipital, subescapular, suprailíaco y bicipital.
+  </p>
+  <div class="evolucion-lienzo" [class.evolucion-oculto]="!hayGrasa">
+    <canvas #lienzoGrasa aria-label="Evolución del porcentaje de grasa"></canvas>
+  </div>
+</div>

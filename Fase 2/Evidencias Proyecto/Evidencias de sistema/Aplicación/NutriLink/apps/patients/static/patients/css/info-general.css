@@ -1,0 +1,257 @@
+:root {
+    font-size: 16px;
+    --primary-color: #173b4c;
+    --secondary-color: #3f5c69;
+    --accent-color: #62f485;
+    --text-color: #000000;
+    --light-text: #747474;
+    --white: #ffffff;
+    --save: #03d435;
+}
+
+/* Tooltip */
+.tooltip-container {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+  }
+  
+  .tooltip-container .tooltip-text {
+    visibility: hidden;
+    background-color: var(--light-text);
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 6px 10px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%; /*encima */
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-size: 12px;
+    max-width: 200px;
+    white-space: normal;
+    word-wrap: break-word;
+  }
+  
+  .tooltip-container .tooltip-text::after {
+    content: '';
+    position: absolute;
+    top: 100%; /* debajo del tooltip */
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 5px;
+    border-style: solid;
+    border-color: #333 transparent transparent transparent;
+  }
+  
+  .tooltip-container:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+  }
+  
+.info-icon {
+    font-style: normal;
+    font-weight: bold;
+    font-size: 14px;
+    color: #4a90e2;
+    margin-left: 10px;
+}
+
+.patient-form-container {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    margin-top: 2%;
+    margin-bottom: 5%;
+    padding: 0;
+    max-width: 100%; /* límite máximo*/
+    width: 100%;
+}
+
+.card-info {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 25px;
+    flex: 2;
+}
+
+/* Columna derecha: apila credenciales y exámenes para que el segundo
+   caiga en el hueco bajo el primero y no en una fila nueva */
+.columna-derecha {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    width: 100%;
+    max-width: 350px;
+    margin-left: auto; /* Empuja hacia la derecha */
+    margin-right: 0; /* Alinea con el borde derecho */
+}
+
+.card-credenciales {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 25px;
+    width: 100%;
+    max-width: 350px;
+    margin-top: 0;
+    margin-left: auto; /* Empuja hacia la derecha */
+    margin-right: 0; /* Alinea con el borde derecho */
+}
+
+.card-examenes {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 25px;
+    width: 100%;
+    max-width: 480px;
+}
+
+/* Clase propia y no .btn-update: info-general.js engancha el guardado de
+   antecedentes con querySelector('.btn-update'), que toma el primero del DOM */
+.btn-examenes {
+    background: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 12px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+}
+
+.btn-examenes:hover {
+    background: var(--save);
+}
+
+.card-title {
+    color: var(--text-color);
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+.subtext {
+    color: var(--light-text);
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+    display: block;
+}
+
+
+.form-compact {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.form-group {
+    margin-bottom: 0;
+}
+
+.full-width {
+    grid-column: span 3;
+}
+
+.two-columns {
+    grid-column: span 2;
+}
+
+.form-label {
+    font-weight: 500;
+    color: var(--secondary-color);
+    margin-bottom: 8px;
+}
+
+.form-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 0.85rem;
+    box-sizing: border-box;
+}
+
+textarea.form-input {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 20px 0 10px 0;
+    color: var(--text-color);
+}
+
+.btn-update {
+    background: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 12px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.btn-update:hover {
+    background: var(--save);
+}
+
+
+.btn-register {
+    background: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 12px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.btn-register:hover {
+    background: var(--save);
+}
+
+.credential-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.credential-form .form-group {
+    width: 100%;
+}
+
+@media (max-width: 1200px) {
+    .card-info {
+        max-width: 100%;
+    }
+    .columna-derecha {
+        max-width: 100%;
+        margin-left: 0;
+    }
+    .card-credenciales {
+        max-width: 100%;
+        margin-left: 0;
+    }
+    .form-compact {
+        grid-template-columns: 1fr 1fr;
+    }
+    .full-width, .two-columns {
+        grid-column: span 2;
+    }
+}

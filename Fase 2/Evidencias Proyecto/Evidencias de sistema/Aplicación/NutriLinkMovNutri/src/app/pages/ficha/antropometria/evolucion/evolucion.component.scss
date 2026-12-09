@@ -1,0 +1,31 @@
+.evolucion-ayuda {
+  margin: 0 0 0.75rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.evolucion-titulo {
+  margin: 0 0 0.5rem;
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+// chart.js toma el tamaño de este contenedor
+.evolucion-lienzo {
+  position: relative;
+  height: 13rem;
+  margin-bottom: 1.25rem;
+}
+
+.evolucion-estado {
+  padding: 0.5rem 0 1rem;
+  text-align: center;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.evolucion-oculto {
+  display: none;
+}

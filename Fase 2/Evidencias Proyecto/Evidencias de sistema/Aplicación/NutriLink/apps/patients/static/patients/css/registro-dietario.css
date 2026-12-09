@@ -1,0 +1,636 @@
+:root {
+  font-size: 16px;
+  --primary-color: #173b4c;
+  --secondary-color: #3f5c69;
+  --accent-color: #62f485;
+  --text-color: #000000;
+  --light-text: #747474;
+  --white: #ffffff;
+  --shadow: #d1d0d057;
+  --border-color: #e0e0e0;
+  --input-background: var(--white);
+  --input-border: #ced4da;
+  --danger-color: #dc3545;
+  --danger-hover-color: #c82333;
+}
+
+.registro-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.25rem;
+}
+
+.registro-help-btn {
+  align-items: center;
+  background: var(--white);
+  border: 2px solid var(--primary-color);
+  border-radius: 50%;
+  color: var(--primary-color);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 1.15rem;
+  font-weight: 700;
+  height: 38px;
+  justify-content: center;
+  line-height: 1;
+  transition: background 0.2s, color 0.2s;
+  width: 38px;
+}
+
+.registro-help-btn:hover,
+.registro-help-btn:focus {
+  background: var(--primary-color);
+  color: var(--white);
+  outline: none;
+}
+
+.registro-help-modal .modal-title {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.registro-help-body h6 {
+  color: var(--primary-color);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  margin-top: 1.1rem;
+}
+
+.registro-help-body h6:first-of-type {
+  margin-top: 0;
+}
+
+.registro-help-body p,
+.registro-help-body li {
+  color: var(--secondary-color);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.registro-help-body ul,
+.registro-help-body ol {
+  margin-bottom: 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.registro-help-modal .btn-modal-help {
+  margin-top: 0;
+  min-width: 140px;
+}
+
+/* Estilos generales para la página de registro dietario */
+.registro-dietario-content {
+  padding: 20px;
+}
+
+.registro-dietario-content h2 {
+  color: var(--primary-color);
+  margin-bottom: 1.5em;
+  font-size: 1.6rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.5em;
+}
+
+.registro-dietario-content h3 {
+  color: var(--secondary-color);
+  margin-top: 1.8em;
+  margin-bottom: 0.8em;
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+/* Contenedor de la tabla de registro */
+.registro-tabla-container {
+  margin-bottom: 20px;
+  overflow-x: auto; /* Para tablas anchas en móviles */
+  background-color: var(--white);
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+/* Tabla de registro de comidas */
+.registro-tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.registro-tabla th,
+.registro-tabla td {
+  border: 1px solid var(--border-color);
+  padding: 10px 8px;
+  text-align: left;
+  font-size: 0.9rem;
+  vertical-align: middle;
+}
+
+.registro-tabla th {
+  background-color: #f8f9fa;
+  color: var(--secondary-color);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Inputs y selects dentro de la tabla */
+.input-tabla,
+.select-tabla {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  background-color: var(--input-background);
+  color: var(--text-color);
+  font-size: 0.85rem;
+  box-sizing: border-box;
+  min-width: 80px;
+}
+
+.input-tabla[type="time"] {
+  min-width: 110px; /* Suficiente para HH:MM AM/PM o 24h */
+}
+.input-tabla[type="text"] { /* Para Medida Equivalente */
+  min-width: 140px;
+}
+.select-tabla { /* Para Tiempo Comida y Alimento */
+  min-width: 150px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23333' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7em top 50%;
+  background-size: 0.9em auto;
+  padding-right: 2.5em;
+}
+
+.input-tabla.input-numero { /* Para Porciones, Gr, Kcal */
+  width: 75px;
+  min-width: 60px;
+  text-align: right;
+}
+.input-tabla.input-numero::-webkit-outer-spin-button,
+.input-tabla.input-numero::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.input-tabla.input-numero[type=number] {
+  -moz-appearance: textfield; /* Firefox */
+}
+
+.input-tabla:focus,
+.select-tabla:focus {
+  border-color: var(--primary-color);
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(23, 59, 76, 0.25);
+}
+
+/* Botones de acciones para la tabla y página */
+.acciones-tabla {
+  margin-top: 5px; /* Más pegado a la tabla */
+  margin-bottom: 25px;
+  display: flex;
+  gap: 10px;
+}
+
+/* Estilos para botones (reutilizando y adaptando de minuta.css) */
+.button-primary,
+.button-secondary,
+.button-eliminar-fila {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  text-align: center;
+  line-height: 1.5; /* Para mejor alineación vertical del texto */
+}
+
+.button-primary {
+  background-color: var(--primary-color);
+  color: var(--white);
+}
+.button-primary:hover:not(:disabled) {
+  background-color: var(--secondary-color);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}
+
+.button-secondary {
+  background-color: var(--secondary-color);
+  color: var(--white);
+}
+.button-secondary:hover:not(:disabled) {
+  background-color: var(--primary-color);
+}
+
+.button-eliminar-fila {
+  background-color: var(--danger-color);
+  color: var(--white);
+}
+.button-eliminar-fila:hover:not(:disabled) {
+  background-color: var(--danger-hover-color);
+}
+
+.button-primary:disabled,
+.button-secondary:disabled,
+.button-eliminar-fila:disabled {
+  background-color: #adb5bd;
+  color: #6c757d;
+  cursor: not-allowed;
+  box-shadow: none;
+  border-color: #adb5bd;
+}
+
+/* Sección de Notas */
+.notas-registro-container {
+  margin-bottom: 25px;
+  background-color: var(--white);
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+.textarea-notas {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 5px;
+  background-color: var(--input-background);
+  color: var(--text-color);
+  font-size: 0.9rem;
+  box-sizing: border-box;
+  min-height: 100px;
+  resize: vertical;
+}
+.textarea-notas:focus {
+  border-color: var(--primary-color);
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(23, 59, 76, 0.25);
+}
+
+/* Sección de Adecuación de la Dieta */
+.adecuacion-dieta-registro-container {
+  background-color: var(--white);
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px var(--shadow);
+  margin-bottom: 25px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) { /* Ajustado breakpoint para tabletas */
+    .registro-tabla th,
+    .registro-tabla td {
+        font-size: 0.85rem;
+        padding: 8px 6px;
+    }
+    .select-tabla, .input-tabla[type="text"] {
+        min-width: 120px; /* Reducir min-width en pantallas más pequeñas */
+    }
+}
+
+@media (max-width: 768px) {
+  .registro-dietario-content h2 {
+    font-size: 1.4rem;
+  }
+  .registro-dietario-content h3 {
+    font-size: 1.1rem;
+  }
+  .registro-tabla th,
+  .registro-tabla td {
+    font-size: 0.8rem;
+    padding: 8px 4px;
+  }
+
+  .input-tabla,
+  .select-tabla {
+    font-size: 0.8rem;
+    padding: 6px 8px;
+  }
+  .select-tabla {
+    min-width: 100px;
+    padding-right: 2em; /* Ajustar padding para flecha */
+  }
+  .input-tabla.input-numero {
+    width: 60px;
+    min-width: 50px;
+  }
+
+  .button-primary,
+  .button-secondary {
+    font-size: 0.9rem;
+    padding: 8px 15px;
+  }
+  .acciones-tabla {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .acciones-pagina {
+    text-align: center !important; /* Forzar centrado en móviles */
+  }
+  .acciones-pagina .button-primary {
+    width: 100%;
+    max-width: 280px; /* Para que no ocupe todo el ancho en pantallas muy chicas pero sí sea grande */
+  }
+}
+
+.tiempo-comida-block {
+      background-color: var(--white);
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px var(--shadow);
+      margin-bottom: 25px;
+      border: 1px solid var(--border-color);
+    }
+.tiempo-comida-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 15px;
+  flex-wrap: wrap; /* Para responsividad */
+}
+.tiempo-comida-header label {
+  font-weight: 500;
+  color: var(--secondary-color);
+}
+.select-tiempo-comida-block, .input-hora-block {
+  padding: 8px 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  background-color: var(--input-background);
+}
+.select-tiempo-comida-block { min-width: 180px; }
+.input-hora-block { min-width: 120px; }
+
+.alimentos-tabla-block { /* La tabla de alimentos dentro de un bloque */
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 15px;
+}
+.alimentos-tabla-block th, .alimentos-tabla-block td {
+  border: 1px solid var(--border-color);
+  padding: 10px 8px;
+  text-align: left;
+  font-size: 0.9rem;
+  vertical-align: middle;
+}
+.alimentos-tabla-block th {
+  background-color: #f8f9fa;
+  color: var(--secondary-color);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.acciones-bloque {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.registro-selector-container{
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.adecuacion-table {
+  max-width: 700px;
+  border-collapse: collapse;
+  font-size: 0.9rem; 
+  margin-left: auto;
+  margin-right: auto;
+}
+.adecuacion-table th, .adecuacion-table td {
+    border: 1px solid var(--border-color);
+    padding: 8px 10px;
+    text-align: left;
+}
+.adecuacion-table th {
+    background-color: #f8f9fa;
+    color: var(--secondary-color);
+    font-weight: 600;
+}
+.adecuacion-table td:nth-child(2), 
+.adecuacion-table td:nth-child(3) { 
+    text-align: right;
+    font-weight: 500;
+}
+/* Alineación para las celdas de datos numéricos */
+.adecuacion-table td[data-consumido], 
+.adecuacion-table td[data-requerimiento],
+.adecuacion-table td[data-adecuacion] { 
+    text-align: right;
+    font-weight: 500;
+}
+#adecuacion-status {
+    font-style: italic;
+    margin-top: 5px;
+    font-size: 0.9em;
+    color: var(--light-text);
+}
+
+.alimentos-tabla-block td:first-child { 
+}
+
+.input-filtro-alimento {
+    width: 100%; /* Ocupa el ancho de la celda */
+    margin-bottom: 4px; /* Espacio entre el filtro y el select */
+    box-sizing: border-box; /* Para que el padding no afecte el ancho total */
+}
+
+.select-alimento {
+    width: 100%; /* Ocupa el ancho de la celda */
+    box-sizing: border-box;
+}
+
+.cell-alimento-filterable {
+    /* Esta clase se añade a la <td> que contiene el filtro y el select */
+    /* Podrías querer usar display: flex; flex-direction: column; si los quieres uno encima del otro */
+    min-width: 200px; /* O el ancho que necesites para el buscador y select */
+}
+
+.alimento-searchable-dropdown {
+    position: relative; /* Para posicionar el panel desplegable */
+    display: inline-block; /* O block, según tu layout */
+    width: 200px; /* O un ancho específico */
+}
+
+.alimento-dropdown-button {
+    /* Estilo para que parezca un select o botón */
+    padding: 8px 10px;
+    border: 1px solid var(--input-border);
+    border-radius: 4px;
+    background-color: var(--input-background);
+    color: var(--text-color);
+    font-size: 0.85rem; /* Ajusta según .select-tabla */
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    display: flex; /* Para alinear texto y posible ícono de flecha */
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+}
+.alimento-dropdown-button::after { /* Flecha del dropdown */
+    content: '▼'; /* O un SVG */
+    font-size: 0.7em;
+    margin-left: 5px;
+}
+
+
+.alimento-dropdown-panel {
+    display: none;
+    position: fixed;
+    flex-direction: column;
+    background-color: white;
+    border: 1px solid #ccc;
+    z-index: 2000;
+    width: 320px;
+    max-height: 320px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+.alimento-dropdown-panel.visible {
+    display: flex;
+}
+
+.alimento-dropdown-panel .input-filtro-alimento-panel {
+    width: 100%;
+    flex: 0 0 auto;
+    margin-bottom: 8px;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    border: 1px solid var(--input-border);
+    border-radius: 3px;
+}
+
+.alimento-dropdown-panel .alimento-options-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.alimento-dropdown-panel .alimento-option-item {
+    padding: 6px 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.alimento-dropdown-panel .alimento-option-item:hover,
+.alimento-dropdown-panel .alimento-option-item.selected-item,
+.alimento-dropdown-panel .alimento-option-item.activo {
+    background-color: #e7f1ff;
+}
+.alimento-dropdown-panel .no-results {
+    padding: 6px 8px;
+    font-style: italic;
+    color: #777;
+}
+
+.grafico-adecuacion-container {
+      border: 1px solid #e0e0e0;
+      padding: 15px;
+      border-radius: 8px;
+      background-color: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+      min-height: 300px; /* Para que tenga algo de altura mientras carga o si no hay datos */
+    }
+.grafico-adecuacion-container p { /* Estilo para mensajes dentro del gráfico */
+    text-align: center;
+    padding-top: 20px;
+    color: #666;
+}
+
+.plotly-graph-container {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.plotly-graph-container.plotly-loaded {
+    opacity: 1;
+}
+
+.plotly-graph-loading, .plotly-graph-error {
+    padding: 20px;
+    text-align: center;
+    background: #f5f5f5;
+    border-radius: 4px;
+    margin: 10px 0;
+}
+
+.plotly-graph-error p {
+    color: #dc3545;
+    margin-bottom: 10px;
+}
+
+.plotly-graph-error button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.scrollable-table-x {
+  overflow-x: auto;
+  width: 100%;
+}
+.alimentos-tabla-block {
+  min-width: 1400px; /* Ajusta según la cantidad de columnas */
+}
+
+.button-nuevo-alimento {
+    background-color: #28a745; /* Verde, por ejemplo */
+    color: white;
+    border: none;
+    padding: 5px 8px; /* Ajustar tamaño */
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8em; /* Más pequeño */
+}
+.button-nuevo-alimento:hover {
+    background-color: #218838;
+}
+.button-nuevo-alimento i,
+.button-eliminar-alimento i { /* Para que los iconos se vean bien sin texto */
+    margin-right: 0 !important; 
+}
+
+/* Si los botones de acción de la fila se ven muy grandes con solo iconos */
+ .alimentos-tabla-block .button-eliminar-fila, 
+ .alimentos-tabla-block .button-nuevo-alimento {
+     padding: 0.25rem 0.5rem; /* Más pequeño */
+     font-size: 0.875rem; /* Ligeramente más pequeño */
+     line-height: 1.5;
+ }
+ .alimentos-tabla-block .button-eliminar-fila i,
+ .alimentos-tabla-block .button-nuevo-alimento i {
+     pointer-events: none; /* Para que el click vaya al botón */
+ }
+
+ /* Estilos para el modal de agregar alimento (copiados de bdcrud.css o adaptados) */
+ #agregarAlimentoModal .modal-header.background {
+     background-color: var(--primary-color, #007bff); /* Ajusta el color primario */
+     color: white;
+ }
+ #agregarAlimentoModal .modal-header .btn-close { /* Si usas el btn-close de bootstrap 5 */
+     filter: invert(1) grayscale(100%) brightness(200%); /* Para hacerlo blanco */
+ }
+ #agregarAlimentoModal .section-title {
+     font-size: 1.1rem;
+     color: var(--secondary-color, #333);
+     border-bottom: 1px solid #eee;
+     padding-bottom: 0.5rem;
+     margin-bottom: 1rem;
+ }

@@ -1,0 +1,121 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/ficha/' + idPaciente"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Requerimientos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="cargando && !cargado" class="requerimientos-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+
+  <div *ngIf="mensajeError" class="requerimientos-estado">
+    <p>{{ mensajeError }}</p>
+    <ion-button fill="outline" (click)="cargar()">Reintentar</ion-button>
+  </div>
+
+  <ng-container *ngIf="cargado">
+    <div class="requerimientos-paciente">
+      <h2>{{ nombre }}</h2>
+      <p *ngIf="reglas">{{ reglas.edadTexto }}</p>
+    </div>
+
+    <ion-accordion-group [multiple]="true" [value]="abiertasAlEntrar">
+
+      <ion-accordion value="actividad">
+        <ion-item slot="header">
+          <ion-label>Actividad física</ion-label>
+        </ion-item>
+        <div slot="content" class="requerimientos-seccion">
+          <!-- Como la web: se guarda al elegirlo, sin botón -->
+          <ion-select class="requerimientos-campo" label="Actividad física" labelPlacement="stacked" fill="outline" interface="popover"
+            [disabled]="guardandoActividad || niveles.length === 0" [ngModel]="idNivel" (ngModelChange)="elegirNivel($event)">
+            <ion-select-option [value]="null">Seleccione una opción</ion-select-option>
+            <ion-select-option *ngFor="let nivel of niveles" [value]="nivel.id_actividad_fisica">{{ nivel.descripcion }}</ion-select-option>
+          </ion-select>
+          <!-- Los textos de la web -->
+          <p *ngIf="niveles.length === 0" class="requerimientos-ayuda">No se pudieron cargar los niveles</p>
+          <p *ngIf="!actividadObligatoria" class="requerimientos-ayuda">Opcional en menores de 2 años.</p>
+          <p class="requerimientos-ayuda">El nivel se guarda al elegirlo.</p>
+        </div>
+      </ion-accordion>
+
+      <!-- Sin fecha de nacimiento no se sabe qué requerimiento corresponde -->
+      <p *ngIf="!reglas" class="requerimientos-ayuda requerimientos-sin-edad">
+        Falta la fecha de nacimiento del paciente: sin ella no se puede elegir el requerimiento.
+      </p>
+
+      <!-- 18 años o más, como la web -->
+      <ng-container *ngIf="esAdulto && reglas">
+        <ion-accordion value="macronutrientes">
+          <ion-item slot="header">
+            <ion-label>Porcentaje de macronutrientes</ion-label>
+          </ion-item>
+          <div slot="content" class="requerimientos-seccion">
+            <app-requerimiento-adulto [idPaciente]="idPaciente" [sexo]="sexo" [edad]="reglas.edad" [medidasDeHoy]="medidasDeHoy"
+              [idNivel]="idNivelGuardado" (calculado)="cargarTabla()"></app-requerimiento-adulto>
+          </div>
+        </ion-accordion>
+
+        <!-- La tabla de la web: el último requerimiento guardado -->
+        <ion-accordion value="tabla">
+          <ion-item slot="header">
+            <ion-label>Requerimientos nutricionales</ion-label>
+          </ion-item>
+          <div slot="content" class="requerimientos-seccion">
+            <div *ngIf="cargandoTabla" class="requerimientos-estado-seccion">
+              <ion-spinner name="circular"></ion-spinner>
+            </div>
+            <div *ngIf="errorTabla" class="requerimientos-estado-seccion">
+              <p>{{ errorTabla }}</p>
+              <ion-button fill="outline" size="small" (click)="cargarTabla()">Reintentar</ion-button>
+            </div>
+            <ng-container *ngIf="!cargandoTabla && !errorTabla">
+              <!-- El texto de la web -->
+              <p *ngIf="!requerimiento" class="requerimientos-ayuda">No hay requerimientos guardados.</p>
+              <ng-container *ngIf="requerimiento">
+                <p class="requerimientos-fecha">Registro del {{ fechaTabla }}</p>
+                <div class="requerimientos-tarjeta">
+                  <p *ngFor="let fila of filasTabla" class="requerimientos-par">
+                    <span>{{ fila.nombre }}</span>
+                    <strong>{{ fila.valor }}</strong>
+                  </p>
+                </div>
+              </ng-container>
+            </ng-container>
+          </div>
+        </ion-accordion>
+      </ng-container>
+
+      <!-- Menor de 18, como la web -->
+      <ng-container *ngIf="reglas?.esMenor18">
+        <ion-accordion value="requerimiento">
+          <ion-item slot="header">
+            <ion-label>Requerimiento</ion-label>
+          </ion-item>
+          <div slot="content" class="requerimientos-seccion">
+            <app-requerimiento-pediatrico [idPaciente]="idPaciente" [sexo]="sexo" [fechaNacimiento]="fechaNacimiento"
+              [hayMedidasDeHoy]="medidasDeHoy !== null" [idNivel]="idNivelGuardado" [valorNaf]="valorNafGuardado"
+              [actividadObligatoria]="actividadObligatoria" [embarazada]="embarazada" [calculoDeHoy]="calculoDeHoy"
+              (calculado)="requerimientoCalculado($event)"></app-requerimiento-pediatrico>
+          </div>
+        </ion-accordion>
+
+        <!-- Menores de 2 años, como la web -->
+        <ion-accordion *ngIf="reglas?.esMenor2" value="formula">
+          <ion-item slot="header">
+            <ion-label>Prescripción de fórmula</ion-label>
+          </ion-item>
+          <div slot="content" class="requerimientos-seccion">
+            <app-prescripcion-formula [idPaciente]="idPaciente" [hayRequerimientoDeHoy]="calculoDeHoy !== null"
+              [versionRequerimiento]="versionRequerimiento"></app-prescripcion-formula>
+          </div>
+        </ion-accordion>
+      </ng-container>
+
+    </ion-accordion-group>
+  </ng-container>
+</ion-content>

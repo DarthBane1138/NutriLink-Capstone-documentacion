@@ -1,0 +1,171 @@
+{% extends 'basePerfil.html' %}
+{% load static %}
+{% block title %}Minuta{% endblock %}
+
+{% block perfilcontent %}
+<!-- Incluir html2pdf.js desde un CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- CDN Flaticon (icons)-->
+<link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.1.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
+
+
+<div class="minuta-creation-content patient-content mb-5">
+<div class="minuta-toolbar">
+    <button type="button" class="minuta-help-btn" data-bs-toggle="modal" data-bs-target="#modalAyudaIndicaciones" aria-label="¿Cómo usar esta sección?" title="¿Cómo usar esta sección?">?</button>
+</div>
+<div class="minuta-selector-container" style="margin-bottom: 20px;">
+    <label for="minuta-date-selector" style="color: #173b4c; font-weight: bold;">Seleccionar minutas anteriores:</label>
+    <select id="minuta-date-selector" class="minuta-date-selector" style="padding: 8px; border: 1px solid #173b4c; border-radius: 4px;">
+      <option value="" selected disabled>Cargando fechas disponibles...</option>
+    </select>
+</div>
+
+<div id="panelAlimentosRenal" class="card-info renal-card mb-4" hidden>
+    <h1 class="card-title mb-2">Alimentos a considerar en Enfermedad Renal</h1>
+    <span class="subtext">Sodio, potasio y fósforo de la tabla de alimentos, por 100 g. El fósforo inorgánico no se marca</span>
+    <div class="row g-3 align-items-end mt-1">
+        <div class="col-md-3">
+            <label class="form-label" for="filtroMineral">Mostrar</label>
+            <select class="form-select" id="filtroMineral">
+                <option value="">Todos</option>
+                <option value="sodio">Altos en sodio</option>
+                <option value="potasio">Altos en potasio</option>
+                <option value="fosforo">Altos en fósforo</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="button" class="btn-update" id="btnBuscarAlimentos">BUSCAR</button>
+        </div>
+    </div>
+    <table class="table table-sm renal-table mt-3">
+        <thead>
+            <tr>
+                <th>Alimento</th>
+                <th>Porción (g)</th>
+                <th>Na / 100 g</th>
+                <th>K en porción</th>
+                <th>P en porción</th>
+                <th>Alto en</th>
+            </tr>
+        </thead>
+        <tbody id="tablaAlimentos"><tr><td colspan="6" class="text-muted">Pulse buscar para clasificar los alimentos</td></tr></tbody>
+    </table>
+</div>
+
+  <div id="adecuacion-minuta-section" style="margin-bottom: 25px; background-color: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #e0e0e0;">
+    <h3 style="color: #173b4c; text-align: center; margin-bottom: 15px; border-bottom: 2px solid #62f485; padding-bottom: 8px;">Resumen de Adecuación de Minuta Actual</h3>
+    <table id="tabla-adecuacion" class="adecuacion-table" style="width: 100%; border-collapse: collapse; margin: 0 auto;">
+        <thead>
+            <tr style="background-color: #173b4c; color: white;">
+                <th style="padding: 10px; text-align: left;">Componente</th>
+                <th style="padding: 10px; text-align: center;">Porcentaje de Adecuación</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 10px; font-weight: bold;">Calórico</td>
+                <td id="adecuacion-calorico" style="padding: 10px; text-align: center;">- %</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 10px; font-weight: bold;">Proteínas</td>
+                <td id="adecuacion-proteinas" style="padding: 10px; text-align: center;">- %</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 10px; font-weight: bold;">Carbohidratos</td>
+                <td id="adecuacion-carbohidratos" style="padding: 10px; text-align: center;">- %</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px; font-weight: bold;">Lípidos</td>
+                <td id="adecuacion-lipidos" style="padding: 10px; text-align: center;">- %</td>
+            </tr>
+        </tbody>
+    </table>
+    <div id="adecuacion-status" style="font-style: italic; margin-top: 15px; font-size: 0.9em; text-align: center; color: #173b4c;">Cargando datos de adecuación...</div>
+</div>
+
+    <h2 style="color: #173b4c; text-align: center; margin: 25px 0; border-bottom: 2px solid #62f485; padding-bottom: 10px;">Porciones por tiempo de comida</h2>
+
+    <script type="text/javascript">
+      const PACIENTE_ID_FROM_DJANGO = JSON.parse('{{ paciente.id_paciente|escapejs }}');
+      const PACIENTE_EMAIL_FROM_DJANGO = JSON.parse('{% if paciente_email %}"{{ paciente_email|escapejs }}"{% else %}null{% endif %}');
+      const PACIENTE_NOMBRE_COMPLETO_FROM_DJANGO = JSON.parse('{% if paciente.nombre_completo %}"{{ paciente.nombre_completo|escapejs }}"{% else %}null{% endif %}');
+      const minutaDateSelector = document.getElementById('minuta-date-selector');
+    </script>    
+
+    <div id="meal-times-container" style="margin: 20px 0;">
+        <!-- Las entradas de tiempo de comida se agregarán aquí dinámicamente -->
+    </div>
+
+    <div style="margin-top: 25px; margin-bottom: 15px; text-align: center;">
+      <button id="add-meal-time-btn" class="button-secondary" style="display: none; background-color: #173b4c; color: #ffffff; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer;">Agregar Tiempo de Comida</button>
+      <button id="generate-minuta-btn" class="button-primary" style="margin-left: 10px; background-color: #62f485; color: rgb(0, 0, 0); border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer;">Generar Minuta</button>
+    </div>
+    
+    <div id="general-status" style="min-height: 20px; font-weight: bold; text-align: center; margin: 15px 0;"></div>
+    
+    <div id="minuta-modal" class="modal" style="display:none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4);">
+        <div class="modal-content" style="background-color: #fefefe; margin: 5% auto; padding: 25px; border: 1px solid #888; width: 80%; max-width: 800px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+            <span class="btn-close" style="color: #aaa; float: left; font-size: 28px; font-weight: bold; cursor: pointer;"></span>
+            
+            <h1 style="color: #173b4c; text-align: center; margin-bottom: 15px; border-bottom: 2px solid #62f485; padding-bottom: 10px;">Minuta Generada</h1>
+            
+            <h5 style="margin: 0 0 20px 0; text-align: center; color: #173b4c;">Escoja 1 de las opciones por cada grupo de alimentos</h5>
+            
+            <div id="minuta-modal-body" style="max-height: 60vh; overflow-y: auto; padding: 10px;">
+                <!-- El contenido de la minuta se insertará aquí -->
+            </div>
+            
+            <div class="modal-footer" style="display: flex; justify-content: space-between; margin-top: 20px; border-top: 1px solid #e0e0e0; padding-top: 15px;">
+                <button id="save-minuta-pdf-btn" class="button-primary" style="background-color: #173b4c; color: white; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer;"> <i class="fi fi-rr-download" style="margin-right: 10px;"></i><span>Guardar en PDF</span></button>
+                <button id="send-minuta-email-btn" class="button-secondary" style="background-color: #62f485; color: #000000; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer;"><i class="fi fi-rr-envelope" style="margin-right: 10px;"></i><span>Enviar por Correo</span></button>
+            </div>
+            
+            <div id="minuta-modal-status" style="margin-top:15px; font-weight:bold; text-align:center;"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalAyudaIndicaciones" tabindex="-1" aria-labelledby="modalAyudaIndicacionesLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+    <div class="modal-content minuta-help-modal">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalAyudaIndicacionesLabel">¿Cómo usar Indicaciones?</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body minuta-help-body">
+        <p>Aquí se arma el plan por <strong>porciones de cada grupo</strong> y después se genera la minuta para la persona. <strong>Minuta actual</strong> se puede editar. Una fecha anterior solo se consulta.</p>
+        <p>Si en Historial clínico está marcada <strong>Enfermedad Renal</strong>, bajo el selector de minutas aparece <strong>Alimentos a considerar en Enfermedad Renal</strong>. Clasifica la tabla por sodio, potasio o fósforo. Un alimento es alto en sodio desde 400 mg/100 g (100 mg si es líquido), alto en potasio si la porción supera 200 mg y alto en fósforo desde 200 mg en la porción.</p>
+
+        <h6>1. Resumen de adecuación</h6>
+        <p>Muestra qué porcentaje del requerimiento cubre la minuta actual en calorías, proteínas, carbohidratos y lípidos. Se actualiza al guardar un tiempo de comida. Hasta que no haya porciones guardadas, los porcentajes quedan vacíos.</p>
+
+        <h6>2. Porciones por tiempo de comida</h6>
+        <p>Cada bloque tiene un tiempo (desayuno, almuerzo, etc.), una hora y la cantidad de porciones de cada grupo. Un mismo tiempo no se puede repetir. Los bloques se ordenan por la hora.</p>
+        <p><strong>Guardar</strong>, en ese bloque, exige el tiempo y la hora. Guarda las porciones escritas (el 0 también cuenta) y vuelve a calcular la adecuación. Las casillas vacías no se envían.</p>
+        <p><strong>Eliminar</strong>, si el tiempo ya estaba guardado, borra ese tiempo y sus porciones de la base de datos, después de confirmar. Un bloque sin tiempo elegido solo desaparece de la pantalla. <strong>Agregar Tiempo de Comida</strong> crea otro bloque mientras queden tiempos disponibles.</p>
+
+        <h6>3. Generar la minuta</h6>
+        <p><strong>Generar Minuta</strong> abre el plan armado con las porciones ya guardadas de la minuta actual. Cada tiempo muestra la hora sugerida y, por grupo, las opciones de alimento. La indicación para la persona es elegir <strong>1 opción por grupo</strong>. Ese texto y las <strong>indicaciones adicionales</strong> se pueden editar antes de exportar.</p>
+        <p>Si hay un esquema de insulinoterapia en el historial clínico, o una prescripción de ejercicio en Antropometría y requerimientos, aparecen al final del plan.</p>
+        <p><strong>Guardar en PDF</strong> descarga el plan. <strong>Enviar por Correo</strong> se lo manda a la persona.</p>
+
+        <h6>Orden sugerido en una consulta</h6>
+        <ol>
+          <li>Agregar cada tiempo de comida, con su hora y sus porciones</li>
+          <li>Guardar cada bloque y revisar la adecuación</li>
+          <li>Generar la minuta y ajustar el texto si hace falta</li>
+          <li>Guardar el PDF o enviarlo por correo</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-update btn-modal-help" data-bs-dismiss="modal">ENTENDIDO</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'patients/js/minuta.js' %}"></script>
+<script src="{% static 'patients/js/renal.js' %}?v=perfil-fecha"></script>
+{% endblock %}

@@ -1,0 +1,43 @@
+<!-- El texto de la web -->
+<p *ngIf="opciones.length === 0" class="diagnosticos-ayuda">No hay registros antropométricos.</p>
+
+<ng-container *ngIf="opciones.length > 0">
+  <ion-select class="diagnosticos-fecha" label="Fecha" labelPlacement="stacked" fill="outline" interface="popover"
+    [ngModel]="fecha" (ngModelChange)="elegirFecha($event)">
+    <ion-select-option *ngFor="let opcion of opciones" [value]="opcion.fecha">{{ opcion.texto }}</ion-select-option>
+  </ion-select>
+
+  <div *ngIf="cargando" class="diagnosticos-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+
+  <div *ngIf="mensajeError" class="diagnosticos-estado">
+    <p>{{ mensajeError }}</p>
+    <ion-button fill="outline" size="small" (click)="cargar()">Reintentar</ion-button>
+  </div>
+
+  <!-- El texto de la web -->
+  <p *ngIf="sinDatos" class="diagnosticos-ayuda">No se encontraron diagnósticos para la fecha seleccionada.</p>
+
+  <!-- Adulto: valor y diagnóstico de cada indicador -->
+  <div *ngIf="adulto" class="diagnosticos-tarjeta">
+    <div *ngFor="let fila of adulto" class="diagnosticos-fila">
+      <p class="diagnosticos-nombre">{{ fila.nombre }}</p>
+      <p class="diagnosticos-valor">
+        <strong>{{ fila.valor }}</strong>
+        <span>{{ fila.diagnostico }}</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Menor de 18: el panel de la web, por grupos -->
+  <ng-container *ngIf="pediatrico">
+    <div *ngFor="let grupo of pediatrico" class="diagnosticos-tarjeta">
+      <p class="diagnosticos-grupo">{{ grupo.titulo }}</p>
+      <p *ngFor="let fila of grupo.filas" class="diagnosticos-par">
+        <span>{{ fila.nombre }}</span>
+        <strong>{{ fila.valor }}</strong>
+      </p>
+    </div>
+  </ng-container>
+</ng-container>

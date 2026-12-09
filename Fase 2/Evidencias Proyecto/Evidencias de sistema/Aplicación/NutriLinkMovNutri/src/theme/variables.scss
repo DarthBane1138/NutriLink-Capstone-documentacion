@@ -1,0 +1,122 @@
+// Variables de color de la app: ver https://ionicframework.com/docs/theming/
+// Por defecto, el modo claro, con los colores de siempre. El modo oscuro se elige en Perfil (TemaService),
+// que pone la clase modo-oscuro en <html>. Es gris, no negro: fondo #23292D.
+// Las variables --nl-* son de la app; las --ion-* son de Ionic.
+
+@use 'sass:color';
+
+$fondo-oscuro: #23292D;
+$tarjeta-oscuro: #2D3439;
+$texto-oscuro: #E6EBEE;
+
+:root {
+  // El color principal de Ionic: el azul de NutriLinkMov
+  --ion-color-primary: #173B4C;
+  --ion-color-primary-rgb: 23, 59, 76;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #143443;
+  --ion-color-primary-tint: #2e4f5e;
+
+  // La barra superior es del azul de la marca en los dos modos
+  --nl-barra: #173B4C;
+  --nl-barra-texto: #ffffff;
+
+  // Textos de ayuda, bordes de tarjetas y separadores
+  --nl-texto-suave: #5F6E76;
+  --nl-borde: #D5DDE1;
+  --nl-separador: #E8EDF0;
+  --nl-separador-lista: #EEF2F5;   // las listas de las tarjetas de la ficha y del perfil
+  --nl-sombra: rgba(23, 59, 76, 0.08);
+  --nl-sombra-fuerte: rgba(23, 59, 76, 0.15);
+  --nl-icono-vacio: #CECECE;
+
+  // El fondo de lo que tiene forma de tarjeta sin ser un ion-card, como las secciones de la ficha: el blanco de siempre
+  --nl-tarjeta: #ffffff;
+
+  // El aviso amarillo: registro anterior, medidas de hoy, cita vinculada y examen con problema
+  --nl-aviso-fondo: #FFF6D8;
+  --nl-aviso-borde: #E6C35C;
+  --nl-aviso-texto: #5C4A12;
+
+  // El panel del inicio de sesión
+  --nl-login-panel: #EBEBEB;
+  --nl-login-titulo: #000000;
+  --nl-login-campo: #ffffff;
+  --nl-login-borde: #000000;
+  --nl-login-texto: #173B4C;
+  --nl-login-icono: #000000;
+  --nl-login-error: #C5000F;
+}
+
+:root.modo-oscuro {
+  // Los calendarios y controles nativos también se ven oscuros
+  color-scheme: dark;
+
+  // Sobre el fondo gris, el azul de la marca no se lee: el principal pasa a un azul claro, con texto oscuro encima
+  --ion-color-primary: #7DB4C9;
+  --ion-color-primary-rgb: 125, 180, 201;
+  --ion-color-primary-contrast: #10313F;
+  --ion-color-primary-contrast-rgb: 16, 49, 63;
+  --ion-color-primary-shade: #6E9EB1;
+  --ion-color-primary-tint: #8ABCCE;
+
+  // Los demás colores de Ionic que usa la app, en su versión oscura (palettes/dark.css)
+  --ion-color-danger: #f24c58;
+  --ion-color-danger-rgb: 242, 76, 88;
+  --ion-color-danger-contrast: #000000;
+  --ion-color-danger-contrast-rgb: 0, 0, 0;
+  --ion-color-danger-shade: #d5434d;
+  --ion-color-danger-tint: #f35e69;
+  --ion-color-medium: #989aa2;
+  --ion-color-medium-rgb: 152, 154, 162;
+  --ion-color-medium-contrast: #000000;
+  --ion-color-medium-contrast-rgb: 0, 0, 0;
+  --ion-color-medium-shade: #86888f;
+  --ion-color-medium-tint: #a2a4ab;
+
+  // El fondo y el texto, y sus pasos intermedios: Ionic los usa en bordes, notas, avisos y botones.
+  // Cada paso mezcla un poco más del otro color: el 50 lleva 5 %, el 500, la mitad.
+  --ion-background-color: #{$fondo-oscuro};
+  --ion-background-color-rgb: 35, 41, 45;
+  --ion-text-color: #{$texto-oscuro};
+  --ion-text-color-rgb: 230, 235, 238;
+  @for $i from 1 through 19 {
+    $paso: $i * 50;
+    --ion-background-color-step-#{$paso}: #{color.mix($texto-oscuro, $fondo-oscuro, $paso * 0.1%)};
+    --ion-text-color-step-#{$paso}: #{color.mix($fondo-oscuro, $texto-oscuro, $paso * 0.1%)};
+    // El nombre anterior, que algunos componentes todavía usan
+    --ion-color-step-#{$paso}: #{color.mix($texto-oscuro, $fondo-oscuro, $paso * 0.1%)};
+  }
+
+  // Las tarjetas, un poco más claras que el fondo, para que se distingan
+  --ion-card-background: #{$tarjeta-oscuro};
+  --ion-overlay-background-color: #{$tarjeta-oscuro};
+
+  // La lista dentro de una tarjeta toma el color del fondo: se la deja del color de la tarjeta, para que no se vea un recuadro.
+  // En el modo claro no hace falta: la tarjeta y la lista son blancas.
+  ion-card {
+    --ion-item-background: #{$tarjeta-oscuro};
+  }
+
+  --nl-texto-suave: #A7B2B8;
+  --nl-borde: #444C52;
+  --nl-separador: #394045;
+  --nl-separador-lista: #394045;
+  --nl-sombra: rgba(0, 0, 0, 0.3);
+  --nl-sombra-fuerte: rgba(0, 0, 0, 0.45);
+  --nl-icono-vacio: #5A646A;
+  --nl-tarjeta: #{$tarjeta-oscuro};
+
+  --nl-aviso-fondo: #3B3524;
+  --nl-aviso-borde: #8A7532;
+  --nl-aviso-texto: #F1DFA6;
+
+  --nl-login-panel: #{$tarjeta-oscuro};
+  --nl-login-titulo: #{$texto-oscuro};
+  --nl-login-campo: #383F44;
+  --nl-login-borde: #6B767C;
+  --nl-login-texto: #{$texto-oscuro};
+  --nl-login-icono: #{$texto-oscuro};
+  --nl-login-error: #FF8A8A;
+}

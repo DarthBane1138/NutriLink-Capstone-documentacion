@@ -1,0 +1,463 @@
+:root {
+  font-size: 16px;
+  --primary-color: #173b4c;
+  --secondary-color: #3f5c69;
+  --accent-color: #62f485;
+  --text-color: #000000;
+  --light-text: #747474;
+  --white: #ffffff;
+  --shadow: #d1d0d057;
+  --border-color: #e0e0e0; 
+  --input-background: var(--white);
+  --input-border: #ced4da;
+  --danger-color: #dc3545;
+  --danger-hover-color: #c82333;
+}
+
+.minuta-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.25rem;
+}
+
+.minuta-help-btn {
+  align-items: center;
+  background: var(--white);
+  border: 2px solid var(--primary-color);
+  border-radius: 50%;
+  color: var(--primary-color);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 1.15rem;
+  font-weight: 700;
+  height: 38px;
+  justify-content: center;
+  line-height: 1;
+  transition: background 0.2s, color 0.2s;
+  width: 38px;
+}
+
+.minuta-help-btn:hover,
+.minuta-help-btn:focus {
+  background: var(--primary-color);
+  color: var(--white);
+  outline: none;
+}
+
+.minuta-help-modal .modal-title {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.minuta-help-body h6 {
+  color: var(--primary-color);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  margin-top: 1.1rem;
+}
+
+.minuta-help-body h6:first-of-type {
+  margin-top: 0;
+}
+
+.minuta-help-body p,
+.minuta-help-body li {
+  color: var(--secondary-color);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.minuta-help-body ol {
+  margin-bottom: 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.minuta-help-modal .btn-modal-help {
+  margin-top: 0;
+  min-width: 140px;
+}
+
+.minuta-creation-content h1 {
+  color: var(--primary-color);
+  margin-bottom: 0.5em;
+  font-size: 1.8rem; /* Un poco más grande para título principal de la sección */
+}
+
+.minuta-creation-content h2 {
+  color: var(--secondary-color);
+  margin-bottom: 1.5em;
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+/* Contenedor para cada entrada de tiempo de comida (combobox + tabla) */
+.meal-time-entry {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 25px;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--white);
+  box-shadow: 0 2px 8px var(--shadow);
+}
+.meal-entry-main-content {
+  display: flex;
+  align-items: flex-start; 
+  width: 100%;
+}
+
+/* Contenedor del selector de tiempo de comida (label + select) */
+.meal-time-selector {
+  margin-right: 25px;
+  min-width: 230px; 
+  flex-shrink: 0; 
+}
+
+.meal-time-selector label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--text-color);
+  font-size: 0.95rem;
+}
+
+/* Estilo para los combobox (select) */
+.meal-time-select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 5px;
+  background-color: var(--input-background);
+  color: var(--text-color);
+  font-size: 0.9rem;
+  box-sizing: border-box; /* Asegura que padding no aumente el ancho total */
+  appearance: none; /* Quita estilos por defecto del navegador si quieres personalización total */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23333' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3E%3C/svg%3E"); /* Flecha dropdown simple */
+  background-repeat: no-repeat;
+  background-position: right 0.7em top 50%;
+  background-size: 0.9em auto;
+}
+.meal-time-select:focus {
+  border-color: var(--primary-color);
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(23, 59, 76, 0.25); /* Sombra de foco similar a Bootstrap */
+}
+
+
+/* Contenedor de la tabla de porciones */
+.food-portions-table {
+  flex-grow: 1; 
+  overflow-x: auto; 
+}
+
+.food-portions-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.food-portions-table th,
+.food-portions-table td {
+  border: 1px solid var(--border-color);
+  padding: 10px;
+  text-align: center;
+  font-size: 0.85rem; /* Ligeramente más pequeño para caber más columnas */
+  vertical-align: middle;
+}
+
+.food-portions-table th {
+  background-color: #f8f9fa; 
+  color: var(--secondary-color);
+  font-weight: 600;
+  /* white-space: nowrap; /* Evita que los nombres largos de grupos se partan mucho */
+  /* hyphens: auto; */
+  /* word-break: break-word; */
+}
+
+/* Estilo para los inputs numéricos dentro de la tabla */
+.food-portions-table input[type="number"] {
+  width: 40px;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.food-portions-table input[type="number"]::-webkit-outer-spin-button,
+.food-portions-table input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none; /* Oculta spinners en Chrome, Safari, Edge, Opera */
+  margin: 0;
+}
+.food-portions-table input[type="number"]:focus {
+  border-color: var(--primary-color);
+  outline: 0;
+  box-shadow: 0 0 0 0.15rem rgba(23, 59, 76, 0.2);
+}
+
+
+/* Botón "Agregar tiempo de comida" */
+#add-meal-time-btn {
+  margin-top: 15px; /* Espacio arriba del botón si hay varias entradas */
+  margin-bottom: 20px;
+  padding: 12px 20px;
+  background-color: var(--primary-color); /* Usar primary color para acción principal */
+  color: var(--white);
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+#add-meal-time-btn:hover {
+  background-color: var(--secondary-color); /* Un tono más claro o secundario al hacer hover */
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}
+
+#add-meal-time-btn:disabled {
+  background-color: #adb5bd; /* Un gris para estado deshabilitado */
+  color: #6c757d;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Contenedor y Label para el input de Hora */
+.time-input-container {
+  margin-top: 12px; /* Espacio debajo del select de tiempo de comida */
+  margin-bottom: 5px;
+}
+.time-input-container label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+  color: var(--text-color);
+  font-size: 0.9rem;
+}
+/* Input de Hora */
+.meal-hour-input { /* Clase que le daremos al input de hora */
+  width: 100%; /* O un ancho más específico si lo deseas, ej: 150px */
+  padding: 9px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 5px;
+  background-color: var(--input-background);
+  color: var(--text-color);
+  font-size: 0.9rem;
+  box-sizing: border-box;
+}
+.meal-hour-input:focus {
+    border-color: var(--primary-color);
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(23, 59, 76, 0.25);
+}
+
+/* Estilos para botones (si no tienes ya .button-primary, .button-secondary) */
+/* Adaptar si ya existen estas clases en tu CSS */
+.button-primary {
+    padding: 10px 18px; /* Ajustado para consistencia */
+    background-color: var(--primary-color);
+    color: var(--white);
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.button-primary:hover:not(:disabled) {
+    background-color: var(--secondary-color);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}
+.button-primary:disabled {
+    background-color: #adb5bd;
+    color: #6c757d;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.button-secondary {
+    padding: 10px 18px;
+    background-color: #6c757d; /* Un gris para secundario */
+    color: var(--white);
+    border: 1px solid #6c757d;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.95rem; /* Consistencia con primario */
+    transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+}
+.button-secondary:hover:not(:disabled) {
+    background-color: #5a6268;
+    border-color: #545b62;
+}
+.button-secondary:disabled {
+    background-color: #ccc;
+    border-color: #ccc;
+    color: #6c757d;
+    cursor: not-allowed;
+}
+
+/* Para el mensaje de estado */
+#save-status.success { color: green; }
+#save-status.error { color: red; }
+#save-status.info { color: var(--secondary-color); } /* Azul oscuro para info */
+#save-status.warning { color: orange; }
+
+#adecuacion-minuta-section h3 {
+  color: var(--primary-color);
+  margin-bottom: 10px;
+  font-size: 1.2rem;
+}
+
+.adecuacion-table {
+  width: 100%;
+  max-width: 500px; /* O el ancho que prefieras */
+  border-collapse: collapse;
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.adecuacion-table th,
+.adecuacion-table td {
+  border: 1px solid var(--border-color, #e0e0e0);
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.adecuacion-table th {
+  background-color: #f8f9fa;
+  color: var(--secondary-color, #3f5c69);
+  font-weight: 600;
+}
+
+.adecuacion-table td:last-child {
+  text-align: right;
+  font-weight: 500;
+}
+
+#adecuacion-status.error { color: red; }
+#adecuacion-status.success { color: green; display: none; } /* Ocultar si es exitoso y los datos están en la tabla */
+#adecuacion-status.loading { color: var(--secondary-color); }
+
+/* Estilos para el botón de Guardar individual dentro de la entrada */
+.save-single-meal-btn {
+  display: block; /* O inline-block si quieres que esté al lado de algo */
+  margin-top: 15px;
+  padding: 8px 15px;
+  background-color: var(--primary-color);
+  color: var(--white);
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.save-single-meal-btn:hover:not(:disabled) {
+  background-color: var(--secondary-color);
+}
+.save-single-meal-btn:disabled {
+  background-color: #adb5bd;
+  cursor: not-allowed;
+}
+
+/* Estilos para el botón de Guardar individual dentro de la entrada */
+.delete-single-meal-btn {
+  display: block; 
+  margin-top: 15px;
+  padding: 8px 15px;
+  background-color: var(--danger-color);
+  color: var(--white);
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.delete-single-meal-btn:hover:not(:disabled) {
+  background-color: var(--danger-hover-color);
+}
+.delete-single-meal-btn:disabled {
+  background-color: #adb5bd;
+  cursor: not-allowed;
+}
+
+/* Contenedor para el botón y el estado de guardado de la entrada */
+.meal-entry-actions {
+  display: flex; /* Para que los botones y el status estén en línea */
+  gap: 10px;
+  align-items: center;
+  margin-top: 15px;
+  width: 100%; 
+}
+.save-single-meal-btn,
+.delete-single-meal-btn {
+  padding: 8px 15px;
+}
+.single-save-status {
+  font-size: 0.85em;
+  font-style: italic;
+  min-height: 1.2em; 
+  flex-grow: 1; /* Para que ocupe el espacio restante si los botones no lo llenan */
+  text-align: left; 
+}
+.single-save-status.success { color: green; }
+.single-save-status.error { color: red; }
+.single-save-status.info { color: var(--secondary-color); }
+
+.meal-time-entry {
+    transition: transform 0.3s ease;
+}
+
+/* Estilos para el selector de minutas */
+.minuta-selector-container {
+  margin-bottom: 25px;
+  padding: 15px;
+  background-color: var(--white);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+.minuta-selector-container label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+#minuta-date-selector {
+  width: 100%;
+  max-width: 300px;
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 5px;
+  background-color: var(--input-background);
+  color: var(--text-color);
+  font-size: 0.95rem;
+}
+
+#minuta-esquema-insulinoterapia-container,
+#minuta-prescripcion-ejercicio-container {
+  margin-top: 25px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border-color);
+}
+
+.minuta-esquema-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.minuta-esquema-table th,
+.minuta-esquema-table td {
+  border: 1px solid var(--border-color);
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.minuta-esquema-table th {
+  background-color: var(--primary-color);
+  color: var(--white);
+  font-weight: 600;
+}

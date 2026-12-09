@@ -1,0 +1,23 @@
+<div *ngIf="cargando && !cargado" class="rechazos-estado">
+  <ion-spinner name="circular"></ion-spinner>
+</div>
+
+<div *ngIf="mensajeError" class="rechazos-estado">
+  <p>{{ mensajeError }}</p>
+  <ion-button fill="outline" size="small" (click)="cargar()">Reintentar</ion-button>
+</div>
+
+<!-- El texto de la web -->
+<p *ngIf="cargado && rechazos.length === 0" class="rechazos-vacio">No hay alimentos rechazados.</p>
+
+<ion-list *ngIf="rechazos.length > 0" lines="full" class="rechazos-lista">
+  <ion-item *ngFor="let rechazo of rechazos">
+    <ion-label class="ion-text-wrap">{{ rechazo.nombre_alimento }}</ion-label>
+    <ion-note slot="end">{{ etiquetaMotivo(rechazo.motivo_rechazo) }}</ion-note>
+  </ion-item>
+</ion-list>
+
+<ion-button expand="block" fill="outline" (click)="abrirRegistro()">
+  <ion-icon slot="start" name="add-outline" aria-hidden="true"></ion-icon>
+  Registrar rechazo
+</ion-button>

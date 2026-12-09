@@ -1,0 +1,72 @@
+// La tarjeta del Registro de 24 horas (tiempo-comida)
+.tiempo-tarjeta {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-borde);
+  border-radius: 8px;
+}
+
+// El tiempo de comida y la hora en una línea, como la web
+.tiempo-cabecera {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.tiempo-nombre {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tiempo-hora {
+  flex: 0 0 7.5rem;
+  width: 7.5rem;
+}
+
+.tiempo-ayuda {
+  margin: 0 0 0.5rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.85rem;
+}
+
+// Cada grupo con sus porciones. Un nombre largo baja de línea.
+.tiempo-grupo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--nl-separador);
+}
+
+.tiempo-grupo-nombre {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.tiempo-porciones {
+  flex: 0 0 6.5rem;
+  width: 6.5rem;
+}
+
+// Junto a las porciones, sin quitarle ancho al nombre
+.tiempo-quitar {
+  flex: 0 0 auto;
+  margin: 0;
+  --padding-start: 0.25rem;
+  --padding-end: 0.25rem;
+}
+
+.tiempo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+
+  ion-button {
+    margin: 0;
+  }
+}

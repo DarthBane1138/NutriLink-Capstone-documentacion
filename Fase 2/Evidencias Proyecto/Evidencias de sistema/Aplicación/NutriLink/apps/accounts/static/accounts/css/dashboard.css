@@ -1,0 +1,97 @@
+.card-citas-del-dia  {
+    background-color: white;
+    border-radius: 10px;
+    border:#d7d7d7 1px solid;
+    width: 95%;
+    padding: 0 20px;
+}
+.container-dash {
+    margin-left: 230px;
+    min-height: calc(100vh - 55px);
+    width: calc(100% - 230px); 
+    overflow: hidden;
+}
+
+.encabezado-dash {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    color: white;
+    border-radius: 10px;
+    width: 100%;
+}
+.cita-card {
+    border-left: 4px solid #4e73df;
+    margin-bottom: 15px;
+    transition: all 0.3s;
+    border-radius: 10px;
+}
+.cita-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+.patient-avatar {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+}
+.btn-consult {
+    width: 100%;
+    margin-bottom: 5px;
+    font-size: 0.8rem;
+}
+.expand-btn {
+    color: #4e73df;
+    cursor: pointer;
+}
+.hidden-citas {
+    display: none;
+}
+.graph-placeholder {
+    background-color: #f8f9fa;
+    border: 1px dashed #dee2e6;
+    border-radius: 5px;
+    height: 100%;
+    display: flex;
+
+    color: #6c757d;
+}
+.card-header-citas {
+    padding: 1rem 1.25rem;
+    background-color: #fff;
+    border-bottom: 1px solid rgba(0,0,0,.125);
+}
+
+/* CSS simplificado para botones naranjas */
+.btn-warning {
+    background-color: #fd7e14 !important;
+    border-color: #fd7e14 !important;
+    color: white !important;
+}
+
+.btn-warning:hover {
+    background-color: #e8690b !important;
+    border-color: #e8690b !important;
+}
+
+/* Transición suave para cambios de botón */
+.btn-consult {
+    transition: all 0.3s ease;
+}
+
+.btn-consult:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+#fecha-hoy {
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-weight: 500;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.card-header-citas {
+    border-bottom: 2px solid #f8f9fc;
+    background: linear-gradient(135deg, #f8f9fc 0%, #ffffff 100%);
+}

@@ -1,0 +1,115 @@
+ion-back-button {
+  --color: #ffffff;
+}
+
+ion-content {
+  --background: #f5f8fa;
+}
+
+/* ===== Tarjetas contenedoras ===== */
+ion-card {
+  margin: 0 0 20px;
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(23, 59, 76, 0.1);
+}
+
+ion-card-header {
+  padding-bottom: 4px;
+}
+
+ion-card-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #173b4c;
+}
+
+ion-card-content {
+  padding: 8px 12px 4px;
+}
+
+ion-list {
+  background: transparent;
+  padding: 0;
+}
+
+/* ===== Cita individual ===== */
+.cita,
+.historial {
+  --acento: #3498db;
+  --fondo: #f4f8fb;
+
+  --background: var(--fondo);
+  --border-color: transparent;
+  --inner-border-width: 0;
+  --padding-start: 14px;
+  --inner-padding-end: 14px;
+
+  border-left: 5px solid var(--acento);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+
+  ion-label {
+    white-space: normal;
+    margin: 12px 0;
+  }
+
+  h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #173b4c;
+    text-transform: capitalize;
+    margin-bottom: 8px;
+  }
+
+  p {
+    font-size: 14px;
+    color: #3f5c69;
+    margin: 4px 0;
+  }
+
+  p strong {
+    color: #173b4c;
+  }
+
+  /* Estado etiqueta */
+  p:first-of-type {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: var(--acento);
+    color: #fff;
+    font-size: 12px;
+    margin-bottom: 8px;
+
+    strong {
+      color: #fff;
+    }
+  }
+
+  ion-button {
+    margin-top: 12px;
+  }
+}
+
+/* ===== Estados (próximas) ===== */
+.cita.reservada       { --acento: #2ecc71; --fondo: #eefaf3; }
+.cita.solicitada      { --acento: #3498db; --fondo: #eef6fc; }
+.cita.completada      { --acento: #3498db; --fondo: #eef6fc; }
+.cita.cancelada       { --acento: #e74c3c; --fondo: #fdf0ee; }
+.cita.cancelada-burdeo { --acento: #800020; --fondo: #fbf1f3; }
+
+/* ===== Estados ===== */
+.historial.reservada       { --acento: #7fcf9f; --fondo: #f8fdf9; }
+.historial.solicitada      { --acento: #8cc3e8; --fondo: #f7fbff; }
+.historial.completada      { --acento: #8cc3e8; --fondo: #f7fbff; }
+.historial.cancelada       { --acento: #e8a39b; --fondo: #fdf6f6; }
+.historial.cancelada-burdeo { --acento: #b88592; --fondo: #fef9f9; }
+
+/* ===== Mensajes vacíos ===== */
+ion-text {
+  display: block;
+  text-align: center;
+  padding: 16px 0;
+  font-size: 14px;
+}

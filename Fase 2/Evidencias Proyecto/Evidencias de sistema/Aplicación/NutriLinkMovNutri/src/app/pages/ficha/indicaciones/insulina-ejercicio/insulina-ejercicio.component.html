@@ -1,0 +1,25 @@
+<!-- Los títulos y las columnas de la web -->
+<section *ngIf="dosis.length > 0" class="especialidad">
+  <h3>Esquema de Insulinoterapia</h3>
+  <div *ngFor="let fila of dosis" class="especialidad-tarjeta">
+    <p class="especialidad-titulo">{{ fila.hora }} · {{ fila.momento }}</p>
+    <p class="especialidad-par"><span>Tipo</span><strong>{{ fila.tipo }}</strong></p>
+    <p class="especialidad-par"><span>Comercial</span><strong>{{ fila.comercial }}</strong></p>
+    <p class="especialidad-par"><span>Unidades</span><strong>{{ fila.unidades }}</strong></p>
+    <p class="especialidad-par"><span>HGO</span><strong>{{ fila.hgo }}</strong></p>
+  </div>
+</section>
+
+<section *ngIf="ejercicio" class="especialidad">
+  <h3>Prescripción de Ejercicio (FITT)</h3>
+  <div *ngFor="let fila of ejercicio.filas" class="especialidad-tarjeta">
+    <p class="especialidad-titulo">{{ fila.componente }}</p>
+    <p class="especialidad-par"><span>Tipo</span><strong>{{ fila.tipo }}</strong></p>
+    <p class="especialidad-par"><span>Frecuencia</span><strong>{{ fila.frecuencia }}</strong></p>
+    <p class="especialidad-par"><span>Intensidad</span><strong>{{ fila.intensidad }}</strong></p>
+    <p class="especialidad-par"><span>Detalle</span><strong>{{ fila.detalle }}</strong></p>
+  </div>
+  <p class="especialidad-par"><span>Supervisión</span><strong>{{ ejercicio.supervision }}</strong></p>
+  <p class="especialidad-par"><span>Semáforo</span><strong>{{ ejercicio.semaforo }}</strong></p>
+  <p *ngIf="ejercicio.indicaciones" class="especialidad-indicaciones"><strong>Indicaciones:</strong> {{ ejercicio.indicaciones }}</p>
+</section>

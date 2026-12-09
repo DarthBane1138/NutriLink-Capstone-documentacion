@@ -1,0 +1,114 @@
+ion-content {
+  --background: linear-gradient(to top, #173B4C, #3F5C69);
+}
+
+// Ocupa toda la pantalla y, con el teclado abierto, se puede desplazar
+.login-contenedor {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+// Ocupa el alto que deja libre el panel de abajo
+.upper-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+// «Iniciar Sesión» queda centrado entre el borde del panel y los campos: el mismo espacio arriba y abajo
+$espacio-titulo: 1.5rem;
+
+// Mide lo que mide su contenido: bajo el botón queda solo el relleno
+.lower-panel {
+  background-color: #EBEBEB;
+  padding: $espacio-titulo 2rem 2rem;
+  border-top-left-radius: 25px;
+  border-top-right-radius: 25px;
+}
+
+.input-item {
+  margin-bottom: 1rem;
+  background: white;
+  border: 0.8px solid black;
+  border-radius: 20px;
+  --inner-border-width: 0;
+  --background: white;
+  color: grey;
+  overflow: hidden; /* <- importante para que el contenido respete el borde redondeado */
+}
+
+.login-button {
+  --background: #7EF87E;
+  --border-radius: 20px;
+  --color: #173B4C;
+  font-weight: bold;
+}
+
+.hola {
+  color: white;
+  font-weight: bold;
+  font-size: 2.5rem;
+}
+
+.bienvenido {
+  color: white;
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.textos-superiores {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.iniciar-sesion {
+  color: black;
+  font-size: 1.5rem;
+  margin: 0 0 $espacio-titulo;
+  justify-content: center;
+}
+
+ion-icon {
+  color: black;
+  font-size: 2rem;
+}
+
+// Con el teclado abierto queda la mitad de la pantalla: el saludo y el logo se achican, sin desaparecer,
+// y el panel se aprieta, para que el botón quede sobre el teclado
+.login-compacto {
+  .upper-panel {
+    padding: 0.75rem 1rem;
+  }
+
+  .hola,
+  .bienvenido {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+
+  .bienvenido {
+    margin-bottom: 0.5rem;
+  }
+
+  .logo-nutrilink {
+    max-width: 45%;
+  }
+
+  .lower-panel {
+    padding: 1.25rem 2rem;
+  }
+
+  .iniciar-sesion {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  .input-item {
+    margin-bottom: 0.75rem;
+  }
+}

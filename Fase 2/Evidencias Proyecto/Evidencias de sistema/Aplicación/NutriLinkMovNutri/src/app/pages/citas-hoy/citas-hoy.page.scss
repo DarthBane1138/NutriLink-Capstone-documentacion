@@ -1,0 +1,52 @@
+.citas-fecha {
+  margin: 0;
+  padding: 0.75rem 1rem 0.25rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.citas-estado {
+  padding: 2rem 1rem 0;
+  text-align: center;
+  color: var(--nl-texto-suave);
+
+  h3 {
+    color: var(--ion-color-primary);
+  }
+}
+
+.citas-vacio-icono {
+  font-size: 48px;
+}
+
+.cita-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font-weight: bold;
+}
+
+ion-item h3 {
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+// «Cancelada por Nutricionista» es largo: en una pantalla angosta, que pase a la línea siguiente
+.cita-estado {
+  margin-top: 0.25rem;
+  white-space: normal;
+  text-align: left;
+}
+
+.cita-acciones {
+  margin-top: 0.5rem;
+
+  ion-button {
+    margin: 0;
+  }
+}

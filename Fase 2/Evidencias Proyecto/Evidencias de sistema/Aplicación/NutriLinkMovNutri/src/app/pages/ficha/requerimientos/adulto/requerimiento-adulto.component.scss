@@ -1,0 +1,57 @@
+.adulto-campo {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.adulto-ayuda {
+  margin: 0 0 0.75rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+// El aviso amarillo del historial
+.adulto-aviso {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-aviso-borde);
+  border-radius: 8px;
+  background: var(--nl-aviso-fondo);
+  color: var(--nl-aviso-texto);
+}
+
+.adulto-formula {
+  margin-bottom: 0.75rem;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.adulto-detalle {
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.adulto-estado {
+  padding: 0.5rem 0;
+  text-align: center;
+}
+
+// Como la web: la fórmula en una línea que se parte, con los coeficientes en campos angostos
+.adulto-linea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--nl-borde);
+  border-radius: 8px;
+  color: var(--ion-color-primary);
+}
+
+.adulto-coeficiente {
+  flex: 0 0 5.5rem;
+  width: 5.5rem;
+  text-align: center;
+}

@@ -1,0 +1,12 @@
+<p class="resultado-sub">Índice de Calidad de Alimentación (ICA)</p>
+<!-- El círculo de la web: un radio de 54 en un dibujo de 140 × 140 -->
+<svg class="resultado-medidor" width="140" height="140" viewBox="0 0 140 140" aria-hidden="true">
+  <circle class="resultado-medidor-fondo" cx="70" cy="70" r="54" fill="none" stroke-width="12"></circle>
+  <circle cx="70" cy="70" r="54" fill="none" stroke-width="12" stroke-linecap="round" transform="rotate(-90 70 70)"
+    [style.stroke]="'var(--ion-color-' + color + ')'"
+    [attr.stroke-dasharray]="arco.circunferencia" [attr.stroke-dashoffset]="arco.desplazamiento"></circle>
+</svg>
+<p class="resultado-puntaje">{{ puntaje }}</p>
+<!-- En un recuadro de su color, para que el amarillo se lea -->
+<ion-badge class="resultado-categoria" [color]="color">{{ resultado.categoria }}</ion-badge>
+<div *ngFor="let alerta of resultado.alertas" class="resultado-alerta" role="alert">{{ alerta }}</div>

@@ -1,0 +1,124 @@
+{% extends 'basePerfil.html' %}
+{% load static %}
+
+{% block title %}Nutrición deportiva{% endblock %}
+
+{% block perfilcontent %}
+<div class="deportiva-content">
+    <input type="hidden" id="id_paciente" value="{{ paciente.id_paciente }}">
+
+    <div class="deportiva-toolbar">
+        <button type="button" class="deportiva-help-btn" data-bs-toggle="modal" data-bs-target="#modalAyudaDeportiva" aria-label="¿Cómo usar esta sección?" title="¿Cómo usar esta sección?">?</button>
+    </div>
+
+    <div class="deportiva-reminder mb-3">
+        <strong>Recordatorio:</strong> la NAF describe el estilo de vida; el gasto de entrenamiento se suma por MET en sesiones.
+        Actividad física ≠ ejercicio planificado. Algo es mejor que nada (pasos, movimiento no estructurado).
+    </div>
+
+    <div class="card-info deportiva-card">
+        <h1 class="card-title mb-2">
+            Cálculos y GET deportivo
+            <span class="tooltip-container">
+                <i class="info-icon">ℹ</i>
+                <span class="tooltip-text">GET = NAF estilo de vida + kcal ejercicio/día (últimos 7 días por MET)</span>
+            </span>
+        </h1>
+        <span class="subtext">Parámetros nutricionales derivados del perfil y sesiones</span>
+        <form id="formCalculos">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="hidratacionMlDia">Hidratación (mL/día)</label>
+                    <input type="number" class="form-control" id="hidratacionMlDia" min="0" step="50">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="usaInsulina">
+                        <label class="form-check-label" for="usaInsulina">Usa insulina o secretagogo</label>
+                    </div>
+                </div>
+            </div>
+            <div class="deportiva-metrics mt-3" id="panelCalculos">
+                <div><span>GER Mifflin</span><strong id="metGer">—</strong></div>
+                <div><span>NAF estilo vida</span><strong id="metNaf">—</strong></div>
+                <div><span>Kcal NAF</span><strong id="metKcalNaf">—</strong></div>
+                <div><span>Kcal ejercicio / sem</span><strong id="metKcalEjSem">—</strong></div>
+                <div><span>Kcal ejercicio / día</span><strong id="metKcalEjDia">—</strong></div>
+                <div><span>GET deportiva</span><strong id="metGetDeportiva">—</strong></div>
+                <div><span>Proteína</span><strong id="metProt">—</strong></div>
+                <div><span>CHO</span><strong id="metCho">—</strong></div>
+                <div><span>CHO pre / post</span><strong id="metChoPeri">—</strong></div>
+                <div><span>Peso referencia</span><strong id="metPesoRef">—</strong></div>
+            </div>
+            <button type="button" class="btn-update" id="btnGuardarCalculos">RECALCULAR GET</button>
+        </form>
+    </div>
+
+    <div class="modal fade" id="modalAyudaDeportiva" tabindex="-1" aria-labelledby="modalAyudaDeportivaLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+            <div class="modal-content deportiva-help-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalAyudaDeportivaLabel">¿Cómo usar Nutrición deportiva?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body deportiva-help-body">
+                    <p>En esta página queda el cálculo del <strong>GET deportivo</strong>. El perfil, las contraindicaciones, el control pre-ejercicio, la prescripción FITT, las sesiones y la evaluación están en Antropometría y requerimientos, bajo <strong>Activar sección nutrición deportiva</strong>.</p>
+
+                    <h6>1. Perfil deportivo</h6>
+                    <p>Aquí describes <strong>cómo entrena el paciente</strong> y <strong>qué busca con la alimentación</strong>. Lo más importante es completar el objetivo, el nivel y las horas por semana de entrenamiento. Al elegir el objetivo, verás metas orientativas de minutos por semana, calorías de ejercicio y pasos por día. Pulsa <strong>ACTUALIZAR</strong> para guardar.</p>
+
+                    <h6>2. Contraindicaciones</h6>
+                    <p>Marca las <strong>condiciones que limitan o modifican el ejercicio</strong> (metástasis ósea, ostomía, angina inestable, anticoagulación, restricción de líquidos, etc.). Estas marcas alimentan el <strong>semáforo de seguridad</strong> en la prescripción y en el control del día. Si el paciente también tiene complicaciones marcadas en el historial clínico, la aplicación las considera junto con estas.</p>
+
+                    <h6>3. Cálculos y requerimiento calórico deportivo</h6>
+                    <p>Aquí la aplicación <strong>estima cuántas calorías necesita el paciente</strong>, sumando su gasto por estilo de vida más el gasto extra por entrenamiento (según las sesiones registradas en la última semana). Verás calorías totales, proteína, carbohidratos y, si corresponde, CHO antes y después del ejercicio. Pulsa <strong>RECALCULAR GET</strong>. Ese total también queda reflejado en <strong>Antropometría y requerimientos</strong> del mismo día. Necesitas peso reciente del paciente en antropometría.</p>
+
+                    <h6>4. Control pre-ejercicio</h6>
+                    <p>Checklist <strong>antes de una sesión</strong>: presión arterial, frecuencia cardiaca, glicemia, saturación, hemoglobina, temperatura y síntomas agudos. Al registrar aparece un semáforo:</p>
+                    <ul>
+                        <li><strong>Verde:</strong> puede entrenar.</li>
+                        <li><strong>Amarillo:</strong> precauciones; revisa el texto de advertencia.</li>
+                        <li><strong>Rojo:</strong> no entrenar; se muestra el motivo.</li>
+                    </ul>
+                    <p>Si usa insulina y la glicemia está baja, la aplicación puede indicar dar 15 g de CHO antes de empezar.</p>
+
+                    <h6>5. Prescripción FITT</h6>
+                    <p>Plan de ejercicio: <strong>Frecuencia, Intensidad, Tipo y Tiempo</strong>. Elige la patología guía, pulsa <strong>SUGERIR FITT</strong> para que la aplicación proponga un plan, ajústalo si hace falta y pulsa <strong>ACTUALIZAR FITT</strong>. El semáforo vigente indica si el plan es seguro según las contraindicaciones.</p>
+
+                    <h6>6. Sesiones de ejercicio</h6>
+                    <p>Registra <strong>cada entrenamiento</strong>: actividad, tipo, minutos y, si quieres, escala de Borg y lugar. Al registrar, la fila aparece en la tabla con las calorías gastadas y se actualizan los cálculos del bloque 3. Si no aparecen actividades en el listado, el catálogo aún no está cargado en el sistema.</p>
+
+                    <h6>7. Evaluación de capacidad física</h6>
+                    <p>Registra <strong>tests</strong> (Balke, marcha 6 minutos, RM estimada, prensión, etc.). Elige el tipo de test, completa los campos que correspondan y pulsa <strong>REGISTRAR TEST</strong>.</p>
+
+                    <h6>Orden sugerido en una consulta</h6>
+                    <ol>
+                        <li>Perfil deportivo → guardar</li>
+                        <li>Contraindicaciones → guardar</li>
+                        <li>Prescripción FITT → sugerir, revisar, guardar</li>
+                        <li>Cuando haya entrenamientos → registrar sesiones</li>
+                        <li>Recalcular GET (bloque 3)</li>
+                        <li>Antes de cada sesión → control pre-ejercicio</li>
+                        <li>Cuando corresponda → evaluaciones</li>
+                    </ol>
+
+                    <h6>Ideas clave</h6>
+                    <ul>
+                        <li>La actividad física del día a día y el ejercicio planificado son cosas distintas; esta sección suma el gasto del entrenamiento.</li>
+                        <li>Algo es mejor que nada: aunque el paciente sea sedentario, los pasos y el movimiento cuentan.</li>
+                        <li>El semáforo no reemplaza tu criterio clínico; avisa riesgos frecuentes según lo que marcaste.</li>
+                        <li>Al volver a entrar, la aplicación carga lo último registrado para este paciente.</li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-update btn-modal-help" data-bs-dismiss="modal">ENTENDIDO</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'patients/js/deportiva.js' %}?v=antro"></script>
+{% endblock %}

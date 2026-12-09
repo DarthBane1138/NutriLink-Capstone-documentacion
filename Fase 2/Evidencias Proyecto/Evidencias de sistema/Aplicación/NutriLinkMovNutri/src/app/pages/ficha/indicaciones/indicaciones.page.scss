@@ -1,0 +1,88 @@
+// Los estilos del Registro de 24 horas. La adecuación y los dos tipos de tarjeta tienen los suyos:
+// Angular limita los de cada componente (angular.json, anyComponentStyle).
+.indicaciones-estado {
+  padding: 2rem 1rem 0;
+  text-align: center;
+}
+
+.indicaciones-paciente {
+  padding: 1rem 1rem 0.75rem;
+
+  h2 {
+    margin: 0;
+    color: var(--ion-color-primary);
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    color: var(--nl-texto-suave);
+  }
+}
+
+// «Ver minuta», la fecha de la actual y el aviso amarillo, como en el Registro de 24 horas
+.indicaciones-selector {
+  padding: 0 1rem 0.75rem;
+}
+
+.indicaciones-error-fechas {
+  padding: 0 1rem 0.75rem;
+  text-align: center;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.indicaciones-fecha {
+  margin: 0;
+  padding: 0 1rem 0.75rem;
+  color: var(--nl-texto-suave);
+}
+
+.indicaciones-aviso {
+  margin: 0 1rem 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-aviso-borde);
+  border-radius: 8px;
+  background: var(--nl-aviso-fondo);
+  color: var(--nl-aviso-texto);
+
+  p {
+    margin: 0;
+  }
+}
+
+ion-accordion-group {
+  padding-bottom: 1rem;
+}
+
+ion-accordion ion-item[slot='header'] {
+  --color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.indicaciones-seccion {
+  padding: 0.75rem 1rem 1rem;
+}
+
+.indicaciones-ayuda {
+  margin: 0 0 0.75rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+// «Guardar y calcular adecuación», bajo las secciones, como en el Registro de 24 horas
+.indicaciones-guardar {
+  padding: 0 1rem 1.5rem;
+}
+
+.indicaciones-estado-seccion {
+  padding: 0.5rem 0 1rem;
+  text-align: center;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}

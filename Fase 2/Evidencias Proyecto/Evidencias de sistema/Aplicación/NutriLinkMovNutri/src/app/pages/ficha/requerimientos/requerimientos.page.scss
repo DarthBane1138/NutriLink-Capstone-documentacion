@@ -1,0 +1,85 @@
+// Los mismos estilos de Antropometría
+.requerimientos-estado {
+  padding: 2rem 1rem 0;
+  text-align: center;
+}
+
+.requerimientos-paciente {
+  padding: 1rem 1rem 0.75rem;
+
+  h2 {
+    margin: 0;
+    color: var(--ion-color-primary);
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    color: var(--nl-texto-suave);
+  }
+}
+
+ion-accordion-group {
+  padding-bottom: 1rem;
+}
+
+ion-accordion ion-item[slot='header'] {
+  --color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.requerimientos-seccion {
+  padding: 0.75rem 1rem 1rem;
+}
+
+.requerimientos-campo {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.requerimientos-ayuda {
+  margin: 0 0 0.75rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.requerimientos-sin-edad {
+  padding: 0.75rem 1rem 0;
+}
+
+.requerimientos-estado-seccion {
+  padding: 0.5rem 0 1rem;
+  text-align: center;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.requerimientos-fecha {
+  margin: 0 0 0.5rem;
+  color: var(--nl-texto-suave);
+}
+
+// Las tarjetas de Antropometría
+.requerimientos-tarjeta {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-borde);
+  border-radius: 8px;
+}
+
+.requerimientos-par {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.2rem 0;
+  color: var(--nl-texto-suave);
+
+  strong {
+    color: var(--ion-color-primary);
+    text-align: right;
+  }
+}

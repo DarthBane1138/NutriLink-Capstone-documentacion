@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - NutriLink</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="stylesheet" href="{% static 'accounts/css/login2.css' %}">
+</head>
+<body class="bg-animated">
+    <main class="login-page">
+        <div class="brand-section">
+            <div class="logo">
+                <img src="{% static 'img/NutrilinkLOGO.svg' %}" alt="logo nutrilink">
+            </div>
+        </div>
+        <div class="login-container">
+            <div class="form-section">
+                <div class="form-container">
+                    <div class="welcome-header">
+                        <h2>Bienvenido!</h2>
+                        <img class="welcome-icon" src="{% static 'accounts/img/waving-hand-noto.svg' %}" alt="Welcome icon">
+                    </div>
+                    <p class="subtitle">Gestiona tus consultas nutricionales con NutriLink.</p>
+                    <form id="login-form" class="login-form" method="POST">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label class="form-label" for="emailLogin">Correo:</label>
+                            <input class="form-control" type="email" id="emailLogin" name="emailLogin" placeholder="Ingresar correo">
+                            <span class="error-message" id="error-emailLogin"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="contraseñaLogin">Contraseña:</label>
+                            <input class="form-control" type="password" id="contraseñaLogin" name="contraseñaLogin" placeholder="Ingresar contraseña">
+                            <span class="error-message" id="error-contraseñaLogin"></span>
+                        </div>
+                        <button type="submit" class="login-btn">INICIAR SESIÓN</button>
+                        <div class="remember-me">
+                            <input type="checkbox" id="remember_me">
+                            <label for="remember">Recordar sesión</label>
+                        </div>
+                    </form>
+                    <p class="register-link">
+                        ¿No tienes cuenta? <a href="{% url 'accounts:registro' %}">Regístrate</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{% static 'accounts/js/login.js' %}"></script>
+</html>

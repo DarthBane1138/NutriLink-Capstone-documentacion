@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Exámenes médicos{% endblock %}
+
+{% block content %}
+<link href="{% static 'basePerfil.css' %}" rel="stylesheet" />
+{# El ?v= obliga al navegador a pedir de nuevo los archivos de esta página: el servidor no fija su caché, #}
+{# y con un archivo viejo mezclado con los nuevos la página falla. Se cambia cada vez que cambia alguno. #}
+<link href="{% static 'patients/css/examenes.css' %}?v=20261023d" rel="stylesheet" />
+<link href="{% static 'patients/css/examenes-lector.css' %}?v=20261023d" rel="stylesheet" />
+<link href="{% static 'patients/css/examenes-resumen.css' %}?v=20261023d" rel="stylesheet" />
+
+<div class="examenes-container">
+  <input type="hidden" id="id_paciente" value="{{ paciente.id_paciente }}">
+
+  <!-- Cabecera: paciente y regreso a la ficha -->
+  <div class="examenes-cabecera">
+    <div class="examenes-paciente">
+      <img class="avatar-icon" id="userAvatar" src="{{ paciente.avatar_url }}" alt="Avatar de {{ paciente.nombre_completo }}">
+      <div>
+        <div class="patient-name" id="patient-name">{{ paciente.nombre_completo }}</div>
+        <div class="patient-rut" id="patient-rut">RUT: {{ paciente.rut_paciente }}</div>
+      </div>
+    </div>
+    <a href="{% url 'patients:historial-clinico' id_paciente=paciente.id_paciente %}" class="examenes-volver">
+      <i class="bi bi-arrow-left"></i> Volver a la ficha
+    </a>
+  </div>
+
+  <div class="row g-3 examenes-row">
+    <!-- Columna izquierda: listado -->
+    <div class="col-lg-5">
+      <div class="examenes-card">
+        <h1 class="card-title mb-2">
+          Exámenes médicos
+          <span class="tooltip-container">
+            <i class="info-icon">ℹ</i>
+            <span class="tooltip-text">Solo PDF, JPG, PNG y WEBP, hasta 5 MB. Los archivos se guardan cifrados fuera de la aplicación</span>
+          </span>
+        </h1>
+        <span class="subtext">Ordenados por fecha del examen, del más reciente al más antiguo</span>
+
+        <button type="button" class="btn-update" id="btnAbrirSubida">
+          <i class="bi bi-plus-lg"></i> SUBIR EXAMEN
+        </button>
+
+        <!-- Lector: si las subidas se convierten solas (modo automático). Solo lectura -->
+        <div class="lector-modo" id="lectorModo" hidden>
+          <i class="bi" id="lectorModoIcono" aria-hidden="true"></i>
+          <span id="lectorModoTexto"></span>
+        </div>
+
+        <ul class="examenes-lista" id="listaExamenes">
+          <li class="examenes-vacio">Cargando exámenes...</li>
+        </ul>
+
+        <button type="button" class="btn-ver-mas" id="btnVerMas" hidden>Ver más</button>
+      </div>
+    </div>
+
+    <!-- Columna derecha: visor -->
+    <div class="col-lg-7">
+      <div class="examenes-card examenes-visor-card">
+        <h1 class="card-title mb-2" id="visorTitulo">Visor</h1>
+        <span class="subtext" id="visorSubtexto">Selecciona un examen de la lista para verlo aquí</span>
+
+        <!-- Lector: estado de la conversión a Markdown del examen abierto -->
+        <div class="lector-estado" id="lectorEstado" hidden>
+          <span class="lector-chip" id="lectorChip"></span>
+          <!-- Marca "requiere GPU": la relectura está pedida, sea cual sea el estado -->
+          <span class="lector-chip lector-gpu" id="lectorGpu" hidden>
+            <i class="bi bi-gpu-card" aria-hidden="true"></i><span id="lectorGpuTexto"></span>
+          </span>
+          <span class="spinner-border spinner-border-sm text-primary" id="lectorSpinner" role="status" hidden></span>
+          <span class="lector-detalle" id="lectorDetalle"></span>
+          <span class="lector-pausa" id="lectorPausa" hidden>
+            <span id="lectorPausaTexto"></span>
+            <button type="button" class="lector-actualizar" id="btnLectorActualizar">Actualizar</button>
+          </span>
+          <span class="lector-acciones">
+            <button type="button" class="btn-secundario" id="btnProcesar" hidden>
+              <i class="bi bi-play-circle"></i> Procesar
+            </button>
+            <button type="button" class="btn-secundario" id="btnPedirGpu" hidden>
+              <i class="bi bi-gpu-card"></i> Solicitar GPU
+            </button>
+          </span>
+        </div>
+
+        <div class="nav-buttons lector-pestanas" id="lectorPestanas" role="tablist" hidden>
+          <button type="button" class="nav-button active" role="tab" aria-selected="true"
+                  aria-controls="panelOriginal" data-pestana="original">
+            <i class="bi bi-file-earmark"></i> Original
+          </button>
+          <button type="button" class="nav-button" role="tab" aria-selected="false"
+                  aria-controls="panelMarkdown" data-pestana="markdown">
+            <i class="bi bi-markdown"></i> Markdown
+          </button>
+        </div>
+
+        <div class="lector-panel" id="panelOriginal" role="tabpanel">
+          <div class="examenes-visor" id="visorContenido">
+            <div class="examenes-visor-vacio">
+              <i class="bi bi-file-earmark-medical"></i>
+              <p>Ningún examen seleccionado</p>
+            </div>
+          </div>
+
+          <div class="examenes-visor-acciones" id="visorAcciones" hidden>
+            <button type="button" class="btn-secundario" id="btnAbrirAparte">
+              <i class="bi bi-box-arrow-up-right"></i> Abrir en pestaña nueva
+            </button>
+            <button type="button" class="btn-secundario" id="btnDescargar">
+              <i class="bi bi-download"></i> Descargar
+            </button>
+          </div>
+        </div>
+
+        <div class="lector-panel" id="panelMarkdown" role="tabpanel" hidden>
+          <!-- Aviso de calidad de la versión vigente: el color sale de aviso.codigo -->
+          <div class="lector-aviso" id="lectorAviso" hidden>
+            <i class="bi lector-aviso-icono" id="lectorAvisoIcono" aria-hidden="true"></i>
+            <div class="lector-aviso-cuerpo">
+              <strong id="lectorAvisoTitulo"></strong>
+              <p id="lectorAvisoIndicacion" hidden></p>
+              <p id="lectorAvisoNegrita" hidden></p>
+              <button type="button" class="lector-actualizar" id="btnLectorVerOriginal">Ver el original</button>
+            </div>
+          </div>
+          <div class="lector-markdown" id="lectorMarkdown"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subida: el archivo va directo del navegador al almacenamiento, no pasa por Django -->
+  <div class="modal fade" id="modalSubida" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Subir examen</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formSubida" novalidate>
+            <div class="row g-3">
+              <div class="col-md-7">
+                <label class="form-label" for="nombreExamen">Nombre del examen *</label>
+                <input type="text" class="form-control" id="nombreExamen" maxlength="150"
+                       placeholder="Ej: Perfil lipídico">
+              </div>
+              <div class="col-md-5">
+                <label class="form-label" for="fechaExamen">Fecha del examen</label>
+                <input type="date" class="form-control" id="fechaExamen">
+              </div>
+              <div class="col-md-7">
+                <label class="form-label" for="tipoExamen">Tipo de examen</label>
+                <select class="form-select" id="tipoExamen">
+                  <option value="">Sin clasificar</option>
+                </select>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label" for="archivoExamen">Archivo *</label>
+                <input type="file" class="form-control" id="archivoExamen"
+                       accept="application/pdf,image/jpeg,image/png,image/webp">
+              </div>
+            </div>
+
+            <div class="examenes-nota" id="notaArchivo">
+              Solo PDF, JPG, PNG y WEBP, hasta 5 MB.
+            </div>
+
+            <div class="examenes-aviso-cita" id="avisoCita" hidden></div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-ver-mas btn-modal" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn-update btn-modal" id="btnConfirmarSubida">SUBIR EXAMEN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resumen de un examen: lo genera un modelo de IA en el equipo con GPU (Paso 12.5). Lo abre el botón
+       con el logo de NutrIA de cada examen de la lista -->
+  <div class="modal fade" id="modalResumen" tabindex="-1" aria-labelledby="modalResumenTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content resumen-modal">
+        <div class="modal-header">
+          <h5 class="modal-title resumen-titulo" id="modalResumenTitulo">
+            <img class="resumen-logo" src="{% static 'patients/img/nutria-logo.png' %}" width="60" height="60" alt="">
+            <span>Resumen del examen: <span id="resumenNombre"></span></span>
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <!-- Sin texto del resumen, el estado va solo y centrado (resumen-solo-estado) -->
+        <div class="modal-body" id="resumenCuerpo">
+          <div class="resumen-estado" id="resumenEstado" hidden>
+            <span class="spinner-border spinner-border-sm text-primary" id="resumenSpinner" role="status" hidden></span>
+            <span id="resumenEstadoTexto"></span>
+          </div>
+
+          <!-- Texto plano del modelo: entra con textContent, nunca como HTML -->
+          <p class="resumen-texto" id="resumenTexto" hidden></p>
+
+          <div class="resumen-aviso" id="resumenAviso" hidden>
+            <i class="bi bi-info-circle" id="resumenAvisoIcono" aria-hidden="true"></i>
+            <div>
+              <p id="resumenAvisoTexto"></p>
+              <p id="resumenAvisoCalidad" hidden></p>
+            </div>
+          </div>
+
+          <div class="resumen-pausa" id="resumenPausa" hidden>
+            <span id="resumenPausaTexto"></span>
+            <button type="button" class="lector-actualizar" id="btnResumenActualizar">Actualizar</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-ver-mas btn-modal" data-bs-dismiss="modal">Cerrar</button>
+          <button type="button" class="btn-update btn-modal" id="btnResumenOriginal">VER ORIGINAL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Avisos de los resúmenes que quedan listos con la página abierta. Los arma examenes-resumen.js -->
+  <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3" id="resumenAvisos"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Visor del Markdown: versión fija con integridad, porque estas librerías limpian texto que viene del PDF -->
+<script src="https://cdn.jsdelivr.net/npm/marked@18.0.14/lib/marked.umd.js"
+        integrity="sha384-2vpGtuKqJvFlwJqYnf/wUMuzUfhUnYBt9oay0e2yaFcq0Dh6/aEbQ8YAOeKGzlYo"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.4.16/dist/purify.min.js"
+        integrity="sha384-a7SzOxErzJ3ZpQz0zJ32d67dSitNzPcbfybc/ykU9KJhMgZkwqfSxlhhdJRS+XGL"
+        crossorigin="anonymous"></script>
+<script src="{% static 'patients/js/examenes.js' %}?v=20261023d"></script>
+<script src="{% static 'patients/js/examenes-lector.js' %}?v=20261023d"></script>
+<script src="{% static 'patients/js/examenes-resumen.js' %}?v=20261023d"></script>
+{% endblock %}

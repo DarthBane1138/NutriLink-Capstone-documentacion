@@ -1,0 +1,46 @@
+// Las tarjetas del Registro de 24 horas
+.porciones-tarjeta {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-borde);
+  border-radius: 8px;
+}
+
+.porciones-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+.porciones-tiempo {
+  color: var(--ion-color-primary);
+  font-size: 1.05rem;
+  font-weight: bold;
+}
+
+.porciones-hora {
+  color: var(--nl-texto-suave);
+}
+
+// Cada grupo con sus porciones. Un nombre largo baja de línea.
+.porciones-grupo {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--nl-separador);
+
+  strong {
+    flex: 0 0 auto;
+    color: var(--ion-color-primary);
+    font-weight: normal;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,24 @@
+:root {
+    --nl-primary: #173b4c;
+     --nl-secondary: #3f5c69;
+    --nl-accent: #62f485;
+    --nl-save: #03d435;
+}
+body { background: var(--nl-primary); }
+.text-nl-primary { color: var(--nl-primary); }
+.text-nl-secondary { color: var(--nl-secondary); }
+.btn-nl {
+    background: var(--nl-accent);
+    border-color: var(--nl-accent);
+    color: var(--nl-primary);
+    font-weight: 600;
+    }
+.btn-nl:hover, .btn-nl:focus {
+    background: var(--nl-save);
+    border-color: var(--nl-save);
+    color: var(--nl-primary);
+    }
+.form-control:focus {
+    border-color: var(--nl-secondary);
+    box-shadow: 0 0 0 0.2rem rgba(63, 92, 105, 0.25);
+}

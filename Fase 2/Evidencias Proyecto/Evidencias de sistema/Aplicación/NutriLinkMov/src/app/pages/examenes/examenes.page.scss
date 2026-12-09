@@ -1,0 +1,98 @@
+/* "Back" legible sobre el header oscuro */
+ion-back-button {
+  --color: #ffffff;
+}
+
+ion-content {
+  --background: #f5f8fa;
+}
+
+.examenes-vacio {
+  text-align: center;
+  color: #666666;
+  margin-top: 2rem;
+}
+
+.examen-icono {
+  font-size: 1.6rem;
+  color: #156FB1;
+}
+
+// Chip del estado: el color sale del código del estado (utils/examenes.ts)
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.estado-gris { color: #495057; background-color: #e9ecef; }
+.estado-azul { color: #0b4f80; background-color: #d6e9f8; }
+.estado-verde { color: #1e7e34; background-color: #d4edda; }
+.estado-amarillo { color: #856404; background-color: #fff3cd; }
+// Provisorio y calidad baja: naranjo con ícono, para no confundirlos con el amarillo de la subida
+.estado-naranjo { color: #a04a00; background-color: #ffe5cc; }
+.estado-rojo { color: #a71d2a; background-color: #f8d7da; }
+
+.examen-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+// Modal de subida
+.subida-archivo {
+  margin: 1.5rem 0;
+}
+
+.subida-ayuda {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: #666666;
+  text-align: center;
+}
+
+.subida-elegido {
+  margin: 8px 0 0;
+  font-weight: bold;
+  text-align: center;
+  word-break: break-all;
+}
+
+.subida-error {
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+.examen-item {
+  cursor: pointer;
+}
+
+// Modal de detalle
+.detalle-nombre {
+  margin: 0 0 8px;
+  font-weight: bold;
+}
+
+.detalle-cargando {
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.detalle-linea {
+  margin: 12px 0 0;
+  line-height: 1.4;
+}
+
+.detalle-imagen {
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+}

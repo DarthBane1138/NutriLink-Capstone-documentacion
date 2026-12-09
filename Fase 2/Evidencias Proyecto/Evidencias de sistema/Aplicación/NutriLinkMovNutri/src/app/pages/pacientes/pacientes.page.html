@@ -1,0 +1,39 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <ion-title>Pacientes</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar placeholder="Buscar por nombre o RUT" (ionInput)="buscar($event)"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Al volver a la pantalla, la lista anterior sigue a la vista mientras se actualiza -->
+  <div *ngIf="cargando && !cargado" class="pacientes-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+
+  <div *ngIf="mensajeError" class="pacientes-estado">
+    <p>{{ mensajeError }}</p>
+    <ion-button fill="outline" (click)="cargarPacientes()">Reintentar</ion-button>
+  </div>
+
+  <ng-container *ngIf="cargado">
+    <p class="pacientes-total">Total: {{ pacientes.length }}</p>
+
+    <p *ngIf="pacientes.length === 0" class="pacientes-estado">No se encontraron pacientes registrados</p>
+    <p *ngIf="pacientes.length > 0 && filtrados.length === 0" class="pacientes-estado">Ningún paciente coincide con la búsqueda.</p>
+
+    <ion-list *ngIf="filtrados.length > 0" lines="full">
+      <ion-item *ngFor="let paciente of filtrados; trackBy: porId" button detail (click)="abrirFicha(paciente)">
+        <ion-label class="ion-text-wrap">
+          <h3>{{ paciente.nombre }}</h3>
+          <p>{{ paciente.rut }}</p>
+          <p *ngIf="paciente.correo">{{ paciente.correo }}</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </ng-container>
+</ion-content>
+
+<app-nav-bar activa="pacientes"></app-nav-bar>

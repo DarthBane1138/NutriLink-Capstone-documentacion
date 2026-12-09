@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Agenda{% endblock %}
+
+{% block content %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'appointments/css/appointments.css' %}">
+{% endblock %}
+<div class="container-fluid">
+    <div class="row">
+        <main>
+            <div>
+                <!-- Título general -->
+                <div
+                    class="encabezado d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-calendar-check me-2"></i>Gestión de agenda
+                    </h1>
+                </div>
+
+                <!-- CONTENIDO EN DOS COLUMNAS INTERNAS -->
+                <div class="row">
+                    <!-- Columna izquierda: calendario + resumen de agenda -->
+                    <div class="col-lg-8">
+                        <!-- Calendario y disponibilidad de horas -->
+                        <div class="card shadow-lg mt-3" style="border-radius: 15px; border: none; height: auto !important; min-height: unset;">
+                            <div class="card-body">
+                                <!-- Título y descripción -->
+                                <h5 class="card-title mb-3">
+                                    <i class="fas fa-calendar-alt me-2"></i>Configuración de horas
+                                </h5>
+                                <div class="form-text text-muted mb-3">
+                                    <i class="fas fa-info-circle me-1"></i>Seleccione un centro de atención y luego marque las horas deseadas
+                                </div>
+
+                                <!-- Fila para Centro + Fecha -->
+                                <div class="row g-3 align-items-end mb-4">  <!-- align-items-end para alinear verticalmente -->
+                                    <!-- Columna Centro -->
+                                    <div class="col-md-6">
+                                        <label for="centroAtencion" class="form-label">Centro de atención:</label>
+                                        <select id="centroAtencion" class="form-select" required>
+                                            <option value="" disabled selected>Selecciona un centro</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <!-- Columna Fecha (visible solo cuando se selecciona centro) -->
+                                    <div class="col-md-6" id="bloque-fecha" style="display: none;">
+                                        <label for="fecha" class="form-label">Selecciona una fecha:</label>
+                                        <input type="date" id="fecha" class="form-control" min="" />
+                                    </div>
+                                </div>
+
+                                <!-- Bloques horarios -->
+                                <div id="bloques-horarios" class="row row-cols-2 row-cols-sm-3 row-cols-md-4 g-3 mb-4">
+                                    <!-- Se generan dinámicamente -->
+                                </div>
+
+                                <!-- Mensaje y botón -->
+                                <div class="alert alert-warning mt-2" role="alert" id="mensaje-reservadas" style="display: none;">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Las horas en <strong>amarillo</strong> ya han sido reservadas, si las desmarcas se cancelará la cita...
+                                </div>
+                                <div class="d-flex justify-content-end">
+                                    <button id="guardarDisponibilidad" class="btn btn-success px-4 rounded-pill">
+                                        Guardar disponibilidad
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resumen de horas disponibles -->
+                        <div class="card shadow-lg mt-4" style="border-radius: 15px; border: none;">
+                            <div class="card-body">
+                                <h5 class="card-title mb-3">
+                                    <i class="fas fa-calendar-alt me-2"></i>Resumen de agenda
+                                </h5>
+
+                                <div id="resumen-agenda">
+                                    <!-- Aquí se insertará el resumen dinámico -->
+                                </div>
+
+                                <div class="mt-3">
+                                    <small>
+                                        <span class="badge bg-success">D</span> Disponible
+                                        <span class="badge bg-warning text-dark ms-2">R</span> Reservada
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna derecha: resumen de citas agendadas -->
+                    <div class="col-lg-3">
+                        <div class="shadow-lg mt-3" style="border-radius: 15px; border: none; padding: 1.5rem;">
+                            <div class="card-body">
+                                <h5 class="card-title mb-3">
+                                    <i class="fas fa-user-clock me-2"></i>Citas Agendadas
+                                </h5>
+                                <div id="resumen-citas">
+                                    <p class="text-muted">Cargando citas...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'appointments/js/appointments.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,75 @@
+<div class="tiempo-tarjeta">
+  <div *ngIf="!soloLectura; else cabeceraLectura" class="tiempo-cabecera">
+    <!-- Uno guardado no cambia de tiempo: en la web se puede, pero lo anterior queda en la base -->
+    <ion-select class="tiempo-nombre" label="Tiempo de comida" labelPlacement="stacked" fill="outline" interface="popover"
+      placeholder="Seleccione" [disabled]="bloque.guardado || deshabilitada" [(ngModel)]="bloque.idTiempo" (ngModelChange)="avisarCambio()">
+      <ion-select-option *ngFor="let tiempo of tiempos" [value]="tiempo.id_tiempo_comida">{{ tiempo.descripcion }}</ion-select-option>
+    </ion-select>
+    <ion-input class="tiempo-hora" type="time" label="Hora" labelPlacement="stacked" fill="outline" [disabled]="deshabilitada"
+      [(ngModel)]="bloque.hora" (ngModelChange)="avisarCambio()"></ion-input>
+  </div>
+  <!-- En un registro anterior, el tiempo y la hora como texto -->
+  <ng-template #cabeceraLectura>
+    <div class="tiempo-cabecera tiempo-cabecera-lectura">
+      <p class="tiempo-titulo">{{ nombreDelTiempo }}</p>
+      <p class="tiempo-hora-texto">{{ bloque.hora || 'Sin hora' }}</p>
+    </div>
+  </ng-template>
+
+  <p *ngIf="bloque.guardado && !soloLectura" class="tiempo-ayuda">Para cambiar el tiempo de comida, toca «Eliminar tiempo» y añade otro.</p>
+  <p *ngIf="bloque.filas.length === 0" class="tiempo-ayuda">Todavía no tiene alimentos.</p>
+
+  <div *ngFor="let fila of bloque.filas" class="tiempo-alimento">
+    <div class="tiempo-alimento-fila">
+      <div class="tiempo-alimento-texto">
+        <p class="tiempo-alimento-nombre">{{ fila.alimento?.nombre_alimento ?? 'Alimento fuera de tu lista' }}</p>
+        <p *ngIf="fila.alimento" class="tiempo-ayuda">{{ porcion(fila.alimento) }}</p>
+        <p *ngIf="!fila.alimento" class="tiempo-ayuda">
+          {{ soloLectura ? 'Lo creó otro nutricionista: la app no tiene sus datos.' : 'Lo creó otro nutricionista: la app no tiene sus datos, pero lo guarda igual.' }}
+        </p>
+      </div>
+      <ng-container *ngIf="!soloLectura; else porcionesLectura">
+        <ion-input class="tiempo-porciones" type="number" inputmode="decimal" min="0" step="0.1" label="Porciones" labelPlacement="stacked"
+          fill="outline" [disabled]="deshabilitada" [(ngModel)]="fila.porciones" (ngModelChange)="avisarCambio()"></ion-input>
+        <!-- El ícono de la web. Sale de la pantalla y, si estaba guardado, se borra de la base al guardar. -->
+        <ion-button class="tiempo-quitar" fill="clear" color="danger" [disabled]="deshabilitada" [attr.aria-label]="'Eliminar ' + nombre(fila)"
+          (click)="quitarAlimento.emit(fila)">
+          <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true"></ion-icon>
+        </ion-button>
+      </ng-container>
+      <ng-template #porcionesLectura>
+        <p class="tiempo-porciones-texto">{{ porciones(fila) }}</p>
+      </ng-template>
+    </div>
+
+    <!-- Lo que suman las porciones, como la fila de la web: lo principal a la vista y el resto en «Ver más» -->
+    <ng-container *ngIf="vista(fila) as suma">
+      <p class="tiempo-suma">{{ suma.gramos }} g · {{ suma.energia }} kcal</p>
+      <p class="tiempo-macros">
+        <span *ngFor="let nutriente of suma.macros; trackBy: porNombre">{{ nutriente.nombre }} {{ nutriente.valor }} {{ nutriente.unidad }}</span>
+      </p>
+      <ion-button class="tiempo-ver-mas" fill="clear" size="small" (click)="alternar(fila)">
+        {{ estaAbierta(fila) ? 'Ver menos' : 'Ver más' }}
+        <ion-icon slot="end" [name]="estaAbierta(fila) ? 'chevron-up' : 'chevron-down'" aria-hidden="true"></ion-icon>
+      </ion-button>
+      <div *ngIf="estaAbierta(fila)" class="tiempo-otros">
+        <p *ngFor="let nutriente of suma.otros; trackBy: porNombre" class="tiempo-par">
+          <span>{{ nutriente.nombre }}</span>
+          <strong>{{ nutriente.valor }} {{ nutriente.unidad }}</strong>
+        </p>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- Las dos acciones del bloque de la web, abajo -->
+  <div *ngIf="!soloLectura" class="tiempo-acciones">
+    <ion-button fill="outline" size="small" [disabled]="deshabilitada || alimentos.length === 0" (click)="anadirAlimento()">
+      <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
+      Añadir alimento
+    </ion-button>
+    <ion-button fill="clear" size="small" color="danger" [disabled]="deshabilitada" (click)="eliminarTiempo.emit()">
+      <ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>
+      Eliminar tiempo
+    </ion-button>
+  </div>
+</div>

@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+
+.campo + .campo {
+  margin-top: 1.25rem;
+}
+
+.campo-titulo {
+  margin: 0 0 0.5rem;
+  font-weight: bold;
+}
+
+// Una opción bajo otra, sin cortar el texto. Desactivadas, la web las deja legibles: Ionic, no.
+.campo-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  ion-radio::part(label),
+  ion-checkbox::part(label) {
+    white-space: normal;
+    opacity: 1;
+  }
+}

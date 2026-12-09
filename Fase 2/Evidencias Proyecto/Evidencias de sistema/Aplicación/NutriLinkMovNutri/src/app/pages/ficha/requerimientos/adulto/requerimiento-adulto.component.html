@@ -1,0 +1,40 @@
+<!-- El texto de la web -->
+<p class="adulto-ayuda">Elige el porcentaje de macronutrientes para el paciente.</p>
+<!-- La API calcula con las medidas de hoy: sin ellas, responde «Primero guarda los datos antropométricos de hoy.» -->
+<p *ngIf="!medidasDeHoy" class="adulto-aviso">Primero guarda las medidas de hoy en Antropometría. El requerimiento usa las de hoy.</p>
+
+<ion-input class="adulto-campo" type="number" inputmode="decimal" min="0" max="100" label="Porcentaje de carbohidratos (%)"
+  labelPlacement="stacked" fill="outline" placeholder="Ej: 50" [(ngModel)]="porcentajes.carbohidratos" (ngModelChange)="marcarCambio()"></ion-input>
+<ion-input class="adulto-campo" type="number" inputmode="decimal" min="0" max="100" label="Porcentaje de proteínas (%)"
+  labelPlacement="stacked" fill="outline" placeholder="Ej: 20" [(ngModel)]="porcentajes.proteinas" (ngModelChange)="marcarCambio()"></ion-input>
+<ion-input class="adulto-campo" type="number" inputmode="decimal" min="0" max="100" label="Porcentaje de lípidos (%)"
+  labelPlacement="stacked" fill="outline" placeholder="Ej: 30" [(ngModel)]="porcentajes.lipidos" (ngModelChange)="marcarCambio()"></ion-input>
+
+<ion-select class="adulto-campo" label="Fórmula de requerimiento base" labelPlacement="stacked" fill="outline" interface="popover"
+  [ngModel]="formula" (ngModelChange)="cambiarFormula($event)">
+  <ion-select-option *ngFor="let opcion of formulas" [value]="opcion.valor">{{ opcion.etiqueta }}</ion-select-option>
+</ion-select>
+
+<!-- Como la web: la fórmula con sus coeficientes en campos, que se pueden cambiar antes de calcular -->
+<div class="adulto-formula">
+  <p *ngIf="propuesta.detalle" class="adulto-detalle">{{ propuesta.detalle }}</p>
+  <div *ngIf="buscandoDiagnostico" class="adulto-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+  <ng-container *ngIf="!buscandoDiagnostico">
+    <div *ngIf="propuesta.partes.length > 0" class="adulto-linea">
+      <ng-container *ngFor="let parte of propuesta.partes">
+        <span *ngIf="parte.indice < 0">{{ parte.texto }}</span>
+        <ion-input *ngIf="parte.indice >= 0" class="adulto-coeficiente" type="number" inputmode="decimal" fill="outline"
+          aria-label="Coeficiente de la fórmula" [(ngModel)]="coeficientes[parte.indice]" (ngModelChange)="marcarCambio()"></ion-input>
+      </ng-container>
+    </div>
+    <p class="adulto-ayuda">{{ propuesta.aviso }}</p>
+  </ng-container>
+</div>
+
+<!-- El texto de la web -->
+<ion-button expand="block" [disabled]="calculando || !medidasDeHoy" (click)="guardar()">
+  <ion-spinner *ngIf="calculando" name="circular" slot="start"></ion-spinner>
+  Guardar porcentajes y calcular requerimientos
+</ion-button>

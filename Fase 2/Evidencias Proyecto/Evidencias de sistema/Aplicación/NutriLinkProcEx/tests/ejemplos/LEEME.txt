@@ -1,0 +1,45 @@
+Exámenes de prueba del Procesador
+=================================
+
+En esta carpeta van los documentos de prueba: exámenes de laboratorio simulados, con datos
+ficticios, en PDF, JPG, PNG o WEBP, más las fuentes con que se generaron (HTML, .docx).
+
+Su contenido no se sube a git (ver .gitignore); solo esta nota. Cada quien deja aquí sus
+propios archivos en local.
+
+Carpetas:
+- Aquí mismo: los PDF con texto (tipo A), exportados de HTML o de Word.
+- derivados\: exámenes B, C, D1 y D2 armados a partir de los A con
+    .venv\Scripts\python scripts\derivar_ejemplos.py
+  La carpeta se borra y se regenera completa cada vez: no guardes nada a mano ahí.
+- fotos\: fotos con el celular de exámenes impresos y escaneos reales. Se dejan a mano.
+
+Nombres en derivados\ y fotos\: <tipo>[-<variante>]_<nombre del examen original>, por ejemplo
+b_examen5_quillay.pdf o c-foto_Orina completa - Laboratorio Costa Austral.jpg. El prefijo dice el
+tipo que debe dar el clasificador (b, c, d1 o d2) y el resto, de qué examen A viene, para
+compararlo con su Markdown aprobado.
+
+Uso:
+- tests/test_clasificador.py comprueba que cada PDF de esta carpeta salga como tipo A, y que
+  cada archivo de derivados\ y fotos\ salga con el tipo de su prefijo. Si no hay archivos,
+  esas pruebas se omiten.
+- tests/test_validacion.py comprueba que cada PDF de esta carpeta quede "listo".
+- Para ver el Markdown de cada archivo:
+    .venv\Scripts\python -m procesador.cli tests\ejemplos --detalle
+  Los .md quedan en salida\.
+
+Markdown aprobados (pruebas de regresión):
+- esperados\<nombre>.md guarda el Markdown revisado y aprobado de cada PDF de esta carpeta y,
+  desde el Paso 5, de algunos derivados y fotos (uno por tipo) que pasan por Docling.
+- tests/test_regresion.py exige que el Procesador produzca exactamente ese Markdown; si algo
+  cambia, la prueba falla y muestra las líneas distintas. Los de Docling usan los modelos
+  reales (marca docling): se saltan con .venv\Scripts\python -m pytest -m "not docling".
+- Si un cambio es intencional y el Markdown nuevo se revisa y aprueba, se regeneran con:
+    .venv\Scripts\python -m procesador.cli tests\ejemplos --salida tests\ejemplos\esperados
+  y, para un derivado o una foto aprobados:
+    .venv\Scripts\python -m procesador.cli <archivo> --salida tests\ejemplos\esperados
+- Un archivo sin su esperado no entra en la regresión: primero se revisa su Markdown en salida\.
+- El Markdown de Docling no es perfecto (el OCR comete errores y no da negrita): el aprobado
+  dice "así lee hoy", y la regresión avisa si cambia.
+
+Nunca pongas aquí exámenes reales de pacientes.

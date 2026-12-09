@@ -1,0 +1,207 @@
+<ion-header class="ion-padding-top">
+  <ion-toolbar class="toolbar">
+    <ion-back-button slot="start" defaultHref="/home" class="titulo-head"></ion-back-button>
+    <ion-title class="titulo-head">Mis exámenes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Deslizar hacia abajo recarga la lista -->
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-button expand="block" (click)="abrirSubida()">
+    <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
+    Subir examen
+  </ion-button>
+
+  <div *ngIf="cargando && filas.length === 0" class="examenes-vacio">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando tus exámenes...</p>
+  </div>
+
+  <ion-text *ngIf="mensaje" color="danger">
+    <p class="examenes-vacio">{{ mensaje }}</p>
+  </ion-text>
+
+  <ion-card *ngIf="filas.length > 0">
+    <ion-card-header>
+      <ion-card-title>Tus exámenes</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="full">
+        <!-- Tocar un examen abre su detalle; los botones no lo abren -->
+        <ion-item *ngFor="let fila of filas; trackBy: porUuid" [detail]="true" class="examen-item"
+          (click)="abrirDetalle(fila)">
+          <ion-icon slot="start" [name]="fila.icono" class="examen-icono"></ion-icon>
+          <ion-label class="ion-text-wrap">
+            <h2>{{ fila.examen.nombre_examen }}</h2>
+            <p>{{ fila.detalle }}</p>
+            <p>Subido por: {{ fila.subidoPor }}</p>
+            <span class="estado" [ngClass]="fila.estado.clase">
+              <ion-icon *ngIf="fila.estado.advertencia" name="warning"></ion-icon>
+              {{ fila.estado.texto }}
+            </span>
+
+            <!-- Solo en lo que subió el paciente: la API no le deja borrar lo del nutricionista -->
+            <div *ngIf="fila.examen.cargado_por_el_paciente" class="examen-acciones">
+              <ion-button *ngIf="fila.examen.estado_archivo === 'pendiente'" size="small" fill="outline"
+                (click)="$event.stopPropagation(); reintentarConfirmacion(fila)">
+                Reintentar confirmación
+              </ion-button>
+              <ion-button size="small" fill="clear" color="danger"
+                (click)="$event.stopPropagation(); confirmarEliminacion(fila)">
+                Eliminar
+              </ion-button>
+            </div>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <p *ngIf="!cargando && !mensaje && filas.length === 0" class="examenes-vacio">
+    Todavía no tienes exámenes.
+  </p>
+</ion-content>
+
+<!-- Modal: subir un examen -->
+<ion-modal [isOpen]="mostrarSubida" (didDismiss)="cerrarSubida()" [backdropDismiss]="!subiendo">
+  <ng-template>
+    <ion-header class="ion-padding-top">
+      <ion-toolbar class="toolbar">
+        <ion-title class="titulo-head">Subir examen</ion-title>
+        <ion-buttons slot="end" class="titulo-head">
+          <ion-button (click)="cerrarSubida()" [disabled]="subiendo">
+            <ion-icon name="close"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <ion-item>
+        <ion-label position="stacked">Nombre del examen</ion-label>
+        <ion-input [(ngModel)]="nombreExamen" maxlength="150" placeholder="Ej: Hemograma de septiembre"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Tipo de examen (opcional)</ion-label>
+        <ion-select [(ngModel)]="idTipoExamen" placeholder="Sin clasificar">
+          <ion-select-option [value]="null">Sin clasificar</ion-select-option>
+          <ion-select-option *ngFor="let tipo of tipos" [value]="tipo.id_tipo_examen">
+            {{ tipo.descripcion }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Fecha del examen (opcional)</ion-label>
+        <ion-input type="date" [(ngModel)]="fechaExamen" [max]="hoy"></ion-input>
+      </ion-item>
+
+      <div class="subida-archivo">
+        <!-- El escáner recorta la hoja y corrige la perspectiva: es la mejor forma de fotografiar un examen -->
+        <ion-button *ngIf="puedeEscanear" expand="block" (click)="escanearDocumento()" [disabled]="subiendo || capturando">
+          <ion-icon slot="start" name="scan-outline"></ion-icon>
+          Escanear documento
+        </ion-button>
+        <ion-button *ngIf="puedeTomarFoto" expand="block" fill="outline" (click)="tomarFoto()" [disabled]="subiendo || capturando">
+          <ion-icon slot="start" name="camera-outline"></ion-icon>
+          Tomar foto
+        </ion-button>
+
+        <!-- El selector de archivos de Android se abre con este input oculto -->
+        <input #selectorArchivo type="file" hidden
+          accept="application/pdf,image/jpeg,image/png,image/webp"
+          (change)="elegirArchivo($event)" />
+        <ion-button expand="block" fill="outline" (click)="selectorArchivo.click()" [disabled]="subiendo || capturando">
+          <ion-icon slot="start" name="folder-open-outline"></ion-icon>
+          Elegir archivo
+        </ion-button>
+        <p class="subida-ayuda">PDF, JPG, PNG o WEBP, de hasta 5 MB.</p>
+        <p *ngIf="descripcionArchivo" class="subida-elegido">{{ descripcionArchivo }}</p>
+        <ion-text *ngIf="errorArchivo" color="danger">
+          <p class="subida-error">{{ errorArchivo }}</p>
+        </ion-text>
+      </div>
+
+      <ion-button expand="block" color="success" (click)="subirExamen()"
+        [disabled]="subiendo || capturando || !archivo || !!errorArchivo">
+        Subir
+      </ion-button>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Modal: detalle de un examen. Muestra el estado con su motivo, no el Markdown -->
+<ion-modal [isOpen]="mostrarDetalle" (didDismiss)="alCerrarDetalle()">
+  <ng-template>
+    <ion-header class="ion-padding-top">
+      <ion-toolbar class="toolbar">
+        <ion-title class="titulo-head">Detalle del examen</ion-title>
+        <ion-buttons slot="end" class="titulo-head">
+          <ion-button (click)="cerrarDetalle()">
+            <ion-icon name="close"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <ng-container *ngIf="filaDetalle as fila">
+        <h2 class="detalle-nombre">{{ fila.examen.nombre_examen }}</h2>
+        <span class="estado" [ngClass]="fila.estado.clase">
+          <ion-icon *ngIf="fila.estado.advertencia" name="warning"></ion-icon>
+          {{ fila.estado.texto }}
+        </span>
+
+        <div *ngIf="cargandoDetalle" class="detalle-cargando">
+          <ion-spinner name="crescent"></ion-spinner>
+        </div>
+        <ion-text *ngIf="errorDetalle" color="danger">
+          <p class="detalle-linea">{{ errorDetalle }}</p>
+        </ion-text>
+        <p *ngFor="let linea of lineasDetalle" class="detalle-linea">{{ linea }}</p>
+
+        <ion-list lines="full">
+          <ion-item>
+            <ion-label class="ion-text-wrap">
+              <p>Tipo de examen</p>
+              <h3>{{ fila.examen.tipo_examen || 'Sin clasificar' }}</h3>
+            </ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-text-wrap">
+              <p>Fecha del examen</p>
+              <h3>{{ fila.fechaExamen }}</h3>
+            </ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-text-wrap">
+              <p>Archivo</p>
+              <h3>{{ fila.archivo }}</h3>
+            </ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-label class="ion-text-wrap">
+              <p>Subido por</p>
+              <h3>{{ fila.subidoPor }}<span *ngIf="fila.fechaCarga">, el {{ fila.fechaCarga }}</span></h3>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+
+        <ion-button *ngIf="fila.examen.estado_archivo === 'confirmado'" expand="block" fill="outline"
+          (click)="verArchivo()" [disabled]="abriendoArchivo">
+          <ion-icon slot="start" name="eye-outline"></ion-icon>
+          Ver archivo
+        </ion-button>
+        <!-- La URL firmada vale 5 minutos y se descarta al cerrar el detalle -->
+        <img *ngIf="urlImagen" [src]="urlImagen" [alt]="fila.examen.nombre_examen" class="detalle-imagen" />
+      </ng-container>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<app-nav-bar></app-nav-bar>

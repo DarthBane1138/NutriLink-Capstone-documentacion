@@ -1,0 +1,56 @@
+<!-- Los textos de la web, con la fecha -->
+<p class="pediatrico-ayuda">El requerimiento de un menor de 18 años no usa Mifflin. Hace falta la antropometría de la misma fecha.</p>
+<p class="pediatrico-ayuda">Se calcula con la fecha de hoy, {{ hoyTexto }}.</p>
+<!-- La base calcula con las medidas de la misma fecha -->
+<p *ngIf="!hayMedidasDeHoy" class="pediatrico-aviso">Primero guarda las medidas de hoy en Antropometría. El requerimiento usa las de hoy.</p>
+
+<ion-select class="pediatrico-campo" label="Método de energía" labelPlacement="stacked" fill="outline" interface="popover"
+  [ngModel]="formulario.metodo" (ngModelChange)="cambiarMetodo($event)">
+  <ion-select-option *ngFor="let opcion of metodos" [value]="opcion.valor">{{ opcion.etiqueta }}</ion-select-option>
+</ion-select>
+<ion-select class="pediatrico-campo" label="Peso usado" labelPlacement="stacked" fill="outline" interface="popover"
+  [(ngModel)]="formulario.tipo_peso" (ngModelChange)="marcarCambio()">
+  <ion-select-option *ngFor="let opcion of tiposPeso" [value]="opcion.valor">{{ opcion.etiqueta }}</ion-select-option>
+</ion-select>
+<ion-select class="pediatrico-campo" label="Alimentación" labelPlacement="stacked" fill="outline" interface="popover"
+  [(ngModel)]="formulario.alimentacion" (ngModelChange)="marcarCambio()">
+  <ion-select-option [value]="null">Sin especificar</ion-select-option>
+  <ion-select-option *ngFor="let opcion of alimentaciones" [value]="opcion.valor">{{ opcion.etiqueta }}</ion-select-option>
+</ion-select>
+<ion-input class="pediatrico-campo" type="number" inputmode="decimal" min="0" step="0.1" label="Ganancia (g/día)" labelPlacement="stacked"
+  fill="outline" [(ngModel)]="formulario.ganancia_g_dia" (ngModelChange)="marcarCambio()"></ion-input>
+<!-- Solo si el último historial marca embarazo, como la web -->
+<ion-select *ngIf="embarazada" class="pediatrico-campo" label="Estado nutricional inicial" labelPlacement="stacked" fill="outline"
+  interface="popover" [(ngModel)]="formulario.estado_inicial" (ngModelChange)="marcarCambio()">
+  <ion-select-option [value]="null">—</ion-select-option>
+  <ion-select-option *ngFor="let opcion of estadosIniciales" [value]="opcion.valor">{{ opcion.etiqueta }}</ion-select-option>
+</ion-select>
+
+<!-- La fórmula, como la web: con kcal/kg de 13 a 131 meses, el factor se puede cambiar -->
+<div *ngIf="editable" class="pediatrico-factor">
+  <div class="pediatrico-linea">
+    <ion-input class="pediatrico-coeficiente" type="number" inputmode="decimal" min="0" fill="outline" aria-label="Factor de kcal por kilo"
+      [(ngModel)]="formulario.kcal_kg" (ngModelChange)="marcarCambio()"></ion-input>
+    <span>× peso</span>
+  </div>
+  <p class="pediatrico-ayuda">
+    {{ menorDeSeis
+      ? 'OMS 2004. En menores de 6 años el factor ya incluye la actividad y no cambia con el nivel. El requerimiento es este factor por el peso.'
+      : 'OMS 2004. Desde los 6 años el factor depende de la actividad y ya la incluye. El requerimiento es este factor por el peso.' }}
+  </p>
+</div>
+<p *ngIf="!editable" class="pediatrico-ayuda">Fórmula: {{ ecuacion }}</p>
+
+<!-- Lo que calcula la base -->
+<div class="pediatrico-tarjeta">
+  <div *ngFor="let fila of resultado" class="pediatrico-fila">
+    <p class="pediatrico-nombre">{{ fila.nombre }}</p>
+    <p class="pediatrico-valor">{{ fila.valor }}</p>
+  </div>
+</div>
+
+<!-- El texto de la web -->
+<ion-button expand="block" [disabled]="calculando || !hayMedidasDeHoy" (click)="calcular()">
+  <ion-spinner *ngIf="calculando" name="circular" slot="start"></ion-spinner>
+  Calcular requerimiento
+</ion-button>

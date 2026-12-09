@@ -1,0 +1,41 @@
+// La tabla del Registro de 24 horas, con dos columnas
+.adecuacion-tabla {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.5rem 0.25rem;
+    border-bottom: 1px solid var(--nl-separador);
+  }
+
+  thead th {
+    color: var(--nl-texto-suave);
+    font-size: 0.8rem;
+    font-weight: normal;
+    text-align: left;
+  }
+
+  thead th:last-child,
+  td {
+    text-align: right;
+  }
+
+  tbody th {
+    color: var(--ion-color-primary);
+    font-weight: normal;
+    text-align: left;
+  }
+
+  td {
+    color: var(--ion-color-primary);
+    font-weight: bold;
+    white-space: nowrap;
+  }
+}
+
+.adecuacion-aviso {
+  margin: 0;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}

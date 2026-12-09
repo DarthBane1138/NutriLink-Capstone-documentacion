@@ -1,0 +1,35 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>NutriChat</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="estado" *ngIf="cargando"><ion-spinner></ion-spinner></div>
+
+  <div class="estado" *ngIf="!cargando && error">
+    <p>No se pudieron cargar tus nutricionistas.</p>
+    <ion-button fill="outline" (click)="cargar()">Reintentar</ion-button>
+  </div>
+
+  <p class="estado" *ngIf="!cargando && !error && nutris.length === 0">
+    Aún no tienes nutricionistas vinculados. Agenda una cita para poder escribirles.
+  </p>
+
+  <ion-list *ngIf="!cargando && !error">
+    <ion-item button detail="true" *ngFor="let n of nutris" (click)="abrir(n)">
+      <div class="avatar" slot="start">
+        <img *ngIf="n.fotoUrl" [src]="n.fotoUrl" alt="">
+        <span *ngIf="!n.fotoUrl">{{ n.iniciales }}</span>
+      </div>
+      <ion-label class="ion-text-nowrap">
+        <h2>{{ n.nombre }}</h2>
+        <p>{{ n.ultimoMensaje ?? 'Toca para abrir el chat' }}</p>
+      </ion-label>
+      <ion-note slot="end" *ngIf="n.ultimaFecha">{{ fechaCorta(n.ultimaFecha) }}</ion-note>
+    </ion-item>
+  </ion-list>
+</ion-content>

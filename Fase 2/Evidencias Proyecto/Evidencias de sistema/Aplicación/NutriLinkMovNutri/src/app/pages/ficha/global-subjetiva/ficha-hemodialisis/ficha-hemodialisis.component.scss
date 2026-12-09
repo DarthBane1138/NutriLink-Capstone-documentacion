@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+
+ion-accordion ion-item[slot='header'] {
+  --color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.hd-seccion {
+  padding: 0.5rem 1rem 1rem;
+}
+
+.hd-etiqueta {
+  margin: 0.75rem 0 0.5rem;
+  font-weight: bold;
+}
+
+.hd-campo {
+  display: block;
+}
+
+.hd-item + .hd-item {
+  margin-top: 1.25rem;
+}
+
+// Una opción bajo otra, sin cortar el texto. Desactivadas, la web las deja legibles: Ionic, no.
+.hd-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  ion-radio::part(label) {
+    white-space: normal;
+    opacity: 1;
+  }
+}
+
+.hd-formula {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--nl-separador);
+  font-size: 0.85rem;
+
+  p {
+    margin: 0.25rem 0;
+  }
+}
+
+.hd-total {
+  margin: 0 1rem 1rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: var(--nl-tarjeta);
+  box-shadow: 0 4px 16px var(--nl-sombra);
+  text-align: center;
+
+  strong {
+    display: block;
+    color: var(--ion-color-primary);
+    font-size: 2rem;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+}
+
+.hd-ayuda {
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}

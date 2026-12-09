@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+
+ion-accordion ion-item[slot='header'] {
+  --color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.pre-seccion {
+  padding: 0.75rem 1rem 1rem;
+}
+
+.pre-calculado {
+  margin: 1.25rem 0;
+}
+
+.pre-titulo {
+  margin: 0 0 0.5rem;
+  font-weight: bold;
+}
+
+// Desactivadas, la web las deja legibles: Ionic, no
+.pre-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  ion-radio::part(label) {
+    white-space: normal;
+    opacity: 1;
+  }
+}
+
+.pre-formula {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--nl-separador);
+  font-size: 0.85rem;
+
+  p {
+    margin: 0.25rem 0;
+  }
+}
+
+.pre-clase {
+  margin: 0 1rem 1rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: var(--nl-tarjeta);
+  box-shadow: 0 4px 16px var(--nl-sombra);
+  text-align: center;
+
+  strong {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--ion-color-primary);
+    font-size: 1.2rem;
+  }
+
+  p {
+    margin: 0;
+    color: var(--nl-texto-suave);
+  }
+}

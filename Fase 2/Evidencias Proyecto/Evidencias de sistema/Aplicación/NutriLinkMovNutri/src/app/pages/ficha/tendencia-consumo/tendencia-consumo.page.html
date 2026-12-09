@@ -1,0 +1,142 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/ficha/' + idPaciente"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Tendencia de consumo</ion-title>
+    <!-- La «i» de la web -->
+    <ion-buttons slot="end">
+      <ion-button aria-label="Información de la encuesta" (click)="infoAbierta = true">
+        <ion-icon slot="icon-only" name="information-circle-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="cargando && !cargado" class="tendencia-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+
+  <div *ngIf="mensajeError" class="tendencia-estado">
+    <p>{{ mensajeError }}</p>
+    <ion-button fill="outline" (click)="cargar()">Reintentar</ion-button>
+  </div>
+
+  <ng-container *ngIf="cargado">
+    <div class="tendencia-paciente">
+      <h2>{{ nombre }}</h2>
+      <p *ngIf="edadTexto">{{ edadTexto }}</p>
+    </div>
+
+    <!-- La barra de la web -->
+    <div class="tendencia-avance">
+      <ion-progress-bar [value]="avance / 100"></ion-progress-bar>
+    </div>
+
+    <div class="tendencia-tarjeta">
+
+      <!-- El primer paso. Los textos de la web. -->
+      <ng-container *ngIf="paso === 'dieta'">
+        <h1>¿Cuál es el tipo de alimentación principal del paciente?</h1>
+        <p class="tendencia-sub">Ajustamos las siguientes preguntas según la respuesta, para no mostrar alimentos que no se consumen.</p>
+        <ion-radio-group class="tendencia-opciones" [ngModel]="dieta" (ngModelChange)="elegirDieta($event)">
+          <ion-radio *ngFor="let opcion of dietas" [value]="opcion.valor" labelPlacement="end" justify="start">
+            <span class="tendencia-opcion-titulo">{{ opcion.texto }}</span>
+            <span class="tendencia-opcion-descripcion">{{ opcion.descripcion }}</span>
+          </ion-radio>
+        </ion-radio-group>
+
+        <p class="tendencia-titulo-seccion">Otras dietas o patrones (opcional)</p>
+        <div class="tendencia-opciones">
+          <ion-checkbox *ngFor="let opcion of otrasDietas" labelPlacement="end" justify="start"
+            [ngModel]="otras.includes(opcion.valor)" (ngModelChange)="alternarOtraDieta(opcion.valor, $event)">{{ opcion.texto }}</ion-checkbox>
+        </div>
+
+        <div class="tendencia-botones">
+          <ion-button expand="block" [disabled]="!dieta" (click)="continuarDesdeDieta()">Continuar</ion-button>
+        </div>
+      </ng-container>
+
+      <!-- El texto de la web -->
+      <div *ngIf="paso === 'cargando'" class="tendencia-estado-tarjeta">
+        <ion-spinner name="circular"></ion-spinner>
+        <p>Cargando preguntas...</p>
+      </div>
+
+      <!-- Un paso por grupo de alimentos -->
+      <ng-container *ngIf="paso === 'grupo'">
+        <h1>{{ tituloGrupo }}</h1>
+        <p class="tendencia-sub">En los últimos 3 meses, ¿con qué frecuencia consume cada alimento? Considerar la porción de referencia.</p>
+        <app-pregunta-alimento *ngFor="let alimento of alimentosDelGrupo" [alimento]="alimento" [frecuencias]="frecuencias"
+          [elegida]="respuestas[alimento.id_alimento]" (responder)="responder(alimento, $event)"></app-pregunta-alimento>
+
+        <p *ngIf="faltan > 0" class="tendencia-ayuda">{{ textoFaltan }}</p>
+        <div class="tendencia-botones tendencia-botones-dos">
+          <ion-button fill="outline" (click)="atrasDesdeGrupo()">Atrás</ion-button>
+          <ion-button [disabled]="faltan > 0" (click)="continuarDesdeGrupo()">Continuar</ion-button>
+        </div>
+      </ng-container>
+
+      <!-- El último paso -->
+      <ng-container *ngIf="paso === 'suplementos'">
+        <h1>Suplementación y vitaminas</h1>
+        <p class="tendencia-sub">{{ b12Importante ? 'En este tipo de alimentación, la vitamina B12 es especialmente importante.' : 'Últimas preguntas sobre suplementos.' }}</p>
+
+        <p class="tendencia-titulo-seccion">¿Toma multivitamínicos de forma regular?</p>
+        <ion-radio-group class="tendencia-opciones" [ngModel]="multivitaminico" (ngModelChange)="elegirMultivitaminico($event)">
+          <ion-radio *ngFor="let opcion of multivitaminicos" [value]="opcion.valor" labelPlacement="end" justify="start"
+            [disabled]="guardando">{{ opcion.texto }}</ion-radio>
+        </ion-radio-group>
+
+        <p class="tendencia-titulo-seccion">Suplementos individuales que toma de forma regular</p>
+        <div class="tendencia-opciones">
+          <ion-checkbox *ngFor="let opcion of suplementos" labelPlacement="end" justify="start" [disabled]="guardando"
+            [ngModel]="suplementosElegidos.includes(opcion.valor)" (ngModelChange)="alternarSuplemento(opcion.valor, $event)">{{ opcion.texto }}</ion-checkbox>
+        </div>
+
+        <div class="tendencia-botones tendencia-botones-dos">
+          <ion-button fill="outline" [disabled]="guardando" (click)="atrasDesdeSuplementos()">Atrás</ion-button>
+          <ion-button [disabled]="multivitaminico === null || guardando" (click)="guardar()">
+            <ion-spinner *ngIf="guardando" name="circular" slot="start"></ion-spinner>
+            {{ guardando ? 'Guardando...' : 'Guardar encuesta' }}
+          </ion-button>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="paso === 'resultado' && resultado">
+        <app-resultado-ica [resultado]="resultado"></app-resultado-ica>
+        <!-- El botón de la web, «Volver a ficha clínica» -->
+        <div class="tendencia-botones">
+          <ion-button expand="block" (click)="volverAFicha()">Volver a la ficha</ion-button>
+        </div>
+      </ng-container>
+    </div>
+
+    <!-- El texto de la web, bajo la encuesta -->
+    <p class="tendencia-credito">Encuesta basada en el Harvard Food Frequency Questionnaire (FFQ), desarrollado por Walter Willett y su equipo en la Universidad de Harvard.</p>
+
+    <app-historial-tendencia [filas]="historial" [cargando]="cargandoHistorial" [listo]="historialListo" [error]="errorHistorial"
+      (reintentar)="cargarHistorial()"></app-historial-tendencia>
+  </ng-container>
+
+  <!-- La «i» de la web. Se cierra también con atrás. -->
+  <ion-modal [isOpen]="infoAbierta" (didDismiss)="infoAbierta = false">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar class="toolbar">
+          <ion-title>Sobre esta encuesta</ion-title>
+          <ion-buttons slot="end">
+            <ion-button aria-label="Cerrar" (click)="infoAbierta = false">
+              <ion-icon slot="icon-only" name="close" aria-hidden="true"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <app-info-tendencia></app-info-tendencia>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

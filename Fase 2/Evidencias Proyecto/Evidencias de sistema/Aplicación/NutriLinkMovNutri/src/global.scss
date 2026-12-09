@@ -1,0 +1,28 @@
+/* Estilos globales de la app */
+
+/* Lo que necesitan los componentes de Ionic */
+@import "@ionic/angular/css/core.css";
+
+/* Base de una app con Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Utilidades */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/* La barra superior de cada pantalla, del azul de la marca también en el modo oscuro */
+.toolbar {
+  --background: var(--nl-barra);
+  --color: var(--nl-barra-texto);
+  font-weight: 400;
+
+  ion-back-button {
+    --color: var(--nl-barra-texto);
+  }
+}

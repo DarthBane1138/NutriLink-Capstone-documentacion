@@ -1,0 +1,144 @@
+.historial-estado {
+  padding: 2rem 1rem 0;
+  text-align: center;
+}
+
+.historial-paciente {
+  padding: 1rem 1rem 0;
+
+  h2 {
+    margin: 0;
+    color: var(--ion-color-primary);
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    color: var(--nl-texto-suave);
+  }
+}
+
+.historial-fecha {
+  margin: 0;
+  padding: 0.5rem 1rem 0.75rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.historial-selector {
+  padding: 0.75rem 1rem 0;
+}
+
+// El aviso amarillo de la web
+.historial-aviso {
+  margin: 0.75rem 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-aviso-borde);
+  border-radius: 8px;
+  background: var(--nl-aviso-fondo);
+  color: var(--nl-aviso-texto);
+
+  p {
+    margin: 0;
+  }
+
+  .historial-aviso-nota {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+  }
+}
+
+// En un registro anterior las secciones se abren, pero sus campos no responden al toque:
+// una capa transparente los cubre. Así se leen igual de nítidos que en el registro actual.
+.historial-solo-lectura .historial-seccion {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+  }
+}
+
+ion-accordion-group {
+  padding-bottom: 1rem;
+}
+
+ion-accordion ion-item[slot='header'] {
+  --color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.historial-resumen {
+  color: var(--nl-texto-suave);
+  font-weight: normal;
+}
+
+.historial-seccion,
+.historial-material {
+  padding: 0.75rem 1rem 1rem;
+}
+
+.historial-campo {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.historial-subtitulo {
+  margin: 0.5rem 0 0.75rem;
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+// Un recuadro dentro de la sección, como «anamnesis-caja» en la web
+.historial-caja {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-borde);
+  border-radius: 8px;
+}
+
+.historial-subtitulo-caja {
+  margin-top: 0;
+}
+
+.historial-campo-arriba {
+  margin-top: 0.75rem;
+}
+
+.historial-calculo {
+  margin: 0 0 0.25rem;
+  color: var(--nl-texto-suave);
+
+  strong {
+    color: var(--ion-color-primary);
+  }
+}
+
+.historial-sintomas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem 1rem;
+}
+
+.historial-ayuda {
+  margin: 0.5rem 0 0;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.historial-ayuda-arriba {
+  margin: 0 0 0.75rem;
+}
+
+.historial-factores {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.historial-pie {
+  padding: 0 0.5rem;
+}

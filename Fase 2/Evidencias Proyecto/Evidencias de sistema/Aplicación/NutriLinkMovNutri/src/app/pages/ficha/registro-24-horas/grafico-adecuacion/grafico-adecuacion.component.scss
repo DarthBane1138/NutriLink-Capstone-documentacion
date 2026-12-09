@@ -1,0 +1,55 @@
+.grafico-ayuda {
+  margin: 0 0 0.75rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+// chart.js toma el tamaño de este contenedor
+.grafico-lienzo {
+  position: relative;
+  margin-bottom: 0.75rem;
+}
+
+.grafico-oculto {
+  display: none;
+}
+
+.grafico-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  color: var(--nl-texto-suave);
+  font-size: 0.85rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+}
+
+// Los colores de las barras, en grafico-adecuacion.component.ts
+.grafico-muestra {
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 1px solid;
+  border-radius: 2px;
+}
+
+.grafico-baja {
+  border-color: rgb(255, 99, 132);
+  background: rgba(255, 99, 132, 0.7);
+}
+
+.grafico-adecuada {
+  border-color: rgb(75, 192, 192);
+  background: rgba(75, 192, 192, 0.7);
+}
+
+.grafico-alta {
+  border-color: rgb(255, 206, 86);
+  background: rgba(255, 206, 86, 0.7);
+}

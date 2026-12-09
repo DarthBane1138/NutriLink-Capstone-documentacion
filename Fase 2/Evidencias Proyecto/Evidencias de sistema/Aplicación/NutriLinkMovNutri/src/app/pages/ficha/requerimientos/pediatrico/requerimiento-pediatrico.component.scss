@@ -1,0 +1,67 @@
+.pediatrico-campo {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.pediatrico-ayuda {
+  margin: 0 0 0.75rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+// El aviso amarillo del historial
+.pediatrico-aviso {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-aviso-borde);
+  border-radius: 8px;
+  background: var(--nl-aviso-fondo);
+  color: var(--nl-aviso-texto);
+}
+
+// La línea de la fórmula de adulto
+.pediatrico-linea {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--nl-borde);
+  border-radius: 8px;
+  color: var(--ion-color-primary);
+}
+
+.pediatrico-coeficiente {
+  flex: 0 0 5.5rem;
+  width: 5.5rem;
+}
+
+// Las tarjetas del perfil perinatal: el nombre arriba y el valor abajo, porque las notas son largas
+.pediatrico-tarjeta {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-borde);
+  border-radius: 8px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.pediatrico-fila {
+  padding: 0.4rem 0;
+
+  & + .pediatrico-fila {
+    border-top: 1px solid var(--nl-separador);
+  }
+}
+
+.pediatrico-nombre {
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.pediatrico-valor {
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}

@@ -1,0 +1,87 @@
+// Los estilos de la página de Indicaciones, para leer de arriba abajo
+.generada-estado {
+  padding: 2rem 1rem 0;
+  text-align: center;
+}
+
+.generada {
+  padding: 1rem;
+}
+
+h2,
+h3,
+h4 {
+  margin: 0;
+  color: var(--ion-color-primary);
+}
+
+h2 {
+  margin-bottom: 0.25rem;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+h3 {
+  font-size: 1.05rem;
+  font-weight: bold;
+}
+
+h4 {
+  font-size: 0.95rem;
+}
+
+.generada-ayuda {
+  margin: 0 0 0.5rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+// Cada tiempo de comida, separado del anterior
+.generada-tiempo {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--nl-separador);
+}
+
+// El nombre a la izquierda y la hora o «Editar» a la derecha
+.generada-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  span {
+    color: var(--nl-texto-suave);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.generada-grupo {
+  margin-top: 0.5rem;
+}
+
+// Una opción por línea
+.generada-texto {
+  margin: 0.25rem 0 0;
+  white-space: pre-line;
+  font-size: 0.9rem;
+}
+
+.generada-titulo-indicaciones {
+  margin-bottom: 0.5rem;
+}
+
+// La espera o el error del esquema de insulina y del ejercicio
+.generada-especialidades {
+  margin-top: 1rem;
+  text-align: center;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}

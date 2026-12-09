@@ -1,0 +1,12 @@
+fastapi==0.141.1
+uvicorn[standard]==0.54.0
+pdfplumber==0.11.10
+httpx==0.28.1
+pydantic-settings==2.15.0
+python-multipart==0.0.32
+# Ruta Docling (Paso 5). Trae torch, docling-parse y RapidOCR. En Windows, torch viene de PyPI solo
+# para CPU; en Linux (Railway, Paso 6) hay que instalarlo desde el índice de CPU de PyTorch.
+docling==2.133.0
+# docling acepta rapidocr>=3.9.1,<4; la 3.10.0 (08-10-2026) quitó PP_OCRV6_LANGS, que docling 2.133.0
+# importa, y la precarga falla. Subirla junto con docling.
+rapidocr==3.9.2

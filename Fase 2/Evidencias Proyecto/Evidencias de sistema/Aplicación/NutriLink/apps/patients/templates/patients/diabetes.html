@@ -1,0 +1,366 @@
+{% extends 'basePerfil.html' %}
+{% load static %}
+
+{% block title %}Diabetes{% endblock %}
+
+{% block perfilcontent %}
+<div class="diabetes-content">
+    <input type="hidden" id="id_paciente" value="{{ paciente.id_paciente }}">
+
+    <div class="diabetes-toolbar">
+        <button type="button" class="diabetes-help-btn" data-bs-toggle="modal" data-bs-target="#modalAyudaDiabetes" aria-label="¿Cómo usar esta sección?" title="¿Cómo usar esta sección?">?</button>
+    </div>
+
+    <div class="row g-3 diabetes-row">
+        <div class="col-lg-7">
+            <div class="card-info diabetes-card">
+                <h1 class="card-title mb-2">
+                    Diagnóstico
+                    <span class="tooltip-container">
+                        <i class="info-icon">ℹ</i>
+                        <span class="tooltip-text">Si el examen sale alterado aparece una sugerencia ADA 2010 modificable por el nutricionista</span>
+                    </span>
+                </h1>
+                <span class="subtext">Clasificación de diabetes y fragilidad</span>
+                <form id="formDiagnostico">
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label class="form-label" for="diagDiabetes">Diagnóstico</label>
+                            <select class="form-select" id="diagDiabetes" name="diagDiabetes">
+                                <option value="">Seleccione o use la sugerencia</option>
+                                <option value="Glicemia normal">Glicemia normal</option>
+                                <option value="Glicemia alterada en ayuno">Glicemia alterada en ayuno</option>
+                                <option value="Intolerancia a la glucosa">Intolerancia a la glucosa</option>
+                                <option value="Alto riesgo de diabetes">Alto riesgo de diabetes</option>
+                                <option value="Diabetes Mellitus tipo 1">Diabetes Mellitus tipo 1</option>
+                                <option value="Diabetes Mellitus tipo 2">Diabetes Mellitus tipo 2</option>
+                                <option value="Diabetes gestacional">Diabetes gestacional</option>
+                            </select>
+                        </div>
+                        <div class="col-md-5 d-flex align-items-end">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="fragilidad" name="fragilidad">
+                                <label class="form-check-label" for="fragilidad">Fragilidad (baja TIR a 50%)</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="sugerenciaDiagnostico" class="diabetes-hint mt-3" hidden></div>
+                    <div class="diabetes-reminder mt-3">
+                        <strong>Síntomas clásicos:</strong> polidipsia, poliuria, polifagia, nicturia, pérdida de peso de rápida evolución, deshidratación y en ocasiones cetoacidosis o compromiso de conciencia.
+                    </div>
+                    <button type="button" class="btn-update" id="btnGuardarDiagnostico">ACTUALIZAR</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card-info diabetes-card">
+                <h1 class="card-title mb-2">
+                    Complicaciones
+                    <span class="tooltip-container">
+                        <i class="info-icon">ℹ</i>
+                        <span class="tooltip-text">Flags para el semáforo de seguridad en prescripción de ejercicio</span>
+                    </span>
+                </h1>
+                <span class="subtext">Micro y macrovasculares</span>
+                <form id="formComplicaciones">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="retinopatiaDiabetica">
+                        <label class="form-check-label" for="retinopatiaDiabetica">Retinopatía diabética <span class="hint-text">— no Valsalva</span></label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="neuropatiaPeriferica">
+                        <label class="form-check-label" for="neuropatiaPeriferica">Neuropatía periférica <span class="hint-text">— calzado, sin alto impacto</span></label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="neuropatiaAutonomica">
+                        <label class="form-check-label" for="neuropatiaAutonomica">Neuropatía autonómica <span class="hint-text">— ejercicio submáximo</span></label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="nefropatiaDiabetica">
+                        <label class="form-check-label" for="nefropatiaDiabetica">Nefropatía diabética <span class="hint-text">— vigilar alza de PA</span></label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="enfermedadVascular">
+                        <label class="form-check-label" for="enfermedadVascular">Enfermedad vascular / EAP <span class="hint-text">— programa supervisado</span></label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="htaConcomitante">
+                        <label class="form-check-label" for="htaConcomitante">HTA concomitante <span class="hint-text">— bloquea si PAS ≥ 160 o PAD ≥ 110</span></label>
+                    </div>
+                    <button type="button" class="btn-update" id="btnGuardarComplicaciones">ACTUALIZAR</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-info diabetes-card">
+        <h1 class="card-title mb-2">
+            Registro de glicemia
+            <span class="tooltip-container">
+                <i class="info-icon">ℹ</i>
+                <span class="tooltip-text">Lecturas capilares o de sensor. Si alguna glicemia &lt; 70 mg/dL se activa rescate de CHO</span>
+            </span>
+        </h1>
+        <span class="subtext">Nueva lectura y bitácora del paciente</span>
+        <form id="formGlicemia">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" for="glicemiaAyuno">Glicemia ayuno (mg/dL)</label>
+                    <input type="number" class="form-control" id="glicemiaAyuno" min="1" step="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="glicemia2h">Glicemia 2 h (mg/dL)</label>
+                    <input type="number" class="form-control" id="glicemia2h" min="1" step="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="glicemiaCasual">Glicemia casual (mg/dL)</label>
+                    <input type="number" class="form-control" id="glicemiaCasual" min="1" step="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="hba1c">HbA1c (%)</label>
+                    <input type="number" class="form-control" id="hba1c" min="0" step="0.1">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="sintomasPresentes">
+                        <label class="form-check-label" for="sintomasPresentes">Síntomas presentes</label>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label" for="sintomas">Síntomas</label>
+                    <input type="text" class="form-control" id="sintomas" maxlength="100" placeholder="Mareos, sudor, polidipsia..." disabled>
+                </div>
+            </div>
+            <div id="sugerenciaGlicemia" class="diabetes-hint mt-3" hidden></div>
+            <div id="alertaHipoglicemia" class="alert alert-danger diabetes-alert mt-3" hidden></div>
+            <button type="button" class="btn-update" id="btnGuardarGlicemia">REGISTRAR LECTURA</button>
+        </form>
+        <div class="table-responsive mt-3">
+            <table class="table table-sm diabetes-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Ayuno</th>
+                        <th>2 h</th>
+                        <th>Casual</th>
+                        <th>HbA1c</th>
+                        <th>Nivel Hipoglicemia</th>
+                        <th>Rescate CHO</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaGlicemias">
+                    <tr><td colspan="7" class="text-muted">Sin lecturas registradas</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row g-3 diabetes-row">
+        <div class="col-lg-6">
+            <div class="card-info diabetes-card">
+                <h1 class="card-title mb-2">
+                    Cálculos y Bolus Wizard
+                    <span class="tooltip-container">
+                        <i class="info-icon">ℹ</i>
+                        <span class="tooltip-text">Ratio teórico = 500 / U día. Sensibilidad = 1800 / U día. El bolo se redondea a 0,5 U</span>
+                    </span>
+                </h1>
+                <span class="subtext">Parámetros insulínicos y dosis pre-comida</span>
+                <form id="formCalculos">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="nUnidadesDia">U / día (médico)</label>
+                            <input type="number" class="form-control" id="nUnidadesDia" min="1" step="1" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="nUnidadesPrecomida">U precomida</label>
+                            <input type="number" class="form-control" id="nUnidadesPrecomida" min="0" step="1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="choTComidaIndic">CHO indicado (g)</label>
+                            <input type="number" class="form-control" id="choTComidaIndic" min="0" step="0.1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="glicemiaAyunoCalculo">Glicemia ayuno (mg/dL)</label>
+                            <input type="number" class="form-control" id="glicemiaAyunoCalculo" min="1" step="1">
+                        </div>
+                    </div>
+                    <div class="diabetes-metrics mt-3" id="panelCalculos">
+                        <div><span>Grupo etario</span><strong id="metGrupoEtario">—</strong></div>
+                        <div><span>CHO dieta / tiempo</span><strong id="metChoDieta">—</strong></div>
+                        <div><span>Ratio teórico</span><strong id="metRatioTeorico">—</strong></div>
+                        <div><span>Ratio registro</span><strong id="metRatioRegistro">—</strong></div>
+                        <div><span>Sensibilidad</span><strong id="metSensibilidad">—</strong></div>
+                        <div><span>Corrección pre</span><strong id="metCorreccion">—</strong></div>
+                        <div><span>U / día indicadas</span><strong id="metUnidadesIndic">—</strong></div>
+                        <div><span>Meta ayuno / TIR</span><strong id="metAyunoTir">—</strong></div>
+                        <div><span>Meta post / bedtime</span><strong id="metPostBed">—</strong></div>
+                        <div><span>Meta HbA1c</span><strong id="metHba1c">—</strong></div>
+                    </div>
+                    <button type="button" class="btn-update" id="btnGuardarCalculos">ACTUALIZAR CÁLCULOS</button>
+                </form>
+
+                <hr class="diabetes-divider">
+                <h2 class="section-title">Calculador de bolo</h2>
+                <form id="formBolo">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="choIngresadosG">CHO a comer (g)</label>
+                            <input type="number" class="form-control" id="choIngresadosG" min="0" step="0.1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="glicemiaActual">Glicemia actual (mg/dL)</label>
+                            <input type="number" class="form-control" id="glicemiaActual" min="1" step="1">
+                        </div>
+                    </div>
+                    <button type="button" class="btn-update btn-secondary-action" id="btnCalcularBolo" disabled>CALCULAR BOLO</button>
+                    <div id="resultadoBolo" class="diabetes-bolo-result" hidden></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card-info diabetes-card">
+                <h1 class="card-title mb-2">
+                    Esquema de insulinoterapia
+                    <span class="tooltip-container">
+                        <i class="info-icon">ℹ</i>
+                        <span class="tooltip-text">NPH tiene pico a las 6–12 h y exige colación nocturna. iSGLT2 alerta contra dietas muy bajas en CHO</span>
+                    </span>
+                </h1>
+                <span class="subtext">Dosis del día vigente</span>
+                <form id="formEsquema">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="tipoInsulina">Tipo de insulina</label>
+                            <select class="form-select" id="tipoInsulina">
+                                <option value="Ultrarrápida">Ultrarrápida</option>
+                                <option value="Rápida">Rápida</option>
+                                <option value="NPH">NPH</option>
+                                <option value="Lenta">Lenta</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="nombreComercial">Nombre comercial</label>
+                            <input type="text" class="form-control" id="nombreComercial" placeholder="Novorapid, Lantus...">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="dosisUnidades">Dosis (U)</label>
+                            <input type="number" class="form-control" id="dosisUnidades" min="0.5" step="0.5">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="horarioAdmin">Horario</label>
+                            <input type="time" class="form-control" id="horarioAdmin">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="momentoDia">Momento</label>
+                            <select class="form-select" id="momentoDia">
+                                <option value="pre_desayuno">Pre desayuno</option>
+                                <option value="pre_almuerzo">Pre almuerzo</option>
+                                <option value="pre_once">Pre once</option>
+                                <option value="pre_cena">Pre cena</option>
+                                <option value="bedtime">Bedtime</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="combinadoHgo">
+                                <label class="form-check-label" for="combinadoHgo">Combinado con HGO</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="detalleHgo">Detalle HGO</label>
+                            <input type="text" class="form-control" id="detalleHgo" placeholder="Metformina, iSGLT2, DPP4..." disabled>
+                        </div>
+                    </div>
+                    <div id="avisoEsquema" class="diabetes-hint mt-3" hidden></div>
+                    <button type="button" class="btn-update" id="btnGuardarEsquema">AGREGAR DOSIS</button>
+                </form>
+                <div class="table-responsive mt-3">
+                    <table class="table table-sm diabetes-table">
+                        <thead>
+                            <tr>
+                                <th>Hora</th>
+                                <th>Momento</th>
+                                <th>Tipo</th>
+                                <th>Comercial</th>
+                                <th>U</th>
+                                <th>HGO</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaEsquema">
+                            <tr><td colspan="7" class="text-muted">Sin esquema registrado</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalAyudaDiabetes" tabindex="-1" aria-labelledby="modalAyudaDiabetesLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+            <div class="modal-content diabetes-help-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalAyudaDiabetesLabel">¿Cómo usar Diabetes?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body diabetes-help-body">
+                    <p>Esta página tiene <strong>5 bloques</strong> para el manejo nutricional del paciente con diabetes. Cada uno tiene su botón para guardar; la aplicación pedirá confirmación y mostrará un aviso si todo salió bien o si hubo algún problema.</p>
+
+                    <h6>1. Diagnóstico</h6>
+                    <p>Registra la <strong>clasificación de diabetes</strong> del paciente (tipo 1, tipo 2, gestacional, glicemia alterada, etc.). Marca <strong>Fragilidad</strong> si corresponde: eso ajusta la meta de tiempo en rango (TIR) al 50%. Pulsa <strong>ACTUALIZAR</strong> para guardar. Al registrar glicemias en el bloque 3, la aplicación puede sugerir un diagnóstico según criterios ADA 2010; puedes aceptarlo o modificarlo.</p>
+
+                    <h6>2. Complicaciones</h6>
+                    <p>Marca las <strong>complicaciones micro y macrovasculares</strong> (retinopatía, neuropatía, nefropatía, enfermedad vascular, HTA). Estas marcas se usan en <strong>Antropometría y requerimientos</strong> para el semáforo de seguridad al prescribir ejercicio. Pulsa <strong>ACTUALIZAR</strong>.</p>
+
+                    <h6>3. Registro de glicemia</h6>
+                    <p>Ingresa <strong>lecturas capilares o de laboratorio</strong>: glicemia en ayuno, a las 2 h, casual y/o HbA1c. Marca <strong>Síntomas presentes</strong> para habilitar el campo de síntomas (polidipsia, poliuria, mareos, etc.). Pulsa <strong>REGISTRAR LECTURA</strong>; la fila aparece en la bitácora inferior.</p>
+                    <ul>
+                        <li>Si alguna glicemia es <strong>&lt; 70 mg/dL</strong>, aparece una alerta con la cantidad sugerida de CHO de rescate.</li>
+                        <li>La tabla muestra el nivel de hipoglicemia y los gramos de rescate cuando corresponde.</li>
+                    </ul>
+
+                    <h6>4. Cálculos y Bolus Wizard</h6>
+                    <p>Con las <strong>unidades de insulina al día</strong> indicadas por el médico, la aplicación calcula ratio teórico (500 ÷ U/día), sensibilidad (1800 ÷ U/día), corrección pre-comida y metas de glicemia según edad y fragilidad. Completa U/día (obligatorio), U precomida y CHO indicado si los tienes, y pulsa <strong>ACTUALIZAR CÁLCULOS</strong>.</p>
+                    <p>El <strong>Calculador de bolo</strong> se habilita después de guardar cálculos vigentes. Ingresa los gramos de CHO a comer y la glicemia actual; pulsa <strong>CALCULAR BOLO</strong>. La dosis se redondea a 0,5 U.</p>
+
+                    <h6>5. Esquema de insulinoterapia</h6>
+                    <p>Registra <strong>cada dosis del día</strong>: tipo de insulina, nombre comercial, unidades, horario y momento (pre desayuno, pre almuerzo, bedtime, etc.). Marca <strong>Combinado con HGO</strong> para habilitar el detalle de hipoglucemiantes orales. Pulsa <strong>AGREGAR DOSIS</strong>; las filas del día aparecen en la tabla. Puedes eliminar una dosis con el icono de papelera.</p>
+                    <ul>
+                        <li><strong>NPH:</strong> la aplicación avisa programar colación nocturna (pico 6–12 h).</li>
+                        <li><strong>iSGLT2:</strong> advierte evitar dietas muy bajas en carbohidratos.</li>
+                    </ul>
+                    <p>Nota: el esquema de insulinoterapia se muestra además en la minuta generada, en la sección "Indicaciones".</p>
+
+                    <h6>Orden sugerido en una consulta</h6>
+                    <ol>
+                        <li>Diagnóstico → guardar</li>
+                        <li>Complicaciones → guardar</li>
+                        <li>Registrar lecturas de glicemia del día</li>
+                        <li>Actualizar cálculos (Bolus Wizard)</li>
+                        <li>Agregar o revisar dosis del esquema insulínico</li>
+                        <li>Calcular bolo pre-comida si corresponde</li>
+                    </ol>
+
+                    <h6>Ideas clave</h6>
+                    <ul>
+                        <li>El diagnóstico y la fragilidad influyen en las metas glicémicas que muestra el Bolus Wizard.</li>
+                        <li>Las complicaciones marcadas aquí complementan el semáforo de ejercicio en Antropometría y requerimientos.</li>
+                        <li>Los campos Síntomas y Detalle HGO solo se habilitan al marcar su checkbox correspondiente.</li>
+                        <li>Al volver a entrar, la aplicación carga lo último registrado para este paciente.</li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-update btn-modal-help" data-bs-dismiss="modal">ENTENDIDO</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'patients/js/diabetes.js' %}?v=esquema"></script>
+{% endblock %}

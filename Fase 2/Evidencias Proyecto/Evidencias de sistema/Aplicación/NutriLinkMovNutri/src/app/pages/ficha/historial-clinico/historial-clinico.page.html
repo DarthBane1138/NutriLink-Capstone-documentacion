@@ -1,0 +1,260 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/ficha/' + idPaciente"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Historial clínico</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="cargando && !cargado" class="historial-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+
+  <div *ngIf="mensajeError" class="historial-estado">
+    <p>{{ mensajeError }}</p>
+    <ion-button fill="outline" (click)="cargar()">Reintentar</ion-button>
+  </div>
+
+  <ng-container *ngIf="cargado">
+    <div class="historial-paciente">
+      <h2>{{ nombre }}</h2>
+      <p *ngIf="reglas">{{ reglas.edadTexto }}</p>
+    </div>
+
+    <!-- Como la web: el registro actual y cada fecha guardada. Sin registros no hay nada que elegir. -->
+    <div *ngIf="registros.length > 0" class="historial-selector">
+      <ion-select label="Ver registro" labelPlacement="stacked" fill="outline" interface="popover"
+        [disabled]="cargandoRegistro" [ngModel]="seleccion" (ngModelChange)="verRegistro($event)">
+        <ion-select-option [value]="registroActual">Registro actual (editable)</ion-select-option>
+        <ion-select-option *ngFor="let registro of registros" [value]="registro.fecha">{{ registro.texto }}</ion-select-option>
+      </ion-select>
+    </div>
+
+    <div *ngIf="soloLectura; else lineaActual" class="historial-aviso" role="status">
+      <p>Estás viendo el <strong>historial del {{ fechaVistaTexto }}</strong> (solo lectura).</p>
+      <p class="historial-aviso-nota">La anamnesis social, los antecedentes, el recién nacido, los alimentos rechazados y la maduración puberal no se guardan con el historial de esta fecha: se ven en el registro actual.</p>
+    </div>
+    <ng-template #lineaActual>
+      <p class="historial-fecha">
+        <ng-container *ngIf="ultimoRegistro; else sinRegistros">Muestra el último registro, del {{ ultimoRegistro }}.</ng-container>
+        <ng-template #sinRegistros>Todavía no tiene registros.</ng-template>
+        Al guardar, queda con la fecha de hoy.
+      </p>
+    </ng-template>
+
+    <!-- Las secciones de la web, plegadas al abrir. En un registro anterior se pueden abrir, pero no editar. -->
+    <ion-accordion-group [multiple]="true" [class.historial-solo-lectura]="soloLectura" (ionChange)="seccionesCambiadas($event)">
+
+      <ion-accordion *ngIf="!soloLectura" value="social">
+        <ion-item slot="header">
+          <ion-label>Anamnesis social</ion-label>
+        </ion-item>
+        <div slot="content" class="historial-seccion">
+          <ion-input class="historial-campo" label="Ocupación" labelPlacement="stacked" fill="outline"
+            [maxlength]="largo.ocupacion" [(ngModel)]="formulario.ocupacion" (ngModelChange)="marcarCambio()"></ion-input>
+          <ion-input class="historial-campo" label="Horario laboral" labelPlacement="stacked" fill="outline"
+            [maxlength]="largo.horario_laboral" [(ngModel)]="formulario.horario_laboral" (ngModelChange)="marcarCambio()"></ion-input>
+          <ion-input class="historial-campo" label="Con quién vive" labelPlacement="stacked" fill="outline"
+            [maxlength]="largo.conviviente" [(ngModel)]="formulario.conviviente" (ngModelChange)="marcarCambio()"></ion-input>
+        </div>
+      </ion-accordion>
+
+      <ion-accordion value="medica">
+        <ion-item slot="header">
+          <ion-label>Anamnesis médica</ion-label>
+        </ion-item>
+        <div slot="content" class="historial-seccion">
+          <!-- Los antecedentes están en el paciente, sin fecha -->
+          <ng-container *ngIf="!soloLectura">
+            <ion-textarea class="historial-campo" label="Antecedentes mórbidos" labelPlacement="stacked" fill="outline" [autoGrow]="true" rows="2"
+              [maxlength]="largo.antecedentes_morbidos" [(ngModel)]="formulario.antecedentes_morbidos" (ngModelChange)="marcarCambio()"></ion-textarea>
+            <ion-textarea class="historial-campo" label="Antecedentes familiares" labelPlacement="stacked" fill="outline" [autoGrow]="true" rows="2"
+              [maxlength]="largo.antecedentes_familiares" [(ngModel)]="formulario.antecedentes_familiares" (ngModelChange)="marcarCambio()"></ion-textarea>
+          </ng-container>
+          <ion-input class="historial-campo" label="Medicamentos actuales" labelPlacement="stacked" fill="outline"
+            [maxlength]="largo.medicamentos_actuales" [(ngModel)]="formulario.medicamentos_actuales" (ngModelChange)="marcarCambio()"></ion-input>
+
+          <!-- Mujeres desde 10 años, como en la web. El trimestre y la energía solo se muestran. -->
+          <div *ngIf="muestraEmbarazo" class="historial-caja">
+            <ion-checkbox labelPlacement="end" justify="start"
+              [ngModel]="formulario.condicion_embarazo === 'S'" (ngModelChange)="cambiarEmbarazo($event)">¿Condición de embarazo?</ion-checkbox>
+            <ng-container *ngIf="formulario.condicion_embarazo === 'S'">
+              <ion-input class="historial-campo historial-campo-arriba" type="number" inputmode="decimal" min="0" max="42" step="0.1"
+                label="Semanas de gestación" labelPlacement="stacked" fill="outline"
+                [(ngModel)]="formulario.semana_gestacion" (ngModelChange)="marcarCambio()"></ion-input>
+              <p class="historial-calculo">Trimestre calculado: <strong>{{ embarazo.trimestre }}</strong></p>
+              <p class="historial-calculo">Energía extra: <strong>{{ embarazo.energiaExtra }} kcal</strong></p>
+            </ng-container>
+          </div>
+
+          <!-- Hasta los 29 días de vida, como en la web. Se guarda con «Actualizar datos». No tiene fecha. -->
+          <div *ngIf="recienNacido && !soloLectura" class="historial-caja">
+            <p class="historial-subtitulo historial-subtitulo-caja">Recién nacido</p>
+            <ion-input class="historial-campo" type="number" inputmode="decimal" min="22" max="44" step="0.1"
+              label="Edad gestacional (semanas)" labelPlacement="stacked" fill="outline"
+              [(ngModel)]="recienNacido.edad_gestacional_sem" (ngModelChange)="marcarCambio()"></ion-input>
+            <ion-input class="historial-campo" type="number" inputmode="numeric" min="0" step="1"
+              label="Peso al nacer (g)" labelPlacement="stacked" fill="outline"
+              [(ngModel)]="recienNacido.peso_nacimiento_g" (ngModelChange)="marcarCambio()"></ion-input>
+            <ion-input class="historial-campo" type="number" inputmode="decimal" min="0" step="0.1"
+              label="Talla al nacer (cm)" labelPlacement="stacked" fill="outline"
+              [(ngModel)]="recienNacido.talla_nacimiento_cm" (ngModelChange)="marcarCambio()"></ion-input>
+            <ion-input class="historial-campo" type="number" inputmode="decimal" min="0" step="0.1"
+              label="PC al nacer (cm)" labelPlacement="stacked" fill="outline"
+              [(ngModel)]="recienNacido.pc_nacimiento_cm" (ngModelChange)="marcarCambio()"></ion-input>
+            <ion-input class="historial-campo" type="number" inputmode="decimal" min="0" step="0.1"
+              label="Talla del padre (cm)" labelPlacement="stacked" fill="outline"
+              [(ngModel)]="recienNacido.talla_padre_cm" (ngModelChange)="marcarCambio()"></ion-input>
+            <ion-input class="historial-campo" type="number" inputmode="decimal" min="0" step="0.1"
+              label="Talla de la madre (cm)" labelPlacement="stacked" fill="outline"
+              [(ngModel)]="recienNacido.talla_madre_cm" (ngModelChange)="marcarCambio()"></ion-input>
+            <ion-input class="historial-campo" label="Tipo de parto" labelPlacement="stacked" fill="outline"
+              [maxlength]="largo.tipo_parto" [(ngModel)]="recienNacido.tipo_parto" (ngModelChange)="marcarCambio()"></ion-input>
+            <p class="historial-ayuda">Si la edad gestacional es menor de 37 semanas, el perfil queda como prematuro.</p>
+          </div>
+
+          <ion-textarea class="historial-campo" label="Cirugías" labelPlacement="stacked" fill="outline" [autoGrow]="true" rows="2"
+            [(ngModel)]="formulario.cirugias" (ngModelChange)="marcarCambio()"></ion-textarea>
+          <ion-textarea class="historial-campo" label="Vacunas" labelPlacement="stacked" fill="outline" [autoGrow]="true" rows="2"
+            [(ngModel)]="formulario.vacunas" (ngModelChange)="marcarCambio()"></ion-textarea>
+          <ion-input class="historial-campo" label="Diuresis" labelPlacement="stacked" fill="outline"
+            [(ngModel)]="formulario.diuresis" (ngModelChange)="marcarCambio()"></ion-input>
+          <ion-input class="historial-campo" label="Digestión" labelPlacement="stacked" fill="outline"
+            [(ngModel)]="formulario.digestion" (ngModelChange)="marcarCambio()"></ion-input>
+
+          <p class="historial-subtitulo">Síntomas</p>
+          <div class="historial-sintomas">
+            <ion-checkbox *ngFor="let sintoma of sintomas" labelPlacement="end" justify="start"
+              [(ngModel)]="formulario.sintomas[sintoma.campo]" (ngModelChange)="marcarCambio()">{{ sintoma.etiqueta }}</ion-checkbox>
+          </div>
+        </div>
+      </ion-accordion>
+
+      <ion-accordion value="alimentacion">
+        <ion-item slot="header">
+          <ion-label>Alimentación</ion-label>
+        </ion-item>
+        <div slot="content" class="historial-seccion">
+          <ion-input class="historial-campo" label="Apetito" labelPlacement="stacked" fill="outline"
+            [(ngModel)]="formulario.apetito" (ngModelChange)="marcarCambio()"></ion-input>
+
+          <!-- Menores de 2 años, como en la web -->
+          <ng-container *ngIf="reglas?.esMenor2">
+            <ion-select class="historial-campo" label="Tipo de alimentación" labelPlacement="stacked" fill="outline" interface="popover"
+              [(ngModel)]="formulario.tipo_alimentacion" (ngModelChange)="marcarCambio()">
+              <ion-select-option [value]="null">Sin especificar</ion-select-option>
+              <ion-select-option *ngFor="let tipo of tiposAlimentacion" [value]="tipo.valor">{{ tipo.etiqueta }}</ion-select-option>
+            </ion-select>
+            <ion-checkbox class="historial-campo" labelPlacement="end" justify="start"
+              [(ngModel)]="formulario.usa_mamadera" (ngModelChange)="marcarCambio()">Usa mamadera</ion-checkbox>
+            <ion-textarea class="historial-campo" label="Fórmula láctea" labelPlacement="stacked" fill="outline" [autoGrow]="true" rows="5"
+              placeholder="Ej. 200 cc x 2 veces al día, 4 medidas de LPF (10%), 2 medidas de cereal (3%), 1 medida de azúcar (5%), aceite."
+              [(ngModel)]="formulario.formula_lactea" (ngModelChange)="marcarCambio()"></ion-textarea>
+          </ng-container>
+
+          <ion-textarea class="historial-campo" label="Preferencias" labelPlacement="stacked" fill="outline" [autoGrow]="true" rows="2"
+            [(ngModel)]="formulario.preferencias" (ngModelChange)="marcarCambio()"></ion-textarea>
+        </div>
+      </ion-accordion>
+
+      <!-- Se guarda aparte, con su propio botón, como en la web. Es la lista vigente, sin fecha. -->
+      <ion-accordion *ngIf="!soloLectura" value="rechazos">
+        <ion-item slot="header">
+          <ion-label>Alimentos rechazados</ion-label>
+        </ion-item>
+        <div slot="content" class="historial-seccion">
+          <app-alimentos-rechazados [idPaciente]="idPaciente"></app-alimentos-rechazados>
+        </div>
+      </ion-accordion>
+
+      <ion-accordion value="etapa">
+        <ion-item slot="header">
+          <ion-label>
+            Etapa de cambio psicológico
+            <span *ngIf="formulario.etapa_cambio_psicologico" class="historial-resumen">· {{ formulario.etapa_cambio_psicologico }}</span>
+          </ion-label>
+        </ion-item>
+        <div slot="content" class="historial-seccion">
+          <ion-select label="Etapa" labelPlacement="stacked" fill="outline" interface="popover"
+            [(ngModel)]="formulario.etapa_cambio_psicologico" (ngModelChange)="marcarCambio()">
+            <ion-select-option [value]="null">Seleccione una etapa</ion-select-option>
+            <ion-select-option *ngFor="let etapa of etapas" [value]="etapa">{{ etapa }}</ion-select-option>
+          </ion-select>
+          <p *ngIf="ayudaEtapa" class="historial-ayuda">{{ ayudaEtapa }}</p>
+        </div>
+      </ion-accordion>
+
+      <ion-accordion value="notas">
+        <ion-item slot="header">
+          <ion-label>Notas</ion-label>
+        </ion-item>
+        <div slot="content" class="historial-seccion">
+          <ion-textarea label="Notas" labelPlacement="stacked" fill="outline" [autoGrow]="true" rows="3"
+            [(ngModel)]="formulario.notas_varias" (ngModelChange)="marcarCambio()"></ion-textarea>
+        </div>
+      </ion-accordion>
+
+      <ion-accordion value="factor">
+        <ion-item slot="header">
+          <ion-label>Factor patológico</ion-label>
+        </ion-item>
+        <div slot="content" class="historial-seccion">
+          <p class="historial-ayuda historial-ayuda-arriba">Seleccione una opción.</p>
+          <ion-radio-group class="historial-factores" [(ngModel)]="formulario.id_factor_patologico" (ngModelChange)="marcarCambio()">
+            <ion-radio *ngFor="let factor of factores" [value]="factor.id_factor_patologico" labelPlacement="end" justify="start">
+              {{ factor.descripcion }} ({{ factor.valor_factor }})
+            </ion-radio>
+          </ion-radio-group>
+          <p *ngIf="factores.length === 0" class="historial-ayuda">No se encontraron factores patológicos disponibles</p>
+        </div>
+      </ion-accordion>
+
+      <!-- De 8 a 19 años, como en la web. Tiene su propio botón, «Guardar Tanner», y su propio historial. -->
+      <ion-accordion *ngIf="reglas?.muestraMaduracion && !soloLectura" value="maduracion">
+        <ion-item slot="header">
+          <ion-label>Maduración puberal</ion-label>
+        </ion-item>
+        <div slot="content" class="historial-seccion">
+          <app-maduracion-puberal *ngIf="abiertas.has('maduracion')" [idPaciente]="idPaciente" [sexo]="sexo"></app-maduracion-puberal>
+        </div>
+      </ion-accordion>
+
+      <!-- El material solo se lee: también se puede abrir en un registro anterior -->
+      <ion-accordion *ngIf="muestraEmbarazo && formulario.condicion_embarazo === 'S'" value="material-embarazo">
+        <ion-item slot="header">
+          <ion-label>Material de consulta embarazada</ion-label>
+        </ion-item>
+        <div slot="content" class="historial-material">
+          <app-material-consulta *ngIf="abiertas.has('material-embarazo')" tipo="embarazo" [sexo]="sexo"></app-material-consulta>
+        </div>
+      </ion-accordion>
+
+      <ion-accordion *ngIf="reglas?.esMenor18" value="material-pediatrico">
+        <ion-item slot="header">
+          <ion-label>Material de consulta pediátrica</ion-label>
+        </ion-item>
+        <div slot="content" class="historial-material">
+          <app-material-consulta *ngIf="abiertas.has('material-pediatrico')" tipo="pediatrico" [sexo]="sexo"></app-material-consulta>
+        </div>
+      </ion-accordion>
+
+    </ion-accordion-group>
+  </ng-container>
+</ion-content>
+
+<!-- En un registro anterior, el botón de la web para volver va abajo: se alcanza desde cualquier sección -->
+<ion-footer *ngIf="cargado">
+  <ion-toolbar class="historial-pie">
+    <ion-button *ngIf="soloLectura; else botonGuardar" expand="block" fill="outline" [disabled]="cargandoRegistro" (click)="volverAlActual()">
+      Volver al registro actual
+    </ion-button>
+    <ng-template #botonGuardar>
+      <ion-button expand="block" [disabled]="guardando || cargandoRegistro" (click)="guardar()">
+        <ion-spinner *ngIf="guardando" name="circular" slot="start"></ion-spinner>
+        Actualizar datos
+      </ion-button>
+    </ng-template>
+  </ion-toolbar>
+</ion-footer>

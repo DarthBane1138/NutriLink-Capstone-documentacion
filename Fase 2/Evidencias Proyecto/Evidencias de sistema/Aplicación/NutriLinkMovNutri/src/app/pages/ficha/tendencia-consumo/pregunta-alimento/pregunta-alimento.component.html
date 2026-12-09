@@ -1,0 +1,8 @@
+<p class="pregunta-nombre">{{ alimento.nombre }}</p>
+<p class="pregunta-porcion">Porción de referencia: {{ alimento.porcion_referencia }}</p>
+<!-- Los nueve botones de la web, tres por fila. El lector de pantalla dice la etiqueta completa de la base. -->
+<div class="pregunta-frecuencias" role="radiogroup" [attr.aria-label]="alimento.nombre">
+  <button *ngFor="let frecuencia of frecuencias" type="button" role="radio" class="pregunta-frecuencia"
+    [class.pregunta-frecuencia-elegida]="elegida === frecuencia.indice" [attr.aria-checked]="elegida === frecuencia.indice"
+    [attr.aria-label]="frecuencia.etiqueta" (click)="responder.emit(frecuencia.indice)">{{ frecuencia.texto }}</button>
+</div>

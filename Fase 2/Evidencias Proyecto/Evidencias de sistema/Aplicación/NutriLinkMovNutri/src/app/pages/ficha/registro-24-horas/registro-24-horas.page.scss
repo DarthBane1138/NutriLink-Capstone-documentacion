@@ -1,0 +1,158 @@
+// Los mismos estilos de Requerimientos
+.registro-estado {
+  padding: 2rem 1rem 0;
+  text-align: center;
+}
+
+.registro-paciente {
+  padding: 1rem 1rem 0.75rem;
+
+  h2 {
+    margin: 0;
+    color: var(--ion-color-primary);
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    color: var(--nl-texto-suave);
+  }
+}
+
+.registro-fecha {
+  margin: 0;
+  padding: 0 1rem 0.75rem;
+  color: var(--nl-texto-suave);
+}
+
+// El selector de Historial clínico
+.registro-selector {
+  padding: 0 1rem 0.75rem;
+}
+
+// Las notas de un registro anterior, con sus saltos de línea
+.registro-notas {
+  margin: 0;
+  white-space: pre-line;
+}
+
+ion-accordion-group {
+  padding-bottom: 1rem;
+}
+
+ion-accordion ion-item[slot='header'] {
+  --color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.registro-seccion {
+  padding: 0.75rem 1rem 1rem;
+}
+
+.registro-ayuda {
+  margin: 0 0 0.75rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.registro-ayuda-campo {
+  margin-top: 0.5rem;
+}
+
+.registro-guardar {
+  padding: 0 1rem 1.5rem;
+}
+
+.registro-estado-seccion {
+  padding: 0.5rem 0 1rem;
+  text-align: center;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+// El aviso amarillo del historial
+.registro-aviso {
+  margin: 0 1rem 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-aviso-borde);
+  border-radius: 8px;
+  background: var(--nl-aviso-fondo);
+  color: var(--nl-aviso-texto);
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    margin: 0.5rem 0 0.75rem;
+    padding-left: 1.25rem;
+  }
+
+  li + li {
+    margin-top: 0.25rem;
+  }
+}
+
+.registro-aviso-titulo {
+  font-weight: bold;
+}
+
+.registro-aviso-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+// La tabla de la web, más compacta para el teléfono
+.registro-tabla-contenedor {
+  overflow-x: auto;
+}
+
+.registro-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+
+  th,
+  td {
+    padding: 0.4rem 0.3rem;
+    border-bottom: 1px solid var(--nl-separador);
+    vertical-align: top;
+  }
+
+  thead th {
+    color: var(--nl-texto-suave);
+    font-size: 0.75rem;
+    font-weight: normal;
+    text-align: right;
+  }
+
+  thead th:first-child {
+    text-align: left;
+  }
+
+  tbody th {
+    color: var(--ion-color-primary);
+    font-weight: normal;
+    text-align: left;
+  }
+
+  td {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  td:last-child {
+    color: var(--ion-color-primary);
+    font-weight: bold;
+  }
+}
+
+.registro-unidad {
+  display: block;
+  color: var(--nl-texto-suave);
+  font-size: 0.75rem;
+}

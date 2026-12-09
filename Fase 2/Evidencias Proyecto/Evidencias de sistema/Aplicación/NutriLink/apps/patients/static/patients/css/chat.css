@@ -1,0 +1,322 @@
+:root {
+  --color-principal: #173B4C;
+  --color-secundario: #3F5C69;
+  --color-activo: #CFE2FF;
+  --color-enviado: #D1E7DD;
+  --color-boton: #62F485;
+  --color-fondo-chat: #EEF2F4;
+  --borde: #DDE3E7;
+  --ancho-sidebar: 200px;
+  --alto-navbar: 50px;
+}
+
+[hidden] { display: none !important; }
+
+.chat-app {
+  position: fixed;
+  top: var(--alto-navbar);
+  left: var(--ancho-sidebar);
+  right: 0;
+  bottom: 0;
+  display: flex;
+  background: #fff;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Avatar (círculo con iniciales) */
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-principal);
+  color: #fff;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Lista de pacientes */
+.chat-lista {
+  width: 320px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--borde);
+}
+
+.chat-lista__encabezado {
+  background: var(--color-secundario);
+  color: #fff;
+  padding: 11px 14px;
+}
+
+.chat-lista__encabezado h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.chat-lista__buscar {
+  width: 100%;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+.chat-lista__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.chat-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--borde);
+}
+
+.chat-item:hover { background: #F4F7F9; }
+
+.chat-item--activo,
+.chat-item--activo:hover { background: var(--color-activo); }
+
+.chat-item__texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-item__fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-item__nombre,
+.chat-item__ultimo {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chat-item__nombre { font-weight: 600; }
+
+.chat-item__hora {
+  font-size: 12px;
+  color: var(--color-secundario);
+  flex-shrink: 0;
+}
+
+.chat-item__ultimo {
+  font-size: 14px;
+  color: var(--color-secundario);
+}
+
+/* Panel de conversación  */
+.chat-panel {
+  flex: 1;
+  min-width: 0;
+  background: var(--color-fondo-chat);
+}
+
+.chat-conversacion {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.chat-panel__encabezado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--borde);
+}
+
+.chat-panel__nombre { font-weight: 600; }
+
+.chat-mensajes {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mensaje {
+  max-width: 65%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.mensaje p { margin: 0; }
+
+.mensaje__hora {
+  display: block;
+  text-align: right;
+  font-size: 11px;
+  color: var(--color-secundario);
+  margin-top: 2px;
+}
+
+.mensaje--recibido {
+  align-self: flex-start;
+  background: #fff;
+  border-bottom-left-radius: 4px;
+}
+
+.mensaje--enviado {
+  align-self: flex-end;
+  background: var(--color-enviado);
+  border-bottom-right-radius: 4px;
+}
+
+/*  Caja para escribir  */
+.chat-composer {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #fff;
+  border-top: 1px solid var(--borde);
+}
+
+.chat-composer__input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  font-size: 15px;
+}
+
+.chat-composer__input:focus {
+  outline: none;
+  border-color: var(--color-principal);
+}
+
+.chat-composer__enviar {
+  background: var(--color-boton);
+  color: var(--color-principal);
+  border: none;
+  border-radius: 20px;
+  padding: 0 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chat-composer__enviar:hover { filter: brightness(0.95); }
+
+/* ===== Estado vacío (ningún paciente seleccionado) ===== */
+.chat-vacio {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--color-secundario);
+}
+
+/* ===== Videollamada ===== */
+.chat-panel__video {
+  margin-left: auto;
+  background: var(--color-boton);
+  color: var(--color-principal);
+  border: none;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chat-panel__video:disabled { opacity: .6; cursor: default; }
+
+.video-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2000;
+  background: var(--color-principal);
+  display: flex;
+  flex-direction: column;
+}
+
+.video-tiles {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+  padding: 16px;
+}
+
+.video-tile {
+  position: relative;
+  background: #0f2733;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.video-tile video { width: 100%; height: 100%; object-fit: cover; }
+.video-tile__video--espejo { transform: scaleX(-1); }
+
+.video-tile__avatar {
+  display: none;
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  font-size: 28px;
+  background: var(--color-secundario);
+}
+.video-tile--sin-camara video { visibility: hidden; }
+.video-tile--sin-camara .video-tile__avatar { display: flex; }
+
+.video-tile__nombre {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  background: rgba(0, 0, 0, .55);
+  color: #fff;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.video-controles {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px;
+}
+.video-btn {
+  border: none;
+  border-radius: 20px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #fff;
+  color: var(--color-principal);
+}
+.video-btn--off { background: #FFF3CD; }
+.video-btn--salir { background: #C5000F; color: #fff; }
+
+.video-tile__aviso {
+  position: absolute;
+  top: calc(50% + 62px);   /* justo debajo del avatar */
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #fff;
+  font-size: 15px;
+}

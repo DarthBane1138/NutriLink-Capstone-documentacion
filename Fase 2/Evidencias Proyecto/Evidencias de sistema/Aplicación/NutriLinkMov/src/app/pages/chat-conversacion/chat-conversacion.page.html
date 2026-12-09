@@ -1,0 +1,40 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/chat"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ nombre }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="vacio" *ngIf="!cargando && mensajes.length === 0">Aún no hay mensajes. ¡Escribe el primero!</p>
+
+  <div *ngFor="let m of mensajes; trackBy: porId" class="mensaje" [class.mio]="esMio(m)" [class.otro]="!esMio(m)">
+    <p *ngIf="!esInvitacion(m)">{{ m.contenido }}</p>
+    <div *ngIf="esInvitacion(m)" class="invitacion">
+      <strong>📹 Videollamada</strong>
+
+      <small *ngIf="esMio(m)">Iniciaste una videollamada</small>
+
+      <ng-container *ngIf="!esMio(m)">
+        <ion-button *ngIf="invitacionVigente(m)" size="small" (click)="unirseVideollamada()">
+          Unirse
+        </ion-button>
+        <small *ngIf="!invitacionVigente(m)">Finalizada</small>
+      </ng-container>
+    </div>
+    <span class="hora">{{ hora(m.creado_en) }}</span>
+  </div>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar>
+    <form class="composer" (ngSubmit)="enviar()">
+      <ion-input name="texto" [(ngModel)]="texto" placeholder="Escribe un mensaje" maxlength="1000" autocomplete="off"></ion-input>
+      <ion-button type="submit" fill="clear">
+        <ion-icon slot="icon-only" name="send"></ion-icon>
+      </ion-button>
+    </form>
+  </ion-toolbar>
+</ion-footer>

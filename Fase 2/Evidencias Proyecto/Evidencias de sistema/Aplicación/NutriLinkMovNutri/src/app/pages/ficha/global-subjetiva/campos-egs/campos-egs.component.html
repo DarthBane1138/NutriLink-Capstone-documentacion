@@ -1,0 +1,22 @@
+<div *ngFor="let campo of campos" class="campo" [ngSwitch]="campo.tipo">
+  <!-- El texto de la web, sobre el campo: dentro, Ionic lo corta con «…» -->
+  <p class="campo-titulo">{{ campo.titulo }}</p>
+
+  <ion-input *ngSwitchCase="'numero'" type="number" min="0" fill="outline" [attr.aria-label]="campo.titulo"
+    [inputmode]="campo.entero ? 'numeric' : 'decimal'" [step]="campo.entero ? '1' : '0.1'" [readonly]="soloLectura" [disabled]="deshabilitada"
+    [ngModel]="numero(campo.clave)" (ngModelChange)="cambiar(campo.clave, $event)"></ion-input>
+
+  <ion-radio-group *ngSwitchCase="'opciones'" class="campo-opciones" [ngModel]="opcion(campo.clave)" (ngModelChange)="cambiar(campo.clave, $event)">
+    <ion-radio *ngFor="let opcion of campo.opciones" [value]="opcion.valor" [disabled]="soloLectura || deshabilitada"
+      labelPlacement="end" justify="start">{{ opcion.texto }}</ion-radio>
+  </ion-radio-group>
+
+  <div *ngSwitchCase="'casillas'" class="campo-opciones">
+    <ion-checkbox *ngFor="let opcion of campo.opciones" labelPlacement="end" justify="start" [disabled]="soloLectura || deshabilitada"
+      [ngModel]="marcada(campo.clave, opcion.valor)" (ngModelChange)="alternar(campo.clave, opcion.valor, $event)">{{ opcion.texto }}</ion-checkbox>
+  </div>
+
+  <ion-textarea *ngSwitchCase="'texto'" fill="outline" [autoGrow]="true" [rows]="2" [attr.aria-label]="campo.titulo"
+    [readonly]="soloLectura" [disabled]="deshabilitada"
+    [ngModel]="texto(campo.clave)" (ngModelChange)="cambiar(campo.clave, $event)"></ion-textarea>
+</div>

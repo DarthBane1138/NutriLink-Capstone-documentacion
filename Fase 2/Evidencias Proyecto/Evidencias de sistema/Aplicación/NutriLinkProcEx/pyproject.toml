@@ -1,0 +1,7 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    'docling: usa los modelos reales de Docling (tarda; se saltan con -m "not docling")',
+    "gpu: usa la GPU con granite-docling (worker del Paso 10); se salta sin CUDA o sin el modelo descargado",
+]

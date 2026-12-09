@@ -1,0 +1,162 @@
+:root {
+    font-size: 16px;
+    --primary-color: #173b4c;
+    --secondary-color: #3f5c69;
+    --accent-color: #62f485;
+    --text-color: #000000;
+    --light-text: #747474;
+    --white: #ffffff;
+    --shadow: #d1d0d057;
+}
+/* Estilo para el botón activo */
+.menu .btn.active {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    font-weight: 500;
+    transform: translateX(5px);
+}
+
+.menu .btn.active:hover {
+    background-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Estilo para el Sidebar */
+.side-bar {
+    height: 100vh;
+    width: 200px;
+    background: var(--primary-color);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+}
+
+.logo-container {
+    padding: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    text-align: center;
+}
+
+.sidebar-logo {
+    width: 100%;
+    max-width: 120px;
+    height: auto;
+}
+  
+.menu {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    color: #ffffff;
+    padding: 0 15px;
+    flex: 1
+}
+
+.menu .btn {
+    background-color: transparent;
+    color: #ffffff;
+    padding: 12px 20px;
+    margin: 5px 0;
+    border: none;
+    width: 100%;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1rem;
+}
+  
+.menu .btn:hover {
+    background-color: var(--shadow);
+    transform: translateX(5px);
+}
+
+.plan-trigger {
+    position: relative;
+    margin-top: auto; /* Asegura que el trigger esté al final del menú */
+}
+
+.plan-popover {
+    position: absolute;
+    left: calc(100% + 10px);
+    bottom: -10px;
+    width: 280px;
+    background: #ffffff;
+    color: var(--text-color);
+    border-radius: 14px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-8px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    z-index: 2000;
+}
+
+.plan-trigger:hover .plan-popover {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+}
+
+.plan-popover-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+}
+
+.plan-popover-link {
+    font-size: 0.8rem;
+    color: var(--secondary-color);
+    text-decoration: none;
+}
+
+.plan-popover-link:hover {
+    text-decoration: underline;
+}
+
+.plan-popover-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.plan-popover-plan {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.plan-popover-desc {
+    font-size: 0.75rem;
+    color: var(--light-text);
+    margin: 2px 0 0;
+}
+
+.btn-upgrade {
+    background: linear-gradient(135deg, #9b8cff, #7c6ef0);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-upgrade:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(124, 110, 240, 0.4);
+}

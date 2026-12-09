@@ -1,0 +1,215 @@
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f1f5f9;
+  color: #1a202c;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Contenedor de Ondas Animadas */
+.bg-waves {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 35vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  background-repeat: repeat-x;
+  transform-origin: center bottom;
+}
+
+/* Capas de onda animadas con opacidad tenue */
+.wave1 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,0 C150,90 350,-40 500,40 C650,120 900,20 1200,60 L1200,120 L0,120 Z' fill='rgba(139, 92, 246, 0.08)'%3E%3C/path%3E%3C/svg%3E");
+  animation: waveMove 18s linear infinite;
+}
+
+.wave2 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,30 C200,100 400,0 600,50 C800,100 1000,10 1200,40 L1200,120 L0,120 Z' fill='rgba(17, 45, 56, 0.05)'%3E%3C/path%3E%3C/svg%3E");
+  animation: waveMove 28s linear infinite reverse;
+}
+
+@keyframes waveMove {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.main-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Header y Logo */
+.brand-logo {
+  background-color: #112d38;
+  margin-top: 30px;
+  padding: 8px 18px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+/* Controla el tamaño máximo de la imagen SVG */
+.brand-logo-img {
+  height: 70px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Subtítulo superior */
+.section-subtitle {
+  letter-spacing: 1.5px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+/* Tarjetas de Planes */
+.pricing-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  border: 2px solid rgba(17, 45, 56, 0.08);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+  padding: 2.5rem 1.8rem;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Efecto Hover unificado para todas las tarjetas */
+.pricing-card:hover {
+  transform: translateY(-8px) scale(1.03);
+  border-color: #8b5cf6 !important;
+  box-shadow: 0 20px 35px rgba(139, 92, 246, 0.18);
+}
+
+/* Badges de Título */
+.plan-badge {
+  background-color: #112d38;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 6px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  transition: background-color 0.3s ease;
+}
+
+/* Cambia la insignia a morado solo al hacer hover */
+.pricing-card:hover .plan-badge {
+  background-color: #8b5cf6;
+}
+
+/* Título de Pacientes y Precio */
+.patients-count {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 0.2rem;
+}
+
+.plan-price {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 1.5rem;
+}
+
+.plan-description {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #475569;
+  margin-bottom: 2rem;
+  flex-grow: 1;
+}
+
+/* Botón Comprar */
+.btn-buy {
+  background-color: #8b5cf6;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+  border-radius: 20px;
+  padding: 10px 24px;
+  border: none;
+  transition: all 0.2s ease;
+  width: 100%;
+  text-transform: uppercase;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.pricing-card:hover .btn-buy {
+  opacity: 1;
+  visibility: visible;
+}
+
+.btn-buy:hover {
+  background-color: #7c3aed;
+  color: #ffffff;
+}
+
+/* Ajuste para móviles: botón siempre visible sin requerir hover */
+@media (max-width: 767.98px) {
+  .btn-buy {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.btn-back {
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  color: #333;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn-back:hover {
+  background: #fff;
+  transform: translateX(-3px);
+  color: #333;
+}
+
+/* Widget de ETpay: mantiene el tamaño de diseño y lo escala en pantallas bajas */
+#etpayWidget {
+  width: 686px !important;
+  height: 708px !important;
+}
+
+@media (max-height: 780px) {
+  #etpayWidget { transform: scale(0.9); }
+}
+
+@media (max-height: 700px) {
+  #etpayWidget { transform: scale(0.8); }
+}

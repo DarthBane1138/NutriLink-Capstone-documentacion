@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NutriChat{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'patients/css/chat.css' %}">
+<div class="chat-app">
+    <aside class="chat-lista">
+        <div class="chat-lista__encabezado">
+            <h2>Chats</h2>
+            <input type="search" id="chat-buscar" class="chat-lista__buscar" placeholder="Buscar paciente" aria-label="Buscar paciente">
+        </div>
+        <ul class="chat-lista__items" id="chat-lista">
+        </ul>
+    </aside>
+    <main class="chat-panel">
+        <!-- Estado vacío sin paciente seleccionado -->
+        <section class="chat-vacio" id="chat-vacio">
+            <p>Selecciona un paciente para ver la conversación</p>
+        </section>
+
+        <section class="chat-conversacion" id="chat-conversacion" hidden>
+            <header class="chat-panel__encabezado">
+                <div class="avatar" id="chat-avatar"></div>
+                <div class="chat-panel__nombre" id="chat-nombre"></div>
+                <button type="button" class="chat-panel__video" id="btn-video">Videollamada</button>
+            </header>
+            <div class="chat-mensajes" id="chat-mensajes"></div>
+
+            <form class="chat-composer" id="chat-form">
+                <input type="text" class="chat-composer__input" id="chat-input" placeholder="Escribe un mensaje" autocomplete="off">
+                <button type="submit" class="chat-composer__enviar">Enviar</button>
+            </form>
+        </section>
+    </main>
+    <div class="video-overlay" id="video-overlay" hidden>
+    <div class="video-tiles" id="video-tiles"></div>
+    <div class="video-controles">
+        <button type="button" class="video-btn" id="video-mic">Silenciar</button>
+        <button type="button" class="video-btn" id="video-cam">Apagar cámara</button>
+        <button type="button" class="video-btn video-btn--salir" id="video-salir">Salir</button>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script> <!-- Carga de cliente -->
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
+<script src="{% static 'patients/js/chat.js' %}"></script>
+{% endblock %}

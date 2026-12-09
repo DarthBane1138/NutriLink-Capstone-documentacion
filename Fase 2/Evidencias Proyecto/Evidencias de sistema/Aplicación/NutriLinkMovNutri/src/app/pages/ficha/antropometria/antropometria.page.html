@@ -1,0 +1,134 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/ficha/' + idPaciente"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Antropometría</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="cargando && !cargado" class="antropometria-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+
+  <div *ngIf="mensajeError" class="antropometria-estado">
+    <p>{{ mensajeError }}</p>
+    <ion-button fill="outline" (click)="cargar()">Reintentar</ion-button>
+  </div>
+
+  <ng-container *ngIf="cargado">
+    <div class="antropometria-paciente">
+      <h2>{{ nombre }}</h2>
+      <p *ngIf="reglas">{{ reglas.edadTexto }}</p>
+    </div>
+
+    <!-- Las medidas de hoy, abiertas al entrar -->
+    <ion-accordion-group [multiple]="true" [value]="['medidas']" (ionChange)="seccionesCambiadas($event)">
+
+      <ion-accordion value="medidas">
+        <ion-item slot="header">
+          <ion-label>Medidas de hoy</ion-label>
+        </ion-item>
+        <div slot="content" class="antropometria-seccion">
+          <!-- El texto de la web, con la fecha -->
+          <p class="antropometria-ayuda">Se guardan con la fecha de hoy, {{ hoyTexto }}.</p>
+          <p *ngIf="hayMedidasDeHoy" class="antropometria-aviso">Ya hay medidas de hoy: al guardar, se reemplazan.</p>
+
+          <ion-input class="antropometria-campo" type="number" inputmode="decimal" min="0" label="Peso (kg)" labelPlacement="stacked"
+            fill="outline" placeholder="Ej: 65" [(ngModel)]="formulario.peso_kg" (ngModelChange)="marcarCambio()"></ion-input>
+          <ion-input class="antropometria-campo" type="number" inputmode="decimal" min="0" label="Talla (cm)" labelPlacement="stacked"
+            fill="outline" placeholder="Ej: 170" [(ngModel)]="formulario.talla_cm" (ngModelChange)="marcarCambio()"></ion-input>
+          <ion-input class="antropometria-campo" type="number" inputmode="decimal" min="0" label="Cintura (cm)" labelPlacement="stacked"
+            fill="outline" placeholder="Ej: 70" [(ngModel)]="formulario.cintura_cm" (ngModelChange)="marcarCambio()"></ion-input>
+          <ion-input class="antropometria-campo" type="number" inputmode="decimal" min="0" label="Perímetro braquial (cm)" labelPlacement="stacked"
+            fill="outline" placeholder="Ej: 29" [(ngModel)]="formulario.braquial_cm" (ngModelChange)="marcarCambio()"></ion-input>
+          <ion-input class="antropometria-campo" type="number" inputmode="decimal" min="0" label="Pliegue tricipital (mm)" labelPlacement="stacked"
+            fill="outline" placeholder="Ej: 23" [(ngModel)]="formulario.tricipital_mm" (ngModelChange)="marcarCambio()"></ion-input>
+          <ion-input class="antropometria-campo" type="number" inputmode="decimal" min="0" label="Pliegue subescapular (mm)" labelPlacement="stacked"
+            fill="outline" placeholder="Ej: 60" [(ngModel)]="formulario.subescapular_mm" (ngModelChange)="marcarCambio()"></ion-input>
+          <ion-input class="antropometria-campo" type="number" inputmode="decimal" min="0" label="Pliegue suprailíaco (mm)" labelPlacement="stacked"
+            fill="outline" placeholder="Ej: 30" [(ngModel)]="formulario.suprailiaco_mm" (ngModelChange)="marcarCambio()"></ion-input>
+          <ion-input class="antropometria-campo" type="number" inputmode="decimal" min="0" label="Pliegue bicipital (mm)" labelPlacement="stacked"
+            fill="outline" placeholder="Ej: 40" [(ngModel)]="formulario.bicipital_mm" (ngModelChange)="marcarCambio()"></ion-input>
+
+          <!-- Menores de 18, como en la web -->
+          <ng-container *ngIf="esMenor18">
+            <ion-input class="antropometria-campo" type="number" inputmode="decimal" min="0" step="0.1" label="Perímetro cefálico (cm)"
+              labelPlacement="stacked" fill="outline" [(ngModel)]="formulario.perimetro_cefalico_cm" (ngModelChange)="marcarCambio()"></ion-input>
+            <p *ngIf="reglas?.esMenor3" class="antropometria-ayuda antropometria-ayuda-campo">Obligatorio en menores de 3 años.</p>
+            <ion-select class="antropometria-campo" label="Posición de la talla" labelPlacement="stacked" fill="outline" interface="popover"
+              [(ngModel)]="formulario.posicion_talla" (ngModelChange)="marcarCambio()">
+              <ion-select-option [value]="null">Según la edad</ion-select-option>
+              <ion-select-option *ngFor="let posicion of posiciones" [value]="posicion.valor">{{ posicion.etiqueta }}</ion-select-option>
+            </ion-select>
+            <ion-select class="antropometria-campo" label="Referente" labelPlacement="stacked" fill="outline" interface="popover"
+              [(ngModel)]="formulario.referente" (ngModelChange)="marcarCambio()">
+              <ion-select-option [value]="null">Según la edad</ion-select-option>
+              <ion-select-option *ngFor="let referente of referentes" [value]="referente.valor">{{ referente.etiqueta }}</ion-select-option>
+            </ion-select>
+          </ng-container>
+        </div>
+      </ion-accordion>
+
+      <!-- Las tablas de la web, como tarjetas -->
+      <ion-accordion value="registros">
+        <ion-item slot="header">
+          <ion-label>Registros</ion-label>
+        </ion-item>
+        <div slot="content" class="antropometria-seccion">
+          <!-- El texto de la web -->
+          <p *ngIf="registros.length === 0" class="antropometria-ayuda">No hay registros antropométricos.</p>
+          <div *ngFor="let registro of registros" class="antropometria-tarjeta">
+            <p class="antropometria-tarjeta-fecha">{{ registro.fecha }}</p>
+            <p *ngFor="let medida of registro.medidas" class="antropometria-tarjeta-medida">
+              <span>{{ medida.etiqueta }}</span>
+              <strong>{{ medida.valor }}</strong>
+            </p>
+          </div>
+        </div>
+      </ion-accordion>
+
+      <!-- Como «Buscar diagnósticos» de la web. Se crea, y pide sus datos, al abrir la sección. -->
+      <ion-accordion value="diagnosticos">
+        <ion-item slot="header">
+          <ion-label>Diagnósticos</ion-label>
+        </ion-item>
+        <div slot="content" class="antropometria-seccion">
+          <app-diagnosticos *ngIf="abiertas.has('diagnosticos')" [idPaciente]="idPaciente" [esMenor18]="esMenor18" [fechas]="fechas"></app-diagnosticos>
+        </div>
+      </ion-accordion>
+
+      <!-- Solo en recién nacidos, como en la web. Se crea, y pide sus datos, al abrir la sección. -->
+      <ion-accordion *ngIf="reglas?.esRecienNacido" value="perinatal">
+        <ion-item slot="header">
+          <ion-label>Perfil perinatal</ion-label>
+        </ion-item>
+        <div slot="content" class="antropometria-seccion">
+          <app-perinatal *ngIf="abiertas.has('perinatal')" [idPaciente]="idPaciente"></app-perinatal>
+        </div>
+      </ion-accordion>
+
+      <!-- Para todas las edades, como en la web. Se crea, y pide el % de grasa, al abrir la sección. -->
+      <ion-accordion value="evolucion">
+        <ion-item slot="header">
+          <ion-label>Evolución</ion-label>
+        </ion-item>
+        <div slot="content" class="antropometria-seccion">
+          <app-evolucion *ngIf="abiertas.has('evolucion')" [idPaciente]="idPaciente" [registros]="historialMedidas"></app-evolucion>
+        </div>
+      </ion-accordion>
+
+    </ion-accordion-group>
+  </ng-container>
+</ion-content>
+
+<ion-footer *ngIf="cargado">
+  <ion-toolbar class="antropometria-pie">
+    <!-- El texto de la web -->
+    <ion-button expand="block" [disabled]="guardando" (click)="guardar()">
+      <ion-spinner *ngIf="guardando" name="circular" slot="start"></ion-spinner>
+      Guardar datos antropométricos
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

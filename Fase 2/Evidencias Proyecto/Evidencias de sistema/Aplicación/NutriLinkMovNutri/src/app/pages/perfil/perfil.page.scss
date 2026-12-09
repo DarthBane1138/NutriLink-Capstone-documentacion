@@ -1,0 +1,57 @@
+.perfil-estado {
+  padding: 2rem 1rem 0;
+  text-align: center;
+}
+
+.perfil-foto {
+  width: 96px;
+  height: 96px;
+  margin: 1.25rem auto 0.5rem;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 4px 16px var(--nl-sombra-fuerte);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  ion-icon {
+    width: 100%;
+    height: 100%;
+    color: var(--nl-icono-vacio);
+  }
+}
+
+.perfil-tarjeta {
+  margin: 1rem;
+  border-radius: 20px;
+  box-shadow: 0 4px 16px var(--nl-sombra);
+
+  ion-card-title {
+    color: var(--ion-color-primary);
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+
+  ion-card-content {
+    padding-top: 0;
+  }
+
+  ion-item {
+    --background: transparent;
+    --color: var(--ion-color-primary);
+    --padding-start: 0;
+    --border-color: var(--nl-separador-lista);
+  }
+
+  ion-icon {
+    color: var(--ion-color-primary);
+  }
+}
+
+.perfil-sesion {
+  padding: 0.5rem 1rem 1.5rem;
+  text-align: center;
+}

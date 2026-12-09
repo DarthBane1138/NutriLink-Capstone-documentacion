@@ -1,0 +1,297 @@
+/* Lector de exámenes: estado de la conversión, pestañas y visor del Markdown.
+   Usa las variables de examenes.css, que se carga antes. */
+
+/* Modo automático, bajo "SUBIR EXAMEN": solo informa, el modo se cambia en la base */
+.lector-modo {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 10px;
+    color: var(--light-text);
+    font-size: 0.8rem;
+}
+
+.lector-modo-activo {
+    color: var(--secondary-color);
+}
+
+.lector-modo-activo .bi {
+    color: #1e7b34;
+}
+
+/* Barra con el estado del examen abierto */
+.lector-estado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 14px;
+}
+
+.lector-chip {
+    display: inline-block;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 12px;
+    background: #f5f5f5;
+    color: #555555;
+    border: 1px solid #d0d0d0;
+}
+
+/* Distintivo del lector en la lista: la forma de .examenes-badge y los colores del chip.
+   No usa .pendiente ni .error, que en la lista son del estado de la subida. */
+.lector-badge {
+    background: #f5f5f5;
+    color: #555555;
+    border: 1px solid #d0d0d0;
+}
+
+/* El color sale del código del estado, nunca de su descripción */
+.lector-chip.lector-en-cola,
+.lector-chip.lector-procesando,
+.lector-badge.lector-en-cola,
+.lector-badge.lector-procesando {
+    background: #f0f7ff;
+    color: #0d6efd;
+    border-color: #cfe2ff;
+}
+
+.lector-chip.lector-listo,
+.lector-badge.lector-listo {
+    background: #eafbea;
+    color: #1e7b34;
+    border-color: #8fd19e;
+}
+
+.lector-chip.lector-error,
+.lector-badge.lector-error {
+    background: #fdeaea;
+    color: #a32020;
+    border-color: #e05252;
+}
+
+/* Provisorio y calidad baja: naranjo y con ícono, para no confundirse con el amarillo de
+   "Pendiente de confirmar", que es del estado de la subida. Cada uno tiene su clase. */
+.lector-chip.lector-provisorio,
+.lector-badge.lector-provisorio,
+.lector-chip.lector-calidad-baja,
+.lector-badge.lector-calidad-baja {
+    background: #fff1e6;
+    color: #a14a00;
+    border-color: #f0903c;
+}
+
+.lector-chip .bi,
+.lector-badge .bi {
+    margin-right: 4px;
+}
+
+.lector-detalle {
+    color: var(--light-text);
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+}
+
+/* Consulta automática detenida: texto y enlace para reanudarla */
+.lector-pausa {
+    color: var(--light-text);
+    font-size: 0.82rem;
+}
+
+.lector-actualizar {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #0d6efd;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* "Procesar" y "Solicitar GPU" usan .btn-secundario del módulo y van a la derecha de la barra.
+   La API no permite las dos acciones en el mismo estado, pero el contenedor admite ambas. */
+.lector-acciones {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.lector-acciones .btn-secundario:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* Marca "requiere GPU": violeta, para no confundirse con los colores del estado */
+.lector-chip.lector-gpu {
+    background: #f3eefe;
+    color: #5b3cc4;
+    border-color: #c9b8f5;
+}
+
+/* Pestañas: reutilizan .nav-button de la ficha (basePerfil.css), adaptado a <button>.
+   El estado activo y el hover se repiten porque este ajuste tiene la misma especificidad. */
+.lector-pestanas {
+    margin: 0 0 14px 0;
+}
+
+.lector-pestanas .nav-button {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 10px;
+}
+
+.lector-pestanas .nav-button:hover,
+.lector-pestanas .nav-button.active {
+    color: #0d6efd;
+    background: #f0f7ff;
+}
+
+.lector-pestanas .nav-button.active {
+    border-bottom-color: #0d6efd;
+}
+
+/* Cada panel ocupa el alto disponible del visor, como antes lo hacía el visor solo */
+.lector-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Aviso de calidad de la versión vigente: ícono, título de la API, indicación de la Web y
+   "Ver el original". El color sale de aviso.codigo; un código nuevo queda en gris. */
+.lector-aviso {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #f5f5f5;
+    border-left: 4px solid #9e9e9e;
+    border-radius: 6px;
+    color: var(--secondary-color);
+    font-size: 0.85rem;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+}
+
+.lector-aviso-icono {
+    color: #555555;
+    font-size: 1.05rem;
+    line-height: 1.25;
+}
+
+.lector-aviso-cuerpo p {
+    margin: 4px 0 0 0;
+}
+
+.lector-aviso-cuerpo .lector-actualizar {
+    margin-top: 6px;
+    font-size: 0.82rem;
+}
+
+.lector-aviso-texto-pdf,
+.lector-aviso-gpu {
+    background: #eafbea;
+    border-left-color: #1e7b34;
+}
+
+.lector-aviso-texto-pdf .lector-aviso-icono,
+.lector-aviso-gpu .lector-aviso-icono {
+    color: #1e7b34;
+}
+
+.lector-aviso-ocr {
+    background: #f0f7ff;
+    border-left-color: #0d6efd;
+}
+
+.lector-aviso-ocr .lector-aviso-icono {
+    color: #0d6efd;
+}
+
+.lector-aviso-calidad-baja-pendiente {
+    background: #fff1e6;
+    border-left-color: #f0903c;
+}
+
+.lector-aviso-calidad-baja-pendiente .lector-aviso-icono {
+    color: #a14a00;
+}
+
+.lector-aviso-gpu-calidad-baja {
+    background: #fdeaea;
+    border-left-color: #e05252;
+}
+
+.lector-aviso-gpu-calidad-baja .lector-aviso-icono {
+    color: #a32020;
+}
+
+/* Markdown del examen, con scroll propio */
+.lector-markdown {
+    flex: 1;
+    min-height: 480px;
+    max-height: 640px;
+    overflow: auto;
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 18px 20px;
+    color: var(--text-color);
+    font-size: 0.88rem;
+}
+
+.lector-markdown > h1,
+.lector-markdown > h2,
+.lector-markdown > h3,
+.lector-markdown > h4 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 18px 0 10px 0;
+}
+
+.lector-markdown > :first-child {
+    margin-top: 0;
+}
+
+.lector-markdown > p {
+    margin: 0 0 10px 0;
+}
+
+.lector-markdown > hr {
+    margin: 20px 0;
+}
+
+.lector-markdown table {
+    border-collapse: collapse;
+    margin: 0 0 14px 0;
+    font-size: 0.82rem;
+}
+
+.lector-markdown th,
+.lector-markdown td {
+    border: 1px solid var(--border-color);
+    padding: 5px 8px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.lector-markdown th {
+    background: #f9fbfd;
+}
+
+/* Sin versión o mientras se consulta: mismo estilo que el visor vacío */
+.lector-vacio {
+    padding: 150px 16px;
+}
+
+/* Si las librerías no cargan, el Markdown se muestra como texto plano */
+.lector-nota {
+    color: var(--light-text);
+    font-size: 0.8rem;
+}
+
+.lector-texto-plano {
+    white-space: pre-wrap;
+    font-size: 0.8rem;
+    margin: 0;
+}

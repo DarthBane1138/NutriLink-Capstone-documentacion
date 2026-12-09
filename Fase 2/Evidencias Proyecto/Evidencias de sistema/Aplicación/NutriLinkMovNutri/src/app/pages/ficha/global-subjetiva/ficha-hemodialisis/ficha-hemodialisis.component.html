@@ -1,0 +1,64 @@
+<ion-accordion-group [multiple]="true" [value]="abiertas">
+
+  <ion-accordion value="pesos">
+    <ion-item slot="header">
+      <ion-label>Pesos</ion-label>
+    </ion-item>
+    <!-- Los textos de la web, sobre cada campo: dentro del campo, Ionic los corta con «…» -->
+    <div slot="content" class="hd-seccion">
+      <p class="hd-etiqueta">Pérdida de peso de los últimos 6 meses (kg)</p>
+      <ion-input class="hd-campo" type="number" inputmode="decimal" min="0" fill="outline" aria-label="Pérdida de peso de los últimos 6 meses (kg)"
+        [readonly]="soloLectura" [disabled]="deshabilitada"
+        [ngModel]="numero('perdida_6m_kg')" (ngModelChange)="cambiarNumero('perdida_6m_kg', $event)"></ion-input>
+      <p class="hd-etiqueta">Peso habitual (kg)</p>
+      <ion-input class="hd-campo" type="number" inputmode="decimal" min="0" fill="outline" aria-label="Peso habitual (kg)"
+        [readonly]="soloLectura" [disabled]="deshabilitada"
+        [ngModel]="numero('peso_habitual_kg')" (ngModelChange)="cambiarNumero('peso_habitual_kg', $event)"></ion-input>
+      <p class="hd-etiqueta">Peso actual (kg)</p>
+      <ion-input class="hd-campo" type="number" inputmode="decimal" min="0" fill="outline" aria-label="Peso actual (kg)"
+        [readonly]="soloLectura" [disabled]="deshabilitada"
+        [ngModel]="numero('peso_actual_kg')" (ngModelChange)="cambiarNumero('peso_actual_kg', $event)"></ion-input>
+    </div>
+  </ion-accordion>
+
+  <ion-accordion value="items">
+    <ion-item slot="header">
+      <ion-label>Ítems de 1 a 5</ion-label>
+    </ion-item>
+    <div slot="content" class="hd-seccion">
+      <!-- Como la web: se marca sola, y no se puede elegir -->
+      <div class="hd-item">
+        <p class="hd-etiqueta">{{ itemPerdida.titulo }}</p>
+        <ion-radio-group class="hd-opciones" [value]="perdidaMarcada">
+          <ion-radio *ngFor="let opcion of itemPerdida.opciones" [value]="opcion.valor" [disabled]="true" labelPlacement="end" justify="start">
+            {{ opcion.texto }}
+          </ion-radio>
+        </ion-radio-group>
+        <div class="hd-formula">
+          <p *ngFor="let linea of formula">{{ linea.texto }}<strong *ngIf="linea.resultado">{{ linea.resultado }}</strong></p>
+        </div>
+      </div>
+
+      <div *ngFor="let item of itemsElegidos" class="hd-item">
+        <p class="hd-etiqueta">{{ item.titulo }}</p>
+        <ion-radio-group class="hd-opciones" [ngModel]="opcion(item.clave)" (ngModelChange)="elegir(item.clave, $event)">
+          <ion-radio *ngFor="let opcion of item.opciones" [value]="opcion.valor" [disabled]="soloLectura || deshabilitada"
+            labelPlacement="end" justify="start">{{ opcion.texto }}</ion-radio>
+        </ion-radio-group>
+      </div>
+    </div>
+  </ion-accordion>
+
+</ion-accordion-group>
+
+<!-- El total de la web. En una encuesta guardada, la página muestra el resultado de la base. -->
+<div *ngIf="!soloLectura" class="hd-total" role="status">
+  <ng-container *ngIf="total; else sinTotal">
+    <span>Total</span>
+    <strong>{{ total.total }}</strong>
+    <p>{{ total.interpretacion }}</p>
+  </ng-container>
+  <ng-template #sinTotal>
+    <p class="hd-ayuda">El total aparece cuando el porcentaje y los otros 7 ítems están completos.</p>
+  </ng-template>
+</div>

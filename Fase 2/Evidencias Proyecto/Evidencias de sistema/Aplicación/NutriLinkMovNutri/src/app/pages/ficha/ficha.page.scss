@@ -1,0 +1,84 @@
+.ficha-estado {
+  padding: 2rem 1rem 0;
+  text-align: center;
+}
+
+.ficha-cabecera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem 1rem 0;
+  text-align: center;
+}
+
+// El círculo con las iniciales: la web lo pide a un servicio externo, aquí lo dibuja la app
+.ficha-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font-size: 2rem;
+  font-weight: bold;
+  box-shadow: 0 4px 16px var(--nl-sombra-fuerte);
+}
+
+.ficha-nombre {
+  margin: 0.75rem 0 0;
+  color: var(--ion-color-primary);
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+.ficha-tarjeta {
+  margin: 1rem;
+  border-radius: 20px;
+  box-shadow: 0 4px 16px var(--nl-sombra);
+
+  ion-card-title {
+    color: var(--ion-color-primary);
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+
+  ion-card-content {
+    padding-top: 0;
+  }
+
+  ion-item {
+    --background: transparent;
+    --color: var(--ion-color-primary);
+    --padding-start: 0;
+    --border-color: var(--nl-separador-lista);
+  }
+
+  ion-icon {
+    color: var(--ion-color-primary);
+  }
+}
+
+// Una lista con forma de tarjeta: el fondo de la lista y de sus filas es el de las tarjetas, en los dos modos
+.ficha-secciones {
+  --ion-item-background: var(--nl-tarjeta);
+  margin: 0 1rem 1.5rem;
+  padding: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px var(--nl-sombra);
+
+  ion-item {
+    --color: var(--ion-color-primary);
+  }
+
+  // Con lines="full", la última fila también lleva línea, y quedaba pegada al borde redondeado
+  ion-item:last-of-type {
+    --border-width: 0;
+  }
+
+  ion-icon {
+    color: var(--ion-color-primary);
+  }
+}

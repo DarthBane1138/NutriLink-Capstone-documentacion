@@ -1,0 +1,171 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/ficha/' + idPaciente"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Registro de 24 horas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="cargando && !cargado" class="registro-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+
+  <div *ngIf="mensajeError" class="registro-estado">
+    <p>{{ mensajeError }}</p>
+    <ion-button fill="outline" (click)="cargar()">Reintentar</ion-button>
+  </div>
+
+  <ng-container *ngIf="cargado">
+    <div class="registro-paciente">
+      <h2>{{ nombre }}</h2>
+      <p *ngIf="reglas">{{ reglas.edadTexto }}</p>
+    </div>
+
+    <!-- Como la web: sin estos datos no se entra al registro. La web avisa de uno a la vez; aquí, de todo lo que falta. -->
+    <div *ngIf="faltantes.length > 0" class="registro-aviso" role="status">
+      <p class="registro-aviso-titulo">Para usar el registro de 24 horas falta:</p>
+      <ul>
+        <li *ngFor="let faltante of faltantes">{{ faltante.texto }}</li>
+      </ul>
+      <div class="registro-aviso-botones">
+        <ion-button *ngFor="let boton of botones" fill="outline" size="small" (click)="irA(boton)">{{ boton.texto }}</ion-button>
+      </div>
+    </div>
+
+    <ng-container *ngIf="faltantes.length === 0">
+      <!-- Como la web: el registro de hoy y cada fecha anterior. Sin registros de otros días, no hay nada que elegir. -->
+      <div *ngIf="anteriores.length > 0" class="registro-selector">
+        <ion-select label="Ver registro" labelPlacement="stacked" fill="outline" interface="popover"
+          [disabled]="cargandoVista || guardando" [ngModel]="seleccion" (ngModelChange)="verRegistro($event)">
+          <ion-select-option [value]="registroHoy">Registro de hoy (editable)</ion-select-option>
+          <ion-select-option *ngFor="let opcion of anteriores" [value]="opcion.fecha_dieta">{{ opcion.texto }}</ion-select-option>
+        </ion-select>
+      </div>
+
+      <!-- El aviso de Historial clínico -->
+      <div *ngIf="soloLectura; else lineaHoy" class="registro-aviso" role="status">
+        <p>Estás viendo el <strong>registro del {{ anteriorTexto }}</strong> (solo lectura).</p>
+      </div>
+      <ng-template #lineaHoy>
+        <p class="registro-fecha">Registro de hoy, {{ hoyTexto }}.</p>
+      </ng-template>
+
+      <!-- El resumen y el gráfico salen de la misma consulta: muestran lo mismo mientras carga o si falla -->
+      <ng-template #estadoResumen>
+        <p *ngIf="!registroVisto" class="registro-ayuda">Todavía no hay registro de hoy.</p>
+        <div *ngIf="cargandoResumen" class="registro-estado-seccion">
+          <ion-spinner name="circular"></ion-spinner>
+        </div>
+        <div *ngIf="errorResumen" class="registro-estado-seccion">
+          <p>{{ errorResumen }}</p>
+          <ion-button fill="outline" size="small" (click)="cargarResumen()">Reintentar</ion-button>
+        </div>
+        <p *ngIf="sinResumen" class="registro-ayuda">No se encontró el resumen de este registro.</p>
+      </ng-template>
+
+      <ion-accordion-group [multiple]="true" [value]="abiertasAlEntrar">
+
+        <ion-accordion value="resumen">
+          <ion-item slot="header">
+            <ion-label>Resumen y adecuación</ion-label>
+          </ion-item>
+          <div slot="content" class="registro-seccion">
+            <ng-container *ngTemplateOutlet="estadoResumen"></ng-container>
+
+            <!-- La tabla de la web, con la unidad bajo el nombre. Si no cabe, se desliza de lado. -->
+            <div *ngIf="filas.length > 0" class="registro-tabla-contenedor">
+              <table class="registro-tabla">
+                <thead>
+                  <tr>
+                    <th scope="col">Nutriente</th>
+                    <th scope="col">Consumido</th>
+                    <th scope="col">Requerimiento</th>
+                    <th scope="col">% adecuación</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let fila of filas">
+                    <th scope="row">{{ fila.nombre }} <span class="registro-unidad">{{ fila.unidad }}</span></th>
+                    <td>{{ fila.consumido }}</td>
+                    <td>{{ fila.requerimiento }}</td>
+                    <td>{{ fila.adecuacion }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </ion-accordion>
+
+        <ion-accordion value="grafico">
+          <ion-item slot="header">
+            <ion-label>Gráfico de adecuación</ion-label>
+          </ion-item>
+          <div slot="content" class="registro-seccion">
+            <ng-container *ngTemplateOutlet="estadoResumen"></ng-container>
+            <!-- Se crea con el resumen cargado; si el resumen se vuelve a cargar, se dibuja de nuevo -->
+            <app-grafico-adecuacion *ngIf="filas.length > 0" [barras]="barras"></app-grafico-adecuacion>
+          </div>
+        </ion-accordion>
+
+        <ion-accordion value="tiempos">
+          <ion-item slot="header">
+            <ion-label>Tiempos de comida</ion-label>
+          </ion-item>
+          <div slot="content" class="registro-seccion">
+            <div *ngIf="cargandoRegistro" class="registro-estado-seccion">
+              <ion-spinner name="circular"></ion-spinner>
+            </div>
+            <div *ngIf="errorRegistro" class="registro-estado-seccion">
+              <p>{{ errorRegistro }}</p>
+              <ion-button fill="outline" size="small" (click)="cargarRegistro()">Reintentar</ion-button>
+            </div>
+            <ng-container *ngIf="registroListo">
+              <p *ngIf="soloLectura && bloques.length === 0" class="registro-ayuda">Este registro no tiene alimentos.</p>
+              <app-tiempo-comida *ngFor="let bloque of bloques" [bloque]="bloque" [tiempos]="tiemposPara(bloque)" [alimentos]="alimentos"
+                [deshabilitada]="guardando" [soloLectura]="soloLectura" (cambio)="bloqueCambiado()"
+                (quitarAlimento)="quitarAlimento(bloque, $event)" (eliminarTiempo)="eliminarTiempo(bloque)"></app-tiempo-comida>
+              <!-- Los textos de la web -->
+              <ion-button *ngIf="puedeAnadirTiempo && !soloLectura" fill="outline" expand="block" [disabled]="guardando" (click)="anadirTiempo()">
+                <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
+                Añadir tiempo de comida
+              </ion-button>
+            </ng-container>
+          </div>
+        </ion-accordion>
+
+        <ion-accordion value="notas">
+          <ion-item slot="header">
+            <ion-label>Notas</ion-label>
+          </ion-item>
+          <div slot="content" class="registro-seccion">
+            <ng-container *ngIf="registroListo && !soloLectura">
+              <!-- El texto de la web -->
+              <ion-textarea aria-label="Notas" fill="outline" [autoGrow]="true" [rows]="3" placeholder="Suplementos / agua consumida / etc."
+                [disabled]="guardando" [(ngModel)]="notas" (ngModelChange)="marcarCambio()"></ion-textarea>
+              <!-- La API no guarda notas sin alimentos -->
+              <p class="registro-ayuda registro-ayuda-campo">Se guardan junto con los alimentos.</p>
+            </ng-container>
+            <!-- En un registro anterior, como texto -->
+            <ng-container *ngIf="registroListo && soloLectura">
+              <p *ngIf="notas.trim(); else sinNotas" class="registro-notas">{{ notas }}</p>
+              <ng-template #sinNotas>
+                <p class="registro-ayuda">Este registro no tiene notas.</p>
+              </ng-template>
+            </ng-container>
+          </div>
+        </ion-accordion>
+
+      </ion-accordion-group>
+
+      <!-- El texto de la web. Mientras guarda, cuenta los borrados y los envíos. Un registro anterior no se guarda. -->
+      <div *ngIf="registroListo && !soloLectura" class="registro-guardar">
+        <ion-button expand="block" [disabled]="guardando" (click)="guardar()">
+          <ion-spinner *ngIf="guardando" name="circular" slot="start"></ion-spinner>
+          {{ guardando ? 'Guardando ' + progreso + '…' : 'Guardar y calcular adecuación' }}
+        </ion-button>
+      </div>
+    </ng-container>
+  </ng-container>
+</ion-content>

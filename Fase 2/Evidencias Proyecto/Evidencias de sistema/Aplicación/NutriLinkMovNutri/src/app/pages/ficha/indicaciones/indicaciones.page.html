@@ -1,0 +1,120 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/ficha/' + idPaciente"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Indicaciones</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="cargando && !cargado" class="indicaciones-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+
+  <div *ngIf="mensajeError" class="indicaciones-estado">
+    <p>{{ mensajeError }}</p>
+    <ion-button fill="outline" (click)="cargar()">Reintentar</ion-button>
+  </div>
+
+  <ng-container *ngIf="cargado">
+    <div class="indicaciones-paciente">
+      <h2>{{ nombre }}</h2>
+      <p *ngIf="edadTexto">{{ edadTexto }}</p>
+    </div>
+
+    <!-- Como el Registro de 24 horas: la minuta actual y cada minuta anterior. Sin anteriores, no hay nada que elegir. -->
+    <div *ngIf="anteriores.length > 0" class="indicaciones-selector">
+      <ion-select label="Ver minuta" labelPlacement="stacked" fill="outline" interface="popover" [disabled]="cargandoMinuta || guardando"
+        [ngModel]="seleccion" (ngModelChange)="verMinuta($event)">
+        <ion-select-option [value]="minutaActual">Minuta actual</ion-select-option>
+        <ion-select-option *ngFor="let opcion of anteriores" [value]="opcion.id_minuta">{{ opcion.texto }}</ion-select-option>
+      </ion-select>
+    </div>
+    <div *ngIf="errorFechas" class="indicaciones-error-fechas">
+      <p>{{ errorFechas }}</p>
+      <ion-button fill="outline" size="small" [disabled]="cargandoFechas" (click)="cargarFechas()">Reintentar</ion-button>
+    </div>
+
+    <!-- El aviso amarillo del Registro de 24 horas. La web no muestra la fecha de la actual, que puede ser de hace semanas. -->
+    <div *ngIf="soloLectura; else lineaActual" class="indicaciones-aviso" role="status">
+      <p>Estás viendo la <strong>minuta del {{ anteriorTexto }}</strong> (solo lectura).</p>
+    </div>
+    <!-- La web no avisa que, si la actual es de otro día, guardar crea la de hoy. El espacio va dentro de <strong>:
+         Angular quita los que quedan solos entre etiquetas. -->
+    <ng-template #lineaActual>
+      <p *ngIf="actual" class="indicaciones-fecha">
+        Minuta actual, del {{ actualTexto }}.<ng-container *ngIf="actualDeOtroDia"><strong> Al guardar se crea la minuta de hoy,</strong> y esta queda entre las anteriores.</ng-container>
+      </p>
+    </ng-template>
+
+    <ion-accordion-group [multiple]="true" [value]="abiertasAlEntrar">
+
+      <!-- La de la minuta actual: al ver una anterior, se oculta -->
+      <ion-accordion *ngIf="!soloLectura" value="adecuacion">
+        <ion-item slot="header">
+          <ion-label class="ion-text-wrap">Resumen de adecuación</ion-label>
+        </ion-item>
+        <div slot="content" class="indicaciones-seccion">
+          <div *ngIf="cargandoAdecuacion" class="indicaciones-estado-seccion">
+            <ion-spinner name="circular"></ion-spinner>
+          </div>
+          <div *ngIf="errorAdecuacion" class="indicaciones-estado-seccion">
+            <p>{{ errorAdecuacion }}</p>
+            <ion-button fill="outline" size="small" (click)="cargarAdecuacion()">Reintentar</ion-button>
+          </div>
+          <app-adecuacion-minuta *ngIf="adecuacionLista && !cargandoAdecuacion && !errorAdecuacion" [filas]="filas"
+            [aviso]="avisoAdecuacion"></app-adecuacion-minuta>
+        </div>
+      </ion-accordion>
+
+      <ion-accordion value="porciones">
+        <ion-item slot="header">
+          <ion-label class="ion-text-wrap">Porciones por tiempo de comida</ion-label>
+        </ion-item>
+        <div slot="content" class="indicaciones-seccion">
+          <div *ngIf="cargandoMinuta" class="indicaciones-estado-seccion">
+            <ion-spinner name="circular"></ion-spinner>
+          </div>
+          <div *ngIf="errorMinuta" class="indicaciones-estado-seccion">
+            <p>{{ errorMinuta }}</p>
+            <ion-button fill="outline" size="small" (click)="cargarMinuta()">Reintentar</ion-button>
+          </div>
+          <ng-container *ngIf="minutaLista && !cargandoMinuta && !errorMinuta">
+            <!-- Una anterior, en solo lectura -->
+            <ng-container *ngIf="soloLectura; else minutaEditable">
+              <p *ngIf="tiempos.length === 0" class="indicaciones-ayuda">No hay tiempos de comida guardados en esta minuta.</p>
+              <app-porciones-minuta [tiempos]="tiempos"></app-porciones-minuta>
+            </ng-container>
+            <!-- La actual, con los textos de la web -->
+            <ng-template #minutaEditable>
+              <p *ngIf="bloques.length === 0" class="indicaciones-ayuda">No hay tiempos de comida guardados para la minuta actual.</p>
+              <app-tiempo-minuta *ngFor="let bloque of bloques" [bloque]="bloque" [tiempos]="tiemposPara(bloque)" [grupos]="catalogoGrupos"
+                [deshabilitada]="guardando" (cambio)="bloqueCambiado()" (quitarGrupo)="quitarGrupo(bloque, $event)"
+                (eliminarTiempo)="eliminarTiempo(bloque)"></app-tiempo-minuta>
+              <ion-button *ngIf="puedeAnadirTiempo" fill="outline" expand="block" [disabled]="guardando" (click)="anadirTiempo()">
+                <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
+                Añadir tiempo de comida
+              </ion-button>
+            </ng-template>
+          </ng-container>
+        </div>
+      </ion-accordion>
+
+    </ion-accordion-group>
+
+    <!-- Como el Registro de 24 horas, un solo guardado para la minuta, fuera de las secciones plegables. Mientras guarda,
+         cuenta los borrados y los envíos. Una anterior no se guarda. Espera la lista de minutas: dice si la actual es la de hoy. -->
+    <div *ngIf="!soloLectura && minutaLista && !errorMinuta" class="indicaciones-guardar">
+      <ion-button expand="block" [disabled]="guardando || cargandoMinuta || cargandoFechas" (click)="guardar()">
+        <ion-spinner *ngIf="guardando" name="circular" slot="start"></ion-spinner>
+        {{ textoGuardar }}
+      </ion-button>
+      <!-- La web lo muestra también con una anterior elegida, y genera la actual. Aquí, solo en la actual, con algo guardado. -->
+      <ion-button *ngIf="hayGuardados" expand="block" fill="outline" [disabled]="guardando || cargandoMinuta" (click)="generarMinuta()">
+        <ion-icon slot="start" name="document-text-outline" aria-hidden="true"></ion-icon>
+        Generar minuta
+      </ion-button>
+    </div>
+  </ng-container>
+</ion-content>

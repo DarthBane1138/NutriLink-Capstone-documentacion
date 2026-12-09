@@ -1,0 +1,116 @@
+// Los estilos del Registro de 24 horas, más la tarjeta de la encuesta. Las preguntas, el resultado, el historial
+// y la «i» tienen sus propios estilos: Angular limita los de cada componente (angular.json, anyComponentStyle).
+.tendencia-estado {
+  padding: 2rem 1rem 0;
+  text-align: center;
+}
+
+.tendencia-paciente {
+  padding: 1rem 1rem 0.75rem;
+
+  h2 {
+    margin: 0;
+    color: var(--ion-color-primary);
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    color: var(--nl-texto-suave);
+  }
+}
+
+.tendencia-avance {
+  padding: 0 1rem 1rem;
+
+  ion-progress-bar {
+    height: 6px;
+    border-radius: 3px;
+  }
+}
+
+// Como las secciones de la ficha: una tarjeta, en los dos modos
+.tendencia-tarjeta {
+  margin: 0 1rem 1rem;
+  padding: 1.25rem 1rem;
+  border-radius: 20px;
+  background: var(--nl-tarjeta);
+  box-shadow: 0 4px 16px var(--nl-sombra);
+
+  h1 {
+    margin: 0;
+    color: var(--ion-color-primary);
+    font-size: 1.25rem;
+    font-weight: bold;
+  }
+}
+
+.tendencia-estado-tarjeta {
+  padding: 1rem 0;
+  color: var(--nl-texto-suave);
+  text-align: center;
+}
+
+.tendencia-sub {
+  margin: 0.5rem 0 1rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.tendencia-titulo-seccion {
+  margin: 1.5rem 0 0.75rem;
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+// Una opción bajo otra. Ionic corta con «…» lo que no cabe: aquí pasa a la línea siguiente.
+.tendencia-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+
+  ion-radio::part(label),
+  ion-checkbox::part(label) {
+    white-space: normal;
+  }
+}
+
+.tendencia-opcion-titulo {
+  display: block;
+  font-weight: bold;
+}
+
+.tendencia-opcion-descripcion {
+  display: block;
+  color: var(--nl-texto-suave);
+  font-size: 0.85rem;
+}
+
+.tendencia-ayuda {
+  margin: 1rem 0 0;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.tendencia-botones {
+  margin-top: 1.25rem;
+}
+
+.tendencia-botones-dos {
+  display: flex;
+  gap: 0.5rem;
+
+  ion-button {
+    flex: 1;
+    margin: 0;
+  }
+}
+
+.tendencia-credito {
+  margin: 0 1rem 1.5rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.8rem;
+  text-align: center;
+}

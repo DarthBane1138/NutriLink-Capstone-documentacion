@@ -1,0 +1,44 @@
+<ion-accordion-group [multiple]="true" [value]="abiertas">
+
+  <ion-accordion value="anamnesis">
+    <ion-item slot="header">
+      <ion-label>Anamnesis</ion-label>
+    </ion-item>
+    <div slot="content" class="hosp-seccion">
+      <app-campos-egs [campos]="anamnesis" [respuestas]="respuestas" [soloLectura]="soloLectura" [deshabilitada]="deshabilitada"
+        (cambio)="alCambiar()"></app-campos-egs>
+    </div>
+  </ion-accordion>
+
+  <ion-accordion value="examen">
+    <ion-item slot="header">
+      <ion-label>Examen físico</ion-label>
+    </ion-item>
+    <div slot="content" class="hosp-seccion">
+      <app-campos-egs [campos]="examen" [respuestas]="respuestas" [soloLectura]="soloLectura" [deshabilitada]="deshabilitada"
+        (cambio)="alCambiar()"></app-campos-egs>
+    </div>
+  </ion-accordion>
+
+  <ion-accordion value="clase">
+    <ion-item slot="header">
+      <ion-label>Evaluación subjetiva</ion-label>
+    </ion-item>
+    <div slot="content" class="hosp-seccion">
+      <app-campos-egs [campos]="clases" [respuestas]="respuestas" [soloLectura]="soloLectura" [deshabilitada]="deshabilitada"
+        (cambio)="alCambiar()"></app-campos-egs>
+    </div>
+  </ion-accordion>
+
+</ion-accordion-group>
+
+<!-- Lo que muestra la web bajo la ficha. En una encuesta guardada, la página muestra el resultado de la base. -->
+<div *ngIf="!soloLectura" class="hosp-clase" role="status">
+  <ng-container *ngIf="clase; else sinClase">
+    <span>Clase elegida</span>
+    <strong>{{ clase }}</strong>
+  </ng-container>
+  <ng-template #sinClase>
+    <p>La clase aparece cuando se elige.</p>
+  </ng-template>
+</div>

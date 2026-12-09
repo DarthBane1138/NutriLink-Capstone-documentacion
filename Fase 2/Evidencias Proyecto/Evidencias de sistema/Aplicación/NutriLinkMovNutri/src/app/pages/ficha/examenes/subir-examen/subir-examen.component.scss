@@ -1,0 +1,51 @@
+.subida-campo {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.subida-etiqueta {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.subida-captura {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+
+  ion-button {
+    flex: 1;
+  }
+}
+
+.subida-archivo {
+  margin: 0.5rem 0 0;
+  color: var(--ion-color-primary);
+  word-break: break-word;
+}
+
+.subida-error {
+  margin: 0.5rem 0 0;
+  color: var(--ion-color-danger);
+}
+
+.subida-ayuda {
+  margin: 0.75rem 0 0;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+// El aviso amarillo del historial
+.subida-cita {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-aviso-borde);
+  border-radius: 8px;
+  background: var(--nl-aviso-fondo);
+  color: var(--nl-aviso-texto);
+}
+
+.subida-pie {
+  padding: 0 0.5rem;
+}

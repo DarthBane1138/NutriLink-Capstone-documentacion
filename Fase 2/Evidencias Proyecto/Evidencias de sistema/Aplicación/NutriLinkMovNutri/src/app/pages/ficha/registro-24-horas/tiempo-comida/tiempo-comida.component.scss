@@ -1,0 +1,146 @@
+// Las tarjetas de Requerimientos
+.tiempo-tarjeta {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-borde);
+  border-radius: 8px;
+}
+
+// El tiempo de comida y la hora en una línea, como la web
+.tiempo-cabecera {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.tiempo-nombre {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tiempo-hora {
+  flex: 0 0 7.5rem;
+  width: 7.5rem;
+}
+
+// En un registro anterior: el tiempo a la izquierda y la hora a la derecha
+.tiempo-cabecera-lectura {
+  align-items: baseline;
+  justify-content: space-between;
+
+  p {
+    margin: 0;
+  }
+}
+
+.tiempo-titulo {
+  color: var(--ion-color-primary);
+  font-size: 1.05rem;
+  font-weight: bold;
+}
+
+.tiempo-hora-texto {
+  color: var(--nl-texto-suave);
+}
+
+.tiempo-ayuda {
+  margin: 0 0 0.5rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.85rem;
+}
+
+.tiempo-alimento {
+  padding: 0.6rem 0 0.25rem;
+  border-top: 1px solid var(--nl-separador);
+}
+
+.tiempo-alimento-fila {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.tiempo-alimento-texto {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  p {
+    margin: 0;
+  }
+}
+
+.tiempo-alimento-nombre {
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.tiempo-porciones {
+  flex: 0 0 6.5rem;
+  width: 6.5rem;
+}
+
+.tiempo-porciones-texto {
+  flex: 0 0 auto;
+  margin: 0;
+  white-space: nowrap;
+}
+
+// Junto a las porciones, sin quitarle ancho al nombre
+.tiempo-quitar {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
+  --padding-start: 0.25rem;
+  --padding-end: 0.25rem;
+}
+
+.tiempo-suma {
+  margin: 0.4rem 0 0;
+  color: var(--ion-color-primary);
+}
+
+.tiempo-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  margin: 0.15rem 0 0;
+  color: var(--nl-texto-suave);
+  font-size: 0.85rem;
+}
+
+.tiempo-ver-mas {
+  --padding-start: 0;
+  margin: 0.15rem 0 0;
+}
+
+.tiempo-otros {
+  margin-bottom: 0.25rem;
+}
+
+.tiempo-par {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.15rem 0;
+  color: var(--nl-texto-suave);
+  font-size: 0.85rem;
+
+  strong {
+    color: var(--ion-color-primary);
+    font-weight: normal;
+  }
+}
+
+// Añadir a la izquierda y eliminar a la derecha. Si no caben, uno bajo el otro.
+.tiempo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+
+  ion-button {
+    margin: 0;
+  }
+}

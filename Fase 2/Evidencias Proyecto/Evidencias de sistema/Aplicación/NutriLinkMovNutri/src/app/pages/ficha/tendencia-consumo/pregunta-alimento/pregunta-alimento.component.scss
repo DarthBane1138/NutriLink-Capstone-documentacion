@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--nl-separador);
+}
+
+.pregunta-nombre {
+  margin: 0;
+  font-weight: bold;
+}
+
+.pregunta-porcion {
+  margin: 0.2rem 0 0.6rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.85rem;
+}
+
+// En la web van en una fila, que en el teléfono no cabe
+.pregunta-frecuencias {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.pregunta-frecuencia {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.25rem;
+  border: 1px solid var(--nl-borde);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+.pregunta-frecuencia-elegida {
+  border-color: var(--ion-color-primary);
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font-weight: bold;
+}

@@ -1,0 +1,112 @@
+// Los estilos del Registro de 24 horas y de la ficha. Cada tipo de encuesta y la «i» tienen sus propios estilos:
+// Angular limita los de cada componente (angular.json, anyComponentStyle).
+.egs-estado {
+  padding: 2rem 1rem 0;
+  text-align: center;
+}
+
+.egs-paciente {
+  padding: 1rem 1rem 0.5rem;
+
+  h2 {
+    margin: 0;
+    color: var(--ion-color-primary);
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    color: var(--nl-texto-suave);
+  }
+}
+
+.egs-selector {
+  padding: 0.25rem 1rem 0.75rem;
+}
+
+.egs-error-historial {
+  padding: 0 1rem 0.75rem;
+  text-align: center;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.egs-encabezado {
+  padding: 0.5rem 1rem 0.75rem;
+
+  h1 {
+    margin: 0;
+    color: var(--ion-color-primary);
+    font-size: 1.25rem;
+    font-weight: bold;
+  }
+
+  p {
+    margin: 0.5rem 0 0;
+    color: var(--nl-texto-suave);
+    font-size: 0.9rem;
+  }
+}
+
+// Una lista con forma de tarjeta, como las secciones de la ficha
+.egs-tipos {
+  --ion-item-background: var(--nl-tarjeta);
+  margin: 0 1rem 1.5rem;
+  padding: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px var(--nl-sombra);
+
+  ion-item:last-of-type {
+    --border-width: 0;
+  }
+
+  h3 {
+    color: var(--ion-color-primary);
+    font-weight: bold;
+  }
+}
+
+// El aviso amarillo de Historial clínico
+.egs-aviso {
+  margin: 0 1rem 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-aviso-borde);
+  border-radius: 8px;
+  background: var(--nl-aviso-fondo);
+  color: var(--nl-aviso-texto);
+
+  p {
+    margin: 0;
+  }
+}
+
+.egs-resultado {
+  margin: 0 1rem 1rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: var(--nl-tarjeta);
+  box-shadow: 0 4px 16px var(--nl-sombra);
+  text-align: center;
+
+  strong {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--ion-color-primary);
+    font-size: 1.2rem;
+  }
+}
+
+.egs-botones {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0 1rem 1.5rem;
+
+  ion-button {
+    flex: 1;
+    margin: 0;
+  }
+}

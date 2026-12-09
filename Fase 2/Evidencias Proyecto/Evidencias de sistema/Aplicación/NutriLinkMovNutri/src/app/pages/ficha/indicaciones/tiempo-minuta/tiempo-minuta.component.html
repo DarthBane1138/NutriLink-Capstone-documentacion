@@ -1,0 +1,38 @@
+<div class="tiempo-tarjeta">
+  <div class="tiempo-cabecera">
+    <!-- Uno guardado no cambia de tiempo, como en el Registro: en la web se puede, pero el anterior queda en la base -->
+    <ion-select class="tiempo-nombre" label="Tiempo de comida" labelPlacement="stacked" fill="outline" interface="popover"
+      placeholder="Seleccione" [disabled]="bloque.guardado || deshabilitada" [(ngModel)]="bloque.idTiempo" (ngModelChange)="avisarCambio()">
+      <ion-select-option *ngFor="let tiempo of tiempos" [value]="tiempo.id_tiempo_comida">{{ tiempo.descripcion }}</ion-select-option>
+    </ion-select>
+    <ion-input class="tiempo-hora" type="time" label="Hora" labelPlacement="stacked" fill="outline" [disabled]="deshabilitada"
+      [(ngModel)]="bloque.hora" (ngModelChange)="avisarCambio()"></ion-input>
+  </div>
+
+  <p *ngIf="bloque.guardado" class="tiempo-ayuda">Para cambiar el tiempo de comida, toca «Eliminar tiempo» y añade otro.</p>
+  <p *ngIf="bloque.grupos.length === 0" class="tiempo-ayuda">Todavía no tiene grupos.</p>
+
+  <!-- La casilla de cada columna de la web, con el nombre del grupo al lado -->
+  <div *ngFor="let fila of bloque.grupos" class="tiempo-grupo">
+    <p class="tiempo-grupo-nombre">{{ fila.nombre }}</p>
+    <ion-input class="tiempo-porciones" type="number" inputmode="decimal" min="0" step="0.1" label="Porciones" labelPlacement="stacked"
+      fill="outline" [disabled]="deshabilitada" [(ngModel)]="fila.porciones" (ngModelChange)="avisarCambio()"></ion-input>
+    <!-- El ícono del Registro. Sale de la pantalla y, si la tarjeta estaba guardada, se borra de la base al guardar. -->
+    <ion-button class="tiempo-quitar" fill="clear" color="danger" [disabled]="deshabilitada" [attr.aria-label]="'Quitar ' + fila.nombre"
+      (click)="quitarGrupo.emit(fila)">
+      <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true"></ion-icon>
+    </ion-button>
+  </div>
+
+  <!-- Añadir a la izquierda y eliminar a la derecha, como en el Registro -->
+  <div class="tiempo-acciones">
+    <ion-button fill="outline" size="small" [disabled]="deshabilitada || libres.length === 0" (click)="elegirGrupo()">
+      <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
+      Añadir grupo
+    </ion-button>
+    <ion-button fill="clear" size="small" color="danger" [disabled]="deshabilitada" (click)="eliminarTiempo.emit()">
+      <ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>
+      Eliminar tiempo
+    </ion-button>
+  </div>
+</div>

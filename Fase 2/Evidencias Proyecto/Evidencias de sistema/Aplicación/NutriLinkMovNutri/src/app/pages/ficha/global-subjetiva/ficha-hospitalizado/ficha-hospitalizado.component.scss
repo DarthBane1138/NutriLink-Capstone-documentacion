@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+ion-accordion ion-item[slot='header'] {
+  --color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.hosp-seccion {
+  padding: 0.75rem 1rem 1rem;
+}
+
+.hosp-clase {
+  margin: 0 1rem 1rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: var(--nl-tarjeta);
+  box-shadow: 0 4px 16px var(--nl-sombra);
+  text-align: center;
+
+  strong {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--ion-color-primary);
+    font-size: 1.2rem;
+  }
+
+  p {
+    margin: 0;
+    color: var(--nl-texto-suave);
+  }
+}

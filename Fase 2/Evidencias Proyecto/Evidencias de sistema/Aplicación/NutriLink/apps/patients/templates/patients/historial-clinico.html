@@ -1,0 +1,941 @@
+{% extends 'basePerfil.html' %}
+{% load static %}
+{% block title %}Historial Clínico{% endblock %}
+
+{% block perfilcontent %}
+<link href="{% static 'patients/css/historial-secciones.css' %}?v=factores" rel="stylesheet" >
+<div class="row">
+  <div class="container-fluid">
+    <form class="clinical-card mb-5" id="perfilClinicoCompletoForm" method="POST" data-recien-nacido="{% if paciente.es_recien_nacido %}1{% else %}0{% endif %}" data-lactante="{% if paciente.es_menor_2 %}1{% else %}0{% endif %}">
+      {% csrf_token %}
+      <div class="historial-toolbar">
+        <button type="button" class="historial-help-btn" data-bs-toggle="modal" data-bs-target="#modalAyudaHistorial" aria-label="¿Cómo usar esta sección?" title="¿Cómo usar esta sección?">?</button>
+      </div>
+      <input type="hidden" name="id_paciente" id="id_paciente_hidden" value="{{ paciente.id_paciente }}">
+      <div class="row g-3 align-items-start">
+        <div class="col-12">
+          <div id="fechaConsultaRenalBloque" class="card-info renal-card mb-3" hidden>
+            <div class="row g-3 align-items-end">
+              <div class="col-md-4">
+                <label class="form-label" for="fechaConsultaRenal">Fecha de la consulta</label>
+                <input type="date" class="form-control" id="fechaConsultaRenal">
+              </div>
+              <div class="col-md-4">
+                <button type="button" class="btn-update" id="btnCargarFechaRenal">VER ESTA FECHA</button>
+              </div>
+            </div>
+          </div>
+          <div class="historial-encabezado mb-2">
+            <h1 class="card-title mb-0">
+                Historial clínico
+                <span class="tooltip-container">
+                  <i class="info-icon">ℹ</i>
+                  <span class="tooltip-text">Los valores visualizados corresponden a la información más actual registrada para este paciente</span>
+                </span>
+            </h1>
+            {# Con una fecha anterior el formulario queda en solo lectura; setFormEditable deja este selector fuera #}
+            <div class="historial-registro">
+              <label for="historialDateSelector" class="historial-registro-label">Ver registro:</label>
+              <select id="historialDateSelector" class="form-select">
+                <option value="current" selected>Registro actual (editable)</option>
+              </select>
+            </div>
+          </div>
+          <p class="text-muted mb-4">Anamnesis y alimentación del paciente</p>
+
+          {# historial-registro.js lo muestra mientras el selector "Ver registro" tiene una fecha anterior #}
+          <div class="historial-aviso-anterior mb-3" id="avisoHistorialAnterior" role="status" hidden>
+            <span><i class="bi bi-clock-history me-1" aria-hidden="true"></i> Estás viendo el <strong id="avisoHistorialFecha"></strong> (solo lectura).</span>
+            <button type="button" class="historial-aviso-volver" id="btnVolverRegistroActual">Volver al registro actual</button>
+          </div>
+
+          {# Los títulos de cada sección pliegan y despliegan su contenido con el collapse de Bootstrap #}
+          <h2 class="section-title h5">
+            <button type="button" class="historial-seccion-boton collapsed" data-bs-toggle="collapse" data-bs-target="#seccionAnamnesisSocial" aria-expanded="false" aria-controls="seccionAnamnesisSocial">
+              Anamnesis social <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+          </h2>
+          <div class="collapse" id="seccionAnamnesisSocial">
+          <div class="mb-3">
+            <label class="clinical-label" for="ocupacion">Ocupación</label>
+            <input type="text" class="form-control" name="ocupacion" id="ocupacion">
+          </div>
+          <div class="mb-3">
+            <label class="clinical-label" for="horario_laboral">Horario laboral</label>
+            <input type="text" class="form-control" name="horario_laboral" id="horario_laboral">
+          </div>
+          <div class="mb-4">
+            <label class="clinical-label" for="conviviente">Con quién vive</label>
+            <input type="text" class="form-control" name="conviviente" id="conviviente">
+          </div>
+          </div>
+
+          <h2 class="section-title h5">
+            <button type="button" class="historial-seccion-boton collapsed" data-bs-toggle="collapse" data-bs-target="#seccionAnamnesisMedica" aria-expanded="false" aria-controls="seccionAnamnesisMedica">
+              Anamnesis médica <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+          </h2>
+          <div class="collapse" id="seccionAnamnesisMedica">
+          <div class="mb-3">
+            <label class="clinical-label" for="antecedentes_morbidos">Antecedentes mórbidos</label>
+            <textarea class="form-control" name="antecedentes_morbidos" id="antecedentes_morbidos" rows="2"></textarea>
+          </div>
+          <div class="sintomas-grid mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="marcaDiabetes">
+              <label class="form-check-label" for="marcaDiabetes">Diabetes</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="marcaEnfermedadRenal">
+              <label class="form-check-label" for="marcaEnfermedadRenal">Enfermedad Renal</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="fragilidad">
+              <label class="form-check-label" for="fragilidad">Fragilidad (baja TIR a 50%)</label>
+            </div>
+          </div>
+
+          <div class="factors mb-3">
+            <h2 class="section-title h5">Factores patológicos <span>(Seleccione una opción)</span></h2>
+            {% if error_factores %}
+            <div class="alert alert-danger">Error al cargar factores: {{ error_factores }}</div>
+            {% endif %}
+            <div style="max-height: 400px; overflow-y: auto; padding-right: 10px;">
+              {% for factor in factores_patologicos %}
+              <div class="form-check mb-2" style="margin-left: 5%;">
+                  <input class="form-check-input" type="radio"
+                         name="factor_patologico"
+                         id="factor{{ factor.id_factor_patologico }}"
+                         value="{{ factor.id_factor_patologico }}"
+                         {% if not factores_patologicos_seleccionado and forloop.first %}checked{% elif factor.id_factor_patologico == factores_patologicos_seleccionado %}checked{% endif %}>
+                  <label class="form-check-label" for="factor{{ factor.id_factor_patologico }}">
+                      {{ factor.descripcion }} ({{ factor.valor_factor }})
+                  </label>
+              </div>
+              {% empty %}
+              <div class="alert alert-warning">No se encontraron factores patológicos disponibles</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div id="panelesRenal" hidden>
+            <div class="row g-3 mb-3">
+              <div class="col-lg-6">
+                <div class="card-info renal-card">
+                  <h1 class="card-title mb-2">Perfil renal</h1>
+                  <span class="subtext">Estadio KDIGO y modalidad de tratamiento</span>
+                  <div id="formPerfil" class="mt-3">
+                    <div class="row g-3">
+                      <div class="col-md-4">
+                        <label class="form-label" for="estadioKdigo">Estadio</label>
+                        <select class="form-select" id="estadioKdigo">
+                          <option value="">—</option>
+                          <option value="1">1</option>
+                          <option value="2">2</option>
+                          <option value="3">3</option>
+                          <option value="4">4</option>
+                          <option value="5">5</option>
+                        </select>
+                      </div>
+                      <div class="col-md-8">
+                        <label class="form-label" for="modalidadTratamiento">Modalidad</label>
+                        <select class="form-select" id="modalidadTratamiento">
+                          <option value="">Seleccione</option>
+                          <option value="predialisis">Prediálisis</option>
+                          <option value="hemodialisis">Hemodiálisis</option>
+                          <option value="peritoneodialisis">Peritoneodiálisis</option>
+                          <option value="trasplante">Trasplante</option>
+                        </select>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label" for="fechaInicioDialisis">Inicio de diálisis</label>
+                        <input type="date" class="form-control" id="fechaInicioDialisis">
+                      </div>
+                      <div class="col-md-6 renal-solo-hd" hidden>
+                        <label class="form-label" for="sesionesHdSemana">Sesiones HD / semana</label>
+                        <input type="number" class="form-control" id="sesionesHdSemana" min="1" max="7" step="1">
+                      </div>
+                      <div class="col-md-6 renal-solo-hd" hidden>
+                        <label class="form-label" for="pesoSecoKg">Peso seco (kg)</label>
+                        <input type="number" class="form-control" id="pesoSecoKg" min="0" step="0.1">
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label" for="diuresisResidualMlDia">Diuresis residual (ml/día)</label>
+                        <input type="number" class="form-control" id="diuresisResidualMlDia" min="0" step="1">
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label" for="etiologia">Etiología</label>
+                        <input type="text" class="form-control" id="etiologia" placeholder="DM, HTA, GN, PKD">
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label" for="accesoVascular">Acceso</label>
+                        <input type="text" class="form-control" id="accesoVascular" placeholder="FAV, catéter">
+                      </div>
+                      <div class="col-12">
+                        <label class="form-label" for="notasPerfil">Notas</label>
+                        <textarea class="form-control" id="notasPerfil" rows="2"></textarea>
+                      </div>
+                    </div>
+                    <button type="button" class="btn-update" id="btnGuardarPerfil">GUARDAR PERFIL</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="card-info renal-card">
+                  <h1 class="card-title mb-2">Laboratorio</h1>
+                  <span class="subtext">El fósforo sérico y el potasio deciden la restricción</span>
+                  <div id="formLaboratorio" class="mt-3">
+                    <div class="row g-3">
+                      <div class="col-md-4"><label class="form-label" for="creatininaMgDl">Creatinina (mg/dL)</label><input type="number" class="form-control" id="creatininaMgDl" min="0" step="0.01"></div>
+                      <div class="col-md-4"><label class="form-label" for="egfrMlMin">eGFR</label><input type="number" class="form-control" id="egfrMlMin" min="0" step="0.1"></div>
+                      <div class="col-md-4"><label class="form-label" for="ureaMgDl">Urea (mg/dL)</label><input type="number" class="form-control" id="ureaMgDl" min="0" step="0.1"></div>
+                      <div class="col-md-4"><label class="form-label" for="albuminaGDl">Albúmina (g/dL)</label><input type="number" class="form-control" id="albuminaGDl" min="0" step="0.1"></div>
+                      <div class="col-md-4"><label class="form-label" for="sodioMeqL">Sodio (mEq/L)</label><input type="number" class="form-control" id="sodioMeqL" min="0" step="0.1"></div>
+                      <div class="col-md-4"><label class="form-label" for="potasioMeqL">Potasio (mEq/L)</label><input type="number" class="form-control" id="potasioMeqL" min="0" step="0.1"></div>
+                      <div class="col-md-4"><label class="form-label" for="fosforoMgDl">Fósforo (mg/dL)</label><input type="number" class="form-control" id="fosforoMgDl" min="0" step="0.1"></div>
+                      <div class="col-md-4"><label class="form-label" for="calcioMgDl">Calcio (mg/dL)</label><input type="number" class="form-control" id="calcioMgDl" min="0" step="0.1"></div>
+                      <div class="col-md-4"><label class="form-label" for="pthPgMl">PTH (pg/mL)</label><input type="number" class="form-control" id="pthPgMl" min="0" step="1"></div>
+                      <div class="col-md-4"><label class="form-label" for="bicarbonatoMeqL">Bicarbonato</label><input type="number" class="form-control" id="bicarbonatoMeqL" min="0" step="0.1"></div>
+                      <div class="col-md-4"><label class="form-label" for="hemoglobinaGDl">Hb (g/dL)</label><input type="number" class="form-control" id="hemoglobinaGDl" min="0" step="0.1"></div>
+                      <div class="col-md-4"><label class="form-label" for="proteinuriaMgDia">Proteinuria (mg/día)</label><input type="number" class="form-control" id="proteinuriaMgDia" min="0" step="1"></div>
+                      <div class="col-md-4"><label class="form-label" for="microalbuminuriaMg">Microalbuminuria (mg)</label><input type="number" class="form-control" id="microalbuminuriaMg" min="0" step="1"></div>
+                      <div class="col-md-4"><label class="form-label" for="hba1cPct">HbA1c (%)</label><input type="number" class="form-control" id="hba1cPct" min="0" step="0.1"></div>
+                      <div class="col-md-4"><label class="form-label" for="ldlMgDl">LDL (mg/dL)</label><input type="number" class="form-control" id="ldlMgDl" min="0" step="1"></div>
+                    </div>
+                    <button type="button" class="btn-update" id="btnGuardarLaboratorio">GUARDAR LABORATORIO</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="panelesDiabetes" hidden>
+            <div class="row g-3 diabetes-row mb-3">
+              <div class="col-lg-7">
+                <div class="card-info diabetes-card">
+                  <h1 class="card-title mb-2">
+                    Diagnóstico
+                    <span class="tooltip-container">
+                      <i class="info-icon">ℹ</i>
+                      <span class="tooltip-text">Si el examen sale alterado aparece una sugerencia ADA 2010 modificable por el nutricionista</span>
+                    </span>
+                  </h1>
+                  <span class="subtext">Clasificación de diabetes</span>
+                  <div id="formDiagnostico">
+                    <div class="row g-3">
+                      <div class="col-md-7">
+                        <label class="form-label" for="diagDiabetes">Diagnóstico Diabetes</label>
+                        <select class="form-select" id="diagDiabetes" name="diagDiabetes">
+                          <option value="">Seleccione o use la sugerencia</option>
+                          <option value="Glicemia normal">Glicemia normal</option>
+                          <option value="Glicemia alterada en ayuno">Glicemia alterada en ayuno</option>
+                          <option value="Intolerancia a la glucosa">Intolerancia a la glucosa</option>
+                          <option value="Alto riesgo de diabetes">Alto riesgo de diabetes</option>
+                          <option value="Diabetes Mellitus tipo 1">Diabetes Mellitus tipo 1</option>
+                          <option value="Diabetes Mellitus tipo 2">Diabetes Mellitus tipo 2</option>
+                          <option value="Diabetes gestacional">Diabetes gestacional</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div id="sugerenciaDiagnostico" class="diabetes-hint mt-3" hidden></div>
+                    <div class="diabetes-reminder mt-3">
+                      <strong>Síntomas clásicos:</strong> polidipsia, poliuria, polifagia, nicturia, pérdida de peso de rápida evolución, deshidratación y en ocasiones cetoacidosis o compromiso de conciencia.
+                    </div>
+                    <button type="button" class="btn-update" id="btnGuardarDiagnostico">ACTUALIZAR</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-5">
+                <div class="card-info diabetes-card">
+                  <h1 class="card-title mb-2">
+                    Complicaciones Diabetes
+                    <span class="tooltip-container">
+                      <i class="info-icon">ℹ</i>
+                      <span class="tooltip-text">Flags para el semáforo de seguridad en prescripción de ejercicio</span>
+                    </span>
+                  </h1>
+                  <span class="subtext">Micro y macrovasculares</span>
+                  <div id="formComplicaciones">
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" id="retinopatiaDiabetica">
+                      <label class="form-check-label" for="retinopatiaDiabetica">Retinopatía diabética <span class="hint-text">— no Valsalva</span></label>
+                    </div>
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" id="neuropatiaPeriferica">
+                      <label class="form-check-label" for="neuropatiaPeriferica">Neuropatía periférica <span class="hint-text">— calzado, sin alto impacto</span></label>
+                    </div>
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" id="neuropatiaAutonomica">
+                      <label class="form-check-label" for="neuropatiaAutonomica">Neuropatía autonómica <span class="hint-text">— ejercicio submáximo</span></label>
+                    </div>
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" id="nefropatiaDiabetica">
+                      <label class="form-check-label" for="nefropatiaDiabetica">Nefropatía diabética <span class="hint-text">— vigilar alza de PA</span></label>
+                    </div>
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" id="enfermedadVascular">
+                      <label class="form-check-label" for="enfermedadVascular">Enfermedad vascular / EAP <span class="hint-text">— programa supervisado</span></label>
+                    </div>
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" id="htaConcomitante">
+                      <label class="form-check-label" for="htaConcomitante">HTA concomitante <span class="hint-text">— bloquea si PAS ≥ 160 o PAD ≥ 110</span></label>
+                    </div>
+                    <button type="button" class="btn-update" id="btnGuardarComplicaciones">ACTUALIZAR</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-info diabetes-card mb-3">
+              <h1 class="card-title mb-2">
+                Registro de glicemia
+                <span class="tooltip-container">
+                  <i class="info-icon">ℹ</i>
+                  <span class="tooltip-text">Lecturas capilares o de sensor. Si alguna glicemia &lt; 70 mg/dL se activa rescate de CHO</span>
+                </span>
+              </h1>
+              <span class="subtext">Nueva lectura y bitácora del paciente</span>
+              <div id="formGlicemia">
+                <div class="row g-3">
+                  <div class="col-md-3">
+                    <label class="form-label" for="glicemiaAyuno">Glicemia ayuno (mg/dL)</label>
+                    <input type="number" class="form-control" id="glicemiaAyuno" min="1" step="1">
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label" for="glicemia2h">Glicemia 2 h (mg/dL)</label>
+                    <input type="number" class="form-control" id="glicemia2h" min="1" step="1">
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label" for="glicemiaCasual">Glicemia casual (mg/dL)</label>
+                    <input type="number" class="form-control" id="glicemiaCasual" min="1" step="1">
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label" for="hba1c">HbA1c (%)</label>
+                    <input type="number" class="form-control" id="hba1c" min="0" step="0.1">
+                  </div>
+                  <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" id="sintomasPresentes">
+                      <label class="form-check-label" for="sintomasPresentes">Síntomas presentes</label>
+                    </div>
+                  </div>
+                  <div class="col-md-8">
+                    <label class="form-label" for="sintomas">Síntomas</label>
+                    <input type="text" class="form-control" id="sintomas" maxlength="100" placeholder="Mareos, sudor, polidipsia..." disabled>
+                  </div>
+                </div>
+                <div id="sugerenciaGlicemia" class="diabetes-hint mt-3" hidden></div>
+                <div id="alertaHipoglicemia" class="alert alert-danger diabetes-alert mt-3" hidden></div>
+                <button type="button" class="btn-update" id="btnGuardarGlicemia">REGISTRAR LECTURA</button>
+              </div>
+              <div class="table-responsive mt-3">
+                <table class="table table-sm diabetes-table">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Ayuno</th>
+                      <th>2 h</th>
+                      <th>Casual</th>
+                      <th>HbA1c</th>
+                      <th>Nivel Hipoglicemia</th>
+                      <th>Rescate CHO</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaGlicemias">
+                    <tr><td colspan="7" class="text-muted">Sin lecturas registradas</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" id="insulinoDependiente">
+              <label class="form-check-label" for="insulinoDependiente">Insulino dependiente</label>
+            </div>
+
+            <div id="panelesInsulina" hidden>
+              <div class="row g-3 diabetes-row mb-3">
+                <div class="col-lg-6">
+                  <div class="card-info diabetes-card">
+                    <h1 class="card-title mb-2">
+                      Cálculos y Bolus Wizard
+                      <span class="tooltip-container">
+                        <i class="info-icon">ℹ</i>
+                        <span class="tooltip-text">Ratio teórico = 500 / U día. Sensibilidad = 1800 / U día. El bolo se redondea a 0,5 U</span>
+                      </span>
+                    </h1>
+                    <span class="subtext">Parámetros insulínicos y dosis pre-comida</span>
+                    <div id="formCalculos">
+                      <div class="row g-3">
+                        <div class="col-md-4">
+                          <label class="form-label" for="nUnidadesDia">U / día (médico)</label>
+                          <input type="number" class="form-control" id="nUnidadesDia" min="1" step="1">
+                        </div>
+                        <div class="col-md-4">
+                          <label class="form-label" for="nUnidadesPrecomida">U precomida</label>
+                          <input type="number" class="form-control" id="nUnidadesPrecomida" min="0" step="1">
+                        </div>
+                        <div class="col-md-4">
+                          <label class="form-label" for="choTComidaIndic">CHO indicado (g)</label>
+                          <input type="number" class="form-control" id="choTComidaIndic" min="0" step="0.1">
+                        </div>
+                        <div class="col-md-4">
+                          <label class="form-label" for="glicemiaAyunoCalculo">Glicemia ayuno (mg/dL)</label>
+                          <input type="number" class="form-control" id="glicemiaAyunoCalculo" min="1" step="1">
+                        </div>
+                      </div>
+                      <div class="diabetes-metrics mt-3" id="panelCalculos">
+                        <div><span>Grupo etario</span><strong id="metGrupoEtario">—</strong></div>
+                        <div><span>CHO dieta / tiempo</span><strong id="metChoDieta">—</strong></div>
+                        <div><span>Ratio teórico</span><strong id="metRatioTeorico">—</strong></div>
+                        <div><span>Ratio registro</span><strong id="metRatioRegistro">—</strong></div>
+                        <div><span>Sensibilidad</span><strong id="metSensibilidad">—</strong></div>
+                        <div><span>Corrección pre</span><strong id="metCorreccion">—</strong></div>
+                        <div><span>U / día indicadas</span><strong id="metUnidadesIndic">—</strong></div>
+                        <div><span>Meta ayuno / TIR</span><strong id="metAyunoTir">—</strong></div>
+                        <div><span>Meta post / bedtime</span><strong id="metPostBed">—</strong></div>
+                        <div><span>Meta HbA1c</span><strong id="metHba1c">—</strong></div>
+                      </div>
+                      <button type="button" class="btn-update" id="btnGuardarCalculos">ACTUALIZAR CÁLCULOS</button>
+                    </div>
+                    <hr class="diabetes-divider">
+                    <h2 class="section-title">Calculador de bolo</h2>
+                    <div id="formBolo">
+                      <div class="row g-3">
+                        <div class="col-md-6">
+                          <label class="form-label" for="choIngresadosG">CHO a comer (g)</label>
+                          <input type="number" class="form-control" id="choIngresadosG" min="0" step="0.1">
+                        </div>
+                        <div class="col-md-6">
+                          <label class="form-label" for="glicemiaActual">Glicemia actual (mg/dL)</label>
+                          <input type="number" class="form-control" id="glicemiaActual" min="1" step="1">
+                        </div>
+                      </div>
+                      <button type="button" class="btn-update btn-secondary-action" id="btnCalcularBolo" disabled>CALCULAR BOLO</button>
+                      <div id="resultadoBolo" class="diabetes-bolo-result" hidden></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-6">
+                  <div class="card-info diabetes-card">
+                    <h1 class="card-title mb-2">
+                      Esquema de insulinoterapia
+                      <span class="tooltip-container">
+                        <i class="info-icon">ℹ</i>
+                        <span class="tooltip-text">NPH tiene pico a las 6–12 h y exige colación nocturna. iSGLT2 alerta contra dietas muy bajas en CHO</span>
+                      </span>
+                    </h1>
+                    <span class="subtext">Dosis del día vigente</span>
+                    <div id="formEsquema">
+                      <div class="row g-3">
+                        <div class="col-md-6">
+                          <label class="form-label" for="tipoInsulina">Tipo de insulina</label>
+                          <select class="form-select" id="tipoInsulina">
+                            <option value="Ultrarrápida">Ultrarrápida</option>
+                            <option value="Rápida">Rápida</option>
+                            <option value="NPH">NPH</option>
+                            <option value="Lenta">Lenta</option>
+                          </select>
+                        </div>
+                        <div class="col-md-6">
+                          <label class="form-label" for="nombreComercial">Nombre comercial</label>
+                          <input type="text" class="form-control" id="nombreComercial" placeholder="Novorapid, Lantus...">
+                        </div>
+                        <div class="col-md-4">
+                          <label class="form-label" for="dosisUnidades">Dosis (U)</label>
+                          <input type="number" class="form-control" id="dosisUnidades" min="0.5" step="0.5">
+                        </div>
+                        <div class="col-md-4">
+                          <label class="form-label" for="horarioAdmin">Horario</label>
+                          <input type="time" class="form-control" id="horarioAdmin">
+                        </div>
+                        <div class="col-md-4">
+                          <label class="form-label" for="momentoDia">Momento</label>
+                          <select class="form-select" id="momentoDia">
+                            <option value="pre_desayuno">Pre desayuno</option>
+                            <option value="pre_almuerzo">Pre almuerzo</option>
+                            <option value="pre_once">Pre once</option>
+                            <option value="pre_cena">Pre cena</option>
+                            <option value="bedtime">Bedtime</option>
+                          </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                          <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="combinadoHgo">
+                            <label class="form-check-label" for="combinadoHgo">Combinado con HGO</label>
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                          <label class="form-label" for="detalleHgo">Detalle HGO</label>
+                            <input type="text" class="form-control" id="detalleHgo" placeholder="Metformina, iSGLT2, DPP4..." disabled>
+                        </div>
+                      </div>
+                      <div id="avisoEsquema" class="diabetes-hint mt-3" hidden></div>
+                      <button type="button" class="btn-update" id="btnGuardarEsquema">AGREGAR DOSIS</button>
+                    </div>
+                    <div class="table-responsive mt-3">
+                      <table class="table table-sm diabetes-table">
+                        <thead>
+                          <tr>
+                            <th>Hora</th>
+                            <th>Momento</th>
+                            <th>Tipo</th>
+                            <th>Comercial</th>
+                            <th>U</th>
+                            <th>HGO</th>
+                            <th></th>
+                          </tr>
+                        </thead>
+                        <tbody id="tablaEsquema">
+                          <tr><td colspan="7" class="text-muted">Sin esquema registrado</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="clinical-label" for="antecedentes_familiares">Antecedentes familiares</label>
+            <textarea class="form-control" name="antecedentes_familiares" id="antecedentes_familiares" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="clinical-label" for="medicamentos_actuales">Medicamentos actuales</label>
+            <input type="text" class="form-control" name="medicamentos_actuales" id="medicamentos_actuales">
+          </div>
+
+          <div class="anamnesis-caja mb-3" id="bloqueEmbarazo" {% if paciente.sexo_codigo != 'F' or paciente.edad < 10 %}hidden{% endif %}>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="condicionEmbarazo">
+              <label class="form-check-label" for="condicionEmbarazo">¿Condición de embarazo?</label>
+            </div>
+            <div class="row" id="detalleEmbarazo" hidden>
+              <div class="col-md-4">
+                <label class="form-label" for="inputSemanas">Semanas de gestación</label>
+                <input type="number" name="semana_gestacion" id="inputSemanas" class="form-control" min="0" max="42" step="0.1">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Trimestre calculado</label>
+                <div class="readonly-field p-2 bg-light rounded" id="trimestreCalculado">N/A</div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Energía extra</label>
+                <div class="readonly-field p-2 bg-light rounded" id="energiaExtra">0 kcal</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="anamnesis-caja mb-3" id="bloqueRecienNacido" {% if not paciente.es_recien_nacido %}hidden{% endif %}>
+            <div id="detalleRecienNacido">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="edadGestacionalSem">Edad gestacional (semanas)</label>
+                  <input type="number" class="form-control" id="edadGestacionalSem" min="22" max="44" step="0.1">
+                </div>
+                <div class="col-12"></div>
+                <div class="col-md-4">
+                  <label class="form-label" for="pesoNacimientoG">Peso al nacer (g)</label>
+                  <input type="number" class="form-control" id="pesoNacimientoG" min="0" step="1">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="tallaNacimientoCm">Talla al nacer (cm)</label>
+                  <input type="number" class="form-control" id="tallaNacimientoCm" min="0" step="0.1">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="pcNacimientoCm">PC al nacer (cm)</label>
+                  <input type="number" class="form-control" id="pcNacimientoCm" min="0" step="0.1">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="tallaPadreCm">Talla del padre (cm)</label>
+                  <input type="number" class="form-control" id="tallaPadreCm" min="0" step="0.1">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="tallaMadreCm">Talla de la madre (cm)</label>
+                  <input type="number" class="form-control" id="tallaMadreCm" min="0" step="0.1">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="tipoParto">Tipo de parto</label>
+                  <input type="text" class="form-control" id="tipoParto">
+                </div>
+              </div>
+              <p class="text-muted small mt-2 mb-0">Si la edad gestacional es menor de 37 semanas, el perfil queda como prematuro.</p>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="clinical-label" for="cirugias">Cirugías</label>
+            <textarea class="form-control" id="cirugias" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="clinical-label" for="vacunas">Vacunas</label>
+            <textarea class="form-control" id="vacunas" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="clinical-label" for="diuresis">Diuresis</label>
+            <input type="text" class="form-control" id="diuresis">
+          </div>
+          <div class="mb-3">
+            <label class="clinical-label" for="digestion">Digestión</label>
+            <input type="text" class="form-control" id="digestion">
+          </div>
+          <div class="sintomas-grid mb-4">
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="reflujo"><label class="form-check-label" for="reflujo">Reflujo</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="acidez"><label class="form-check-label" for="acidez">Acidez</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="hinchazon"><label class="form-check-label" for="hinchazon">Hinchazón</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="vomitos"><label class="form-check-label" for="vomitos">Vómitos</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="nauseas"><label class="form-check-label" for="nauseas">Náuseas</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="cefalea"><label class="form-check-label" for="cefalea">Cefalea</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="mareos"><label class="form-check-label" for="mareos">Mareos</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="tinnitus"><label class="form-check-label" for="tinnitus">Tinnitus</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="calambres"><label class="form-check-label" for="calambres">Calambres</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="ansiedad"><label class="form-check-label" for="ansiedad">Ansiedad</label></div>
+          </div>
+          </div>
+
+          <h2 class="section-title h5">
+            <button type="button" class="historial-seccion-boton collapsed" data-bs-toggle="collapse" data-bs-target="#seccionAlimentacion" aria-expanded="false" aria-controls="seccionAlimentacion">
+              Alimentación <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+          </h2>
+          <div class="collapse" id="seccionAlimentacion">
+          <div class="mb-3">
+            <label class="clinical-label" for="apetito">Apetito</label>
+            <input type="text" class="form-control" id="apetito">
+          </div>
+          <div class="anamnesis-caja mb-3" id="bloqueLactante" {% if not paciente.es_menor_2 %}hidden{% endif %}>
+            <div id="detalleLactante">
+              <div class="mb-3">
+                <label class="form-label" for="tipoAlimentacion">Tipo de alimentación</label>
+                <select class="form-select" id="tipoAlimentacion">
+                  <option value="">Sin especificar</option>
+                  <option value="lme">Lactancia materna exclusiva</option>
+                  <option value="formula">Fórmula</option>
+                  <option value="mixta">Mixta</option>
+                  <option value="familiar">Familiar</option>
+                </select>
+              </div>
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="usaMamadera">
+                <label class="form-check-label" for="usaMamadera">Usa mamadera</label>
+              </div>
+              <label class="form-label" for="formulaLactea">Fórmula láctea</label>
+              <textarea class="form-control" id="formulaLactea" rows="5" placeholder="Ej. 200 cc x 2 veces al día&#10;4 medidas de LPF (10%)&#10;2 medidas de cereal (3%)&#10;1 medida de azúcar (5%)&#10;Aceite."></textarea>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="clinical-label" for="preferencias">Preferencias</label>
+            <textarea class="form-control" id="preferencias" rows="2"></textarea>
+          </div>
+          </div>
+
+          <h2 class="section-title h5" id="tituloRechazos">
+            <button type="button" class="historial-seccion-boton collapsed" data-bs-toggle="collapse" data-bs-target="#seccionRechazos" aria-expanded="false" aria-controls="seccionRechazos">
+              Alimentos rechazados <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+          </h2>
+          <div class="collapse" id="seccionRechazos">
+            <div class="mb-3">
+              <label class="form-label" for="rechazo-alimenticio">Rechazos</label>
+              <select name="rechazo_alimenticio" id="rechazo-alimenticio" class="form-select">
+                <option value="">Seleccione un alimento</option>
+                {% for alimento in alimentos %}
+                  <option value="{{ alimento.id_alimento }}">{{ alimento.nombre_alimento }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label" for="motivo_rechazo">Motivo rechazo</label>
+              <select class="form-select" name="motivo_rechazo" id="motivo_rechazo">
+                <option value="rechazo">Rechazo</option>
+                <option value="intolerancia">Intolerancia</option>
+                <option value="alergia">Alergia</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-save3" id="btnRegistrarRechazo">REGISTRAR RECHAZO</button>
+            <ul id="listaRechazos" class="lista-rechazos mt-3" aria-labelledby="tituloRechazos"></ul>
+          </div>
+
+          {# La etapa elegida se muestra junto al título: historial-clinico.js la escribe en #resumenEtapaCambio #}
+          <h2 class="section-title h5">
+            <button type="button" class="historial-seccion-boton collapsed" data-bs-toggle="collapse" data-bs-target="#seccionEtapaCambio" aria-expanded="false" aria-controls="seccionEtapaCambio">
+              <span>Etapa de cambio psicológico <span class="historial-seccion-resumen" id="resumenEtapaCambio" hidden></span></span>
+              <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+          </h2>
+          <div class="collapse" id="seccionEtapaCambio">
+            <select class="form-select" name="etapa_cambio_psicologico" id="cambio_psicologico">
+              <option value="">Seleccione una etapa</option>
+              <option value="Precontemplación">Precontemplación</option>
+              <option value="Contemplación">Contemplación</option>
+              <option value="Preparación">Preparación</option>
+              <option value="Acción">Acción</option>
+              <option value="Mantenimiento">Mantenimiento</option>
+            </select>
+            <p class="text-muted small mt-2 mb-3" id="descripcionEtapaCambio" hidden></p>
+          </div>
+
+          <h2 class="section-title h5">
+            <button type="button" class="historial-seccion-boton collapsed" data-bs-toggle="collapse" data-bs-target="#seccionNotas" aria-expanded="false" aria-controls="seccionNotas">
+              Notas <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+          </h2>
+          <div class="collapse" id="seccionNotas">
+            <div class="mb-3">
+              <label class="visually-hidden" for="notas_varias">Notas</label>
+              <textarea class="form-control" name="notas_varias" id="notas_varias" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row mt-3">
+        <div class="col-12 d-flex justify-content-center">
+          <button type="button" class="btn btn-save" id="btnActualizarPerfilCompleto">ACTUALIZAR DATOS</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="card-info pediatria-card mt-3" id="materialEmbarazo" hidden>
+      <h2 class="card-title mb-2">Material de consulta embarazada</h2>
+      <span class="subtext">Vacunas, suplementos, PNAC y ganancia de peso del embarazo. No bloquean la pauta de alimentación.</span>
+      <div class="accordion pediatria-accordion mt-3" id="acordeonEmbarazo">
+        <div class="accordion-item">
+          <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#panelVacunasEmbarazo">Calendario de vacunas</button></h3>
+          <div id="panelVacunasEmbarazo" class="accordion-collapse collapse show" data-bs-parent="#acordeonEmbarazo">
+            <div class="accordion-body table-responsive">
+              <table class="table table-sm pediatria-table"><thead><tr><th>Grupo</th><th>Edad</th><th>Vacuna</th><th>Protege contra</th></tr></thead><tbody id="tablaVacunasEmbarazo"></tbody></table>
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelSuplementosEmbarazo">Suplementos por grupo</button></h3>
+          <div id="panelSuplementosEmbarazo" class="accordion-collapse collapse" data-bs-parent="#acordeonEmbarazo">
+            <div class="accordion-body table-responsive">
+              <table class="table table-sm pediatria-table"><thead><tr><th>Grupo</th><th>Condición</th><th>Suplemento</th><th>Dosis</th><th>Ventana</th></tr></thead><tbody id="tablaSuplementosEmbarazo"></tbody></table>
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelPnacEmbarazo">PNAC</button></h3>
+          <div id="panelPnacEmbarazo" class="accordion-collapse collapse" data-bs-parent="#acordeonEmbarazo">
+            <div class="accordion-body table-responsive">
+              <table class="table table-sm pediatria-table"><thead><tr><th>Subprograma</th><th>Producto</th><th>Formato</th><th>Desde</th><th>Hasta</th><th>Beneficiario</th></tr></thead><tbody id="tablaPnacEmbarazo"></tbody></table>
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelGananciaEmbarazo">Ganancia gestacional</button></h3>
+          <div id="panelGananciaEmbarazo" class="accordion-collapse collapse" data-bs-parent="#acordeonEmbarazo">
+            <div class="accordion-body table-responsive">
+              <table class="table table-sm pediatria-table"><thead><tr><th>Estado inicial</th><th>kg</th><th>g/semana</th><th>Embarazo múltiple (kg)</th></tr></thead><tbody id="tablaGananciaEmbarazo"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if paciente.es_recien_nacido or paciente.muestra_maduracion or paciente.es_menor_18 %}
+    <div class="pediatria-content mt-3" data-sexo="{{ paciente.sexo }}" data-nacimiento="{{ paciente.fecha_nacimiento }}">
+      {% if paciente.muestra_maduracion %}
+      <div class="card-info pediatria-card">
+        <h2 class="card-title mb-2">Maduración puberal</h2>
+        <span class="subtext">Grado de Tanner del resumen de práctica: mama en mujeres y genital en hombres</span>
+        <form id="formMaduracion">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label" for="fechaConsulta">Fecha de la consulta</label>
+              <input type="date" class="form-control" id="fechaConsulta" required>
+            </div>
+            <div class="col-md-4 pediatria-solo-mujer">
+              <label class="form-label" for="estadioMama">Grado de Tanner (mama)</label>
+              <select class="form-select" id="estadioMama">
+                <option value="">—</option>
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="estadioGenital">Grado de Tanner (genital)</label>
+              <select class="form-select" id="estadioGenital">
+                <option value="">—</option>
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="estadioVello">Vello</label>
+              <select class="form-select" id="estadioVello">
+                <option value="">—</option>
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="col-md-4 pediatria-solo-mujer">
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="menarquia">
+                <label class="form-check-label" for="menarquia">Menarquia</label>
+              </div>
+            </div>
+            <div class="col-md-4 pediatria-solo-mujer">
+              <label class="form-label" for="fechaMenarquia">Fecha de menarquia</label>
+              <input type="date" class="form-control" id="fechaMenarquia">
+            </div>
+          </div>
+          <div class="pediatria-metrics mt-3">
+            <div class="pediatria-span-2"><span>Grado de Tanner</span><strong id="metGrado">—</strong></div>
+            <div><span>Edad biológica</span><strong id="metEdadBiologica">—</strong></div>
+            <div><span>Madurador</span><strong id="metMadurador">—</strong></div>
+          </div>
+          <button type="button" class="btn-update" id="btnGuardarMaduracion">GUARDAR TANNER</button>
+        </form>
+        <div class="table-responsive mt-3">
+          <table class="table table-sm pediatria-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th class="pediatria-solo-mujer">Mama</th>
+                <th>Genital</th>
+                <th>Vello</th>
+                <th class="pediatria-solo-mujer">Menarquia</th>
+                <th>Grado</th>
+                <th>Madurador</th>
+              </tr>
+            </thead>
+            <tbody id="tablaMaduracion">
+              <tr><td colspan="7" class="text-muted">Sin registros</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if paciente.es_menor_18 %}
+      <div class="card-info pediatria-card">
+        <h2 class="card-title mb-2">Material de consulta pediátrica</h2>
+        <span class="subtext">Vacunas, controles, suplementos, PNAC y reconstitución. No bloquean la pauta de alimentación.</span>
+        <div class="accordion pediatria-accordion mt-3" id="acordeonPediatria">
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#panelVacunas">Calendario de vacunas</button></h3>
+            <div id="panelVacunas" class="accordion-collapse collapse show" data-bs-parent="#acordeonPediatria">
+              <div class="accordion-body table-responsive">
+                <table class="table table-sm pediatria-table"><thead><tr><th>Grupo</th><th>Edad</th><th>Vacuna</th><th>Protege contra</th></tr></thead><tbody id="tablaVacunas"></tbody></table>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelControles">Controles infantiles</button></h3>
+            <div id="panelControles" class="accordion-collapse collapse" data-bs-parent="#acordeonPediatria">
+              <div class="accordion-body table-responsive">
+                <table class="table table-sm pediatria-table"><thead><tr><th>Etapa</th><th>Edad</th><th>Profesional</th></tr></thead><tbody id="tablaControles"></tbody></table>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelSuplementos">Suplementos por grupo</button></h3>
+            <div id="panelSuplementos" class="accordion-collapse collapse" data-bs-parent="#acordeonPediatria">
+              <div class="accordion-body table-responsive">
+                <table class="table table-sm pediatria-table"><thead><tr><th>Grupo</th><th>Condición</th><th>Suplemento</th><th>Dosis</th><th>Ventana</th></tr></thead><tbody id="tablaSuplementos"></tbody></table>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelPnac">PNAC</button></h3>
+            <div id="panelPnac" class="accordion-collapse collapse" data-bs-parent="#acordeonPediatria">
+              <div class="accordion-body table-responsive">
+                <table class="table table-sm pediatria-table"><thead><tr><th>Subprograma</th><th>Producto</th><th>Formato</th><th>Desde</th><th>Hasta</th><th>Beneficiario</th></tr></thead><tbody id="tablaPnac"></tbody></table>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelReconstitucion">Reconstitución de fórmulas</button></h3>
+            <div id="panelReconstitucion" class="accordion-collapse collapse" data-bs-parent="#acordeonPediatria">
+              <div class="accordion-body table-responsive">
+                <table class="table table-sm pediatria-table"><thead><tr><th>Producto</th><th>g/medida</th><th>Agua (ml)</th><th>g/200 ml</th><th>Medidas/200 ml</th><th>Dilución %</th></tr></thead><tbody id="tablaReconstitucion"></tbody></table>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelIncrementos">Incrementos del primer año (OMS)</button></h3>
+            <div id="panelIncrementos" class="accordion-collapse collapse" data-bs-parent="#acordeonPediatria">
+              <div class="accordion-body table-responsive">
+                <table class="table table-sm pediatria-table"><thead><tr><th>Sexo</th><th>Mes</th><th>Peso (g)</th><th>Talla (cm)</th></tr></thead><tbody id="tablaIncrementos"></tbody></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="modal fade" id="modalAyudaHistorial" tabindex="-1" aria-labelledby="modalAyudaHistorialLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+        <div class="modal-content historial-help-modal">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalAyudaHistorialLabel">¿Cómo usar Historial clínico?</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body historial-help-body">
+            <p>Esta página reúne la <strong>anamnesis, la alimentación y el factor patológico</strong> del paciente. <strong>ACTUALIZAR DATOS</strong> pide confirmación y guarda lo escrito en esta fecha. El ícono ℹ del título recuerda que se muestra la información más actual.</p>
+            <p>Las secciones aparecen plegadas: pulsa el título para ver su contenido y vuelve a pulsarlo para ocultarlo.</p>
+
+            <h6>1. Anamnesis social</h6>
+            <p>Ocupación, horario laboral, con quién vive, antecedentes mórbidos y antecedentes familiares. Se guardan junto con el resto al pulsar <strong>ACTUALIZAR DATOS</strong>.</p>
+
+            <h6>2. Anamnesis médica</h6>
+            <p>Medicamentos actuales, cirugías, vacunas, diuresis, digestión y los síntomas marcables (reflujo, acidez, hinchazón, vómitos, náuseas, cefalea, mareos, tinnitus, calambres y ansiedad).</p>
+            <p>Bajo antecedentes mórbidos se marcan <strong>Diabetes</strong>, <strong>Enfermedad Renal</strong> y <strong>Fragilidad</strong>. Con Diabetes aparecen el diagnóstico, las complicaciones y el registro de glicemia. <strong>Insulino dependiente</strong>, bajo ese registro, abre los cálculos, el Bolus Wizard y el esquema de insulinoterapia.</p>
+            <p>Con <strong>Enfermedad Renal</strong> aparecen el perfil renal y el laboratorio de esa consulta. La fecha de la consulta queda sobre el título. La evaluación, la prescripción, el peso de hemodiálisis y los baños están en Antropometría y requerimientos. Los alimentos a considerar están en Indicaciones.</p>
+            <p>Justo bajo <strong>Fragilidad</strong> se elige el factor patológico. Es una sola opción. El número entre paréntesis se suma en el requerimiento cuando la fórmula lo usa.</p>
+            <ul>
+              <li><strong>Embarazo:</strong> el recuadro aparece en mujeres de 10 años o más. Al marcarlo se piden las semanas y se calculan el trimestre y la energía extra: 0 kcal hasta la semana 12, 340 kcal de la 13 a la 28 y 452 kcal desde la 29. Debajo de Actualizar datos aparece el material de consulta embarazada.</li>
+              <li><strong>Recién nacido:</strong> hasta los 29 días de vida. Edad gestacional, peso, talla y perímetro cefálico al nacer, talla de los padres y tipo de parto. Si la edad gestacional es menor de 37 semanas, el perfil queda como prematuro.</li>
+            </ul>
+
+            <h6>3. Alimentación</h6>
+            <p>Apetito y preferencias. En menores de 2 años también se pide el tipo de alimentación, si usa mamadera y la fórmula láctea.</p>
+            <p>Los <strong>rechazos</strong> están en su propia sección, Alimentos rechazados, y se guardan aparte: elige el alimento, el motivo (rechazo, intolerancia o alergia) y pulsa <strong>REGISTRAR RECHAZO</strong>. La lista de abajo muestra lo registrado.</p>
+
+            <h6>4. Etapa de cambio psicológico</h6>
+            <p>Elige una etapa: precontemplación, contemplación, preparación, acción o mantenimiento. La descripción de la etapa elegida aparece justo debajo, y la etapa se ve junto al título aunque la sección esté cerrada. Se guarda el nombre de la etapa.</p>
+
+            <h6>5. Factor patológico</h6>
+            <p>Está en Anamnesis médica, bajo Fragilidad. La actividad física no se elige aquí: está en Antropometría y requerimientos.</p>
+
+            <h6>6. Material de consulta</h6>
+            <p>Son tablas de referencia. No bloquean la pauta de alimentación.</p>
+            <ul>
+              <li><strong>Embarazada:</strong> solo si la condición de embarazo está marcada. Vacunas del grupo embarazo, suplementos del grupo Embarazo, PNAC y ganancia gestacional.</li>
+              <li><strong>Pediátrica:</strong> en menores de 18 años. Vacunas, controles infantiles, suplementos, PNAC, reconstitución de fórmulas e incrementos del primer año. Los grupos de embarazo no aparecen en estas tablas.</li>
+              <li><strong>Maduración puberal:</strong> entre los 8 y los 19 años. Grado de Tanner, y en mujeres la menarquia. Se guarda con <strong>GUARDAR TANNER</strong>.</li>
+            </ul>
+
+            <h6>Historial anterior</h6>
+            <p>El selector <strong>Ver registro</strong>, a la derecha del título, abre una fecha previa en solo lectura, y un aviso en amarillo sobre las secciones lo recuerda. <strong>Registro actual</strong>, o el botón <strong>Volver al registro actual</strong> del aviso, vuelve a dejar el formulario editable.</p>
+
+            <h6>Orden sugerido en una consulta</h6>
+            <ol>
+              <li>Revisar anamnesis social y médica</li>
+              <li>Marcar embarazo o completar el perfil del recién nacido, si corresponde</li>
+              <li>Anotar alimentación, preferencias y rechazos</li>
+              <li>Elegir la etapa de cambio y el factor patológico</li>
+              <li>Pulsar Actualizar datos</li>
+            </ol>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-update btn-modal-help" data-bs-dismiss="modal">ENTENDIDO</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{# El ?v= se cambia cada vez que cambia el archivo, para que el navegador no use la versión anterior #}
+<script src="{% static 'patients/js/historial-clinico.js' %}?v=fecha"></script>
+<script src="{% static 'patients/js/historial-registro.js' %}?v=registro"></script>
+<script src="{% static 'patients/js/diabetes.js' %}?v=esquema"></script>
+<script src="{% static 'patients/js/pediatria.js' %}?v=lista"></script>
+<script src="{% static 'patients/js/renal.js' %}?v=perfil-fecha"></script>
+{% endblock %}

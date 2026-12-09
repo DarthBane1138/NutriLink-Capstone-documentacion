@@ -1,0 +1,17 @@
+<!-- Un registro sin requerimiento vigente se guarda sin %: la web tampoco dibuja nada -->
+<p *ngIf="barras.length === 0" class="grafico-ayuda">El registro no tiene porcentajes de adecuación.</p>
+
+<!-- El lienzo está siempre en la página: chart.js lo necesita para dibujar, aunque se oculte -->
+<div [class.grafico-oculto]="barras.length === 0">
+  <div class="grafico-lienzo" [style.height.px]="alto">
+    <canvas #lienzo aria-label="Porcentaje de adecuación de cada nutriente"></canvas>
+  </div>
+
+  <!-- Los colores y las marcas del gráfico de la web, como leyenda -->
+  <ul class="grafico-leyenda">
+    <li><span class="grafico-muestra grafico-baja" aria-hidden="true"></span>Bajo 90 %</li>
+    <li><span class="grafico-muestra grafico-adecuada" aria-hidden="true"></span>De 90 a 110 %</li>
+    <li><span class="grafico-muestra grafico-alta" aria-hidden="true"></span>Sobre 110 %</li>
+  </ul>
+  <p class="grafico-ayuda">La franja verde es el rango óptimo, de 90 a 110 %. La línea punteada es el 100 % del requerimiento.</p>
+</div>

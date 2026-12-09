@@ -1,0 +1,10 @@
+# Worker de la GPU (Paso 10), solo en un PC con GPU NVIDIA. Railway no lo usa: el Dockerfile instala
+# requirements.txt con torch del índice de CPU.
+# Cambia el torch solo para CPU que Docling trae en Windows por la misma versión con CUDA 13.0. El
+# driver de NVIDIA debe aceptar CUDA 13.0 o más (nvidia-smi lo muestra arriba a la derecha).
+# Va después de requirements-dev.txt. La versión es la misma de la línea de torch del Dockerfile: si se
+# actualiza, se cambian las dos. Ver «Qué torch se instala en cada lugar» en el README.
+#   .venv\Scripts\python -m pip install -r requirements-gpu.txt
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.14.1+cu130
+torchvision==0.29.1+cu130

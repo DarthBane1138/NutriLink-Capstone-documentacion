@@ -1,0 +1,43 @@
+<ion-content fullscreen class="login-container">
+  <div class="login-contenedor" [class.login-compacto]="tecladoAbierto">
+    <div class="upper-panel">
+      <div class="textos-superiores">
+        <h2 class="hola">¡Hola!</h2>
+        <h2 class="bienvenido">Bienvenido a</h2>
+      </div>
+      <img src="assets/img/NutrilinkLOGO.png" alt="logo" class="logo-nutrilink">
+    </div>
+    <!--Panel de inicio sesión -->
+    <div class="lower-panel">
+      <!--Letras iniciar sesión -->
+      <h3 class="iniciar-sesion">Iniciar Sesión</h3>
+      <!--Input correo-->
+      <ion-item class="input-item">
+        <ion-icon name="mail-outline" slot="start"></ion-icon>
+        <ion-input [(ngModel)]="mdl_correo" placeholder="Ingresar correo" type="email"></ion-input>
+      </ion-item>
+      <!--Input contraseña-->
+      <ion-item class="input-item">
+        <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+        <ion-input [(ngModel)]="mdl_contrasena" placeholder="Ingresar contraseña" type="password"></ion-input>
+      </ion-item>
+
+      <ion-button expand="block" class="login-button" (click)="login()">
+        <ion-spinner *ngIf="spinnervisible" name="circular" slot="start"></ion-spinner>
+        <!-- Spinner -->
+        <span *ngIf="!spinnervisible">INICIAR SESIÓN</span>
+      </ion-button>
+      <!-- Mensaje -->
+      <ion-item *ngIf="v_visible" color="danger" class="ion-margin-top ion-text-center">
+        <ion-label>{{ v_mensaje }}</ion-label>
+      </ion-item>
+    </div>
+  </div>
+  <ion-toast
+    [isOpen]="isToastOpen"
+    [message]="v_mensaje"
+    [duration]="duration"
+    (didDismiss)="setOpen(false)"
+    position="bottom"
+  ></ion-toast>
+</ion-content>

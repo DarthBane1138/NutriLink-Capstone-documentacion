@@ -1,0 +1,49 @@
+{% load static %}
+{# Resumen del paciente para la consulta (Paso 4 · Web): lo escribe un modelo de IA local a partir de la ficha. #}
+{# Plantilla parcial: una página la incluye con {% include %} y trae su CSS. Cómo abrirlo: ver resumen-paciente.js #}
+<link href="{% static 'patients/css/resumen-paciente.css' %}?v=paso4" rel="stylesheet" />
+
+<div class="modal fade" id="modalResumenPaciente" tabindex="-1" aria-labelledby="resumenPacienteTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title resumen-paciente-titulo" id="resumenPacienteTitulo">
+          <img class="resumen-paciente-logo" src="{% static 'patients/img/nutria-logo.png' %}" width="60" height="60" alt="">
+          <span>Resumen del paciente<span id="resumenPacienteNombre"></span></span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <!-- Sin texto del resumen, el estado va solo y centrado (resumen-paciente-solo-estado) -->
+      <div class="modal-body resumen-paciente-solo-estado" id="resumenPacienteCuerpo">
+        <div class="resumen-paciente-estado" id="resumenPacienteEstado" role="status" hidden>
+          <span class="spinner-border spinner-border-sm text-primary" id="resumenPacienteSpinner" aria-hidden="true" hidden></span>
+          <div>
+            <p id="resumenPacienteEstadoTexto"></p>
+            <p class="resumen-paciente-falla" id="resumenPacienteFalla" hidden></p>
+          </div>
+        </div>
+
+        <p class="resumen-paciente-fecha" id="resumenPacienteFecha" hidden></p>
+
+        <!-- Lo arma resumen-paciente.js con createElement y textContent: el texto del modelo nunca entra como HTML -->
+        <div class="resumen-paciente-texto" id="resumenPacienteTexto" hidden></div>
+
+        <div class="resumen-paciente-aviso" id="resumenPacienteAviso" hidden>
+          <i class="bi bi-info-circle" aria-hidden="true"></i>
+          <p>Resumen generado automáticamente por un modelo de IA a partir de la ficha del paciente. Puede contener errores u omisiones: confirma los datos en la ficha.</p>
+        </div>
+
+        <div class="resumen-paciente-pausa" id="resumenPacientePausa" hidden>
+          <span id="resumenPacientePausaTexto"></span>
+          <button type="button" class="resumen-paciente-actualizar" id="btnResumenPacienteActualizar">Actualizar</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="resumen-paciente-cerrar" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" class="resumen-paciente-generar" id="btnResumenPacienteGenerar" disabled>Generar resumen</button>
+      </div>
+    </div>
+  </div>
+</div>
+{# defer: corre después de Bootstrap y de utils.js (fetchProtegido), que base.html carga al final del body #}
+<script src="{% static 'patients/js/resumen-paciente.js' %}?v=paso4" defer></script>

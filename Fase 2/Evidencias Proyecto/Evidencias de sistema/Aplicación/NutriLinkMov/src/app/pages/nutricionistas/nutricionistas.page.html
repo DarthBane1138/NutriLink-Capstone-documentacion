@@ -1,0 +1,34 @@
+<ion-header class="ion-padding-top">
+  <ion-toolbar class="toolbar">
+    <ion-back-button slot="start" defaultHref="/home" class="titulo-head"></ion-back-button>
+    <ion-title class="titulo-head">Lista Nutricionistas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="panel-uno">
+    <h1> Nutricionistas disponibles:</h1>
+  </div>
+  <ion-item *ngFor="let nutricionista of listaNutricionistas" (click)="agendar.abrir(nutricionista)">
+    <ion-card class="nutricionista-card">
+      <ion-card-header>
+        <ion-card-title>Nombre: {{ nutricionista.primer_nombre }} {{ nutricionista.apellido_p }}</ion-card-title>
+        <ion-card-title>Correo: {{ nutricionista.correo }}</ion-card-title>
+      </ion-card-header>
+      <!-- Especialidades -->
+      <div *ngIf="nutricionista.especialidades.length > 0; else sinEspecialidades" class="especialidad-chip">
+        <ion-chip *ngFor="let especialidad of nutricionista.especialidades">
+          {{ especialidad.descripcion }}
+        </ion-chip>
+      </div>
+      <!-- Si no tiene especialidades -->
+      <ng-template #sinEspecialidades>
+        <p class="sin-especialidad"><i>Sin especialidades registradas</i></p>
+      </ng-template>
+    </ion-card>
+  </ion-item>
+</ion-content>
+<app-nav-bar></app-nav-bar>
+
+<!-- Modal para agendar cita (componente compartido con Home) -->
+<app-agendar-cita-modal #agendar [idPaciente]="id_paciente"></app-agendar-cita-modal>

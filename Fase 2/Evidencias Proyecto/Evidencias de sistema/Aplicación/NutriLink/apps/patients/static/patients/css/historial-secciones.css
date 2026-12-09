@@ -1,0 +1,111 @@
+/* Títulos plegables de Historial clínico: el botón ocupa todo el ancho del título */
+.historial-seccion-boton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.historial-seccion-boton:hover {
+  color: var(--primary-color);
+}
+
+.historial-seccion-boton i {
+  font-size: 0.9rem;
+  transition: transform 0.2s;
+}
+
+/* Valor elegido junto al título, como la etapa de cambio psicológico */
+.historial-seccion-resumen {
+  font-weight: 400;
+  color: #6c757d;
+}
+
+/* Bootstrap quita .collapsed del botón cuando la sección está abierta */
+.historial-seccion-boton:not(.collapsed) i {
+  transform: rotate(180deg);
+}
+
+/* Título "Historial clínico" a la izquierda y selector "Ver registro" a la derecha, en la misma línea */
+.historial-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.historial-registro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.historial-registro-label {
+  margin: 0;
+  font-weight: 600;
+  color: var(--secondary-color);
+  white-space: nowrap;
+}
+
+/* Ancho automático: el select toma el de su opción más larga */
+.historial-registro .form-select {
+  width: auto;
+}
+
+/* Aviso de registro anterior: en ámbar para distinguirlo de las ayudas en azul */
+.historial-aviso-anterior {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  background: #fff8e6;
+  border-left: 4px solid #f0ad4e;
+  border-radius: 6px;
+  color: #5c4813;
+}
+
+.historial-aviso-anterior[hidden] {
+  display: none;
+}
+
+.historial-aviso-volver {
+  margin-left: auto;
+  padding: 4px 12px;
+  background: var(--white);
+  border: 1px solid #e0c48a;
+  border-radius: 6px;
+  color: #5c4813;
+  font-weight: 500;
+}
+
+.historial-aviso-volver:hover {
+  background: #fff0cc;
+}
+
+/* ACTUALIZAR DATOS: metricas.css, que se carga en todas las pestañas, le da a .btn-save un margin-top
+   de 5% del ancho, unos 70px en pantallas anchas. Aquí queda fijo y más corto */
+#btnActualizarPerfilCompleto {
+  margin-top: 1rem;
+}
+
+/* Material de consulta embarazada: pediatria.css le da a .pediatria-card height: 100%, pensado para
+   tarjetas lado a lado. Aquí tomaba el alto de toda la página y dejaba un hueco bajo el contenido */
+#materialEmbarazo {
+  height: auto;
+}
+
+/* Factores patológicos: bajo Fragilidad, al ancho de la anamnesis */
+#perfilClinicoCompletoForm .factors {
+  margin-left: 0;
+  margin-right: 0;
+  max-width: none;
+  width: 100%;
+}

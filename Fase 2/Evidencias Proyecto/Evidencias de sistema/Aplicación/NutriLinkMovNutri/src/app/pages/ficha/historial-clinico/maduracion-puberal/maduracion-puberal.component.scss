@@ -1,0 +1,56 @@
+.maduracion-estado {
+  padding: 1rem 0;
+  text-align: center;
+}
+
+.maduracion-campo {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.maduracion-ayuda {
+  margin: 0;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.maduracion-ayuda-arriba {
+  margin-bottom: 0.5rem;
+}
+
+.maduracion-ayuda-campo {
+  margin: -0.25rem 0 0.75rem;
+}
+
+.maduracion-fecha {
+  margin: 0 0 0.75rem;
+  color: var(--ion-color-primary);
+}
+
+// Como los resultados calculados del embarazo
+.maduracion-resultado {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-borde);
+  border-radius: 8px;
+
+  p {
+    margin: 0 0 0.25rem;
+    color: var(--nl-texto-suave);
+  }
+
+  strong {
+    color: var(--ion-color-primary);
+  }
+}
+
+.maduracion-subtitulo {
+  margin: 1rem 0 0.5rem;
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.maduracion-lista ion-item {
+  --padding-start: 0;
+  --color: var(--ion-color-primary);
+}

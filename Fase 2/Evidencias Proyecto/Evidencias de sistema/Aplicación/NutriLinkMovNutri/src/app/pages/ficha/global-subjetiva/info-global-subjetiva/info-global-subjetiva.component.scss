@@ -1,0 +1,53 @@
+:host {
+  display: block;
+}
+
+h3 {
+  margin: 1.25rem 0 0.5rem;
+  color: var(--ion-color-primary);
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+p {
+  margin: 0 0 0.5rem;
+}
+
+.info-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  td {
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--nl-separador);
+  }
+
+  td:last-child {
+    padding-left: 0.75rem;
+    color: var(--nl-texto-suave);
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+// Como la web, la desnutrición moderada no tiene color
+.info-punto {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+}
+
+.info-punto-success {
+  background: var(--ion-color-success);
+}
+
+.info-punto-warning {
+  background: var(--ion-color-warning);
+}
+
+.info-punto-danger {
+  background: var(--ion-color-danger);
+}

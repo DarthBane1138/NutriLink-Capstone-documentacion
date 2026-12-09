@@ -1,0 +1,34 @@
+<p class="material-ayuda">{{ ayuda }}</p>
+
+<div *ngIf="cargando && !cargado" class="material-estado">
+  <ion-spinner name="circular"></ion-spinner>
+</div>
+
+<ng-container *ngIf="cargado">
+  <div *ngIf="hayErrores" class="material-estado">
+    <p>Algunas tablas no se pudieron cargar.</p>
+    <ion-button fill="outline" size="small" [disabled]="cargando" (click)="cargar()">Reintentar</ion-button>
+  </div>
+
+  <!-- Las tablas de la web, como listas -->
+  <ion-accordion-group>
+    <ion-accordion *ngFor="let seccion of secciones; let indice = index" [value]="'tabla-' + indice">
+      <ion-item slot="header">
+        <ion-label>{{ seccion.titulo }}</ion-label>
+      </ion-item>
+      <div slot="content" class="material-seccion">
+        <!-- Los textos de la web -->
+        <p *ngIf="seccion.error" class="material-ayuda">No se pudo cargar esta tabla.</p>
+        <p *ngIf="!seccion.error && seccion.filas.length === 0" class="material-ayuda">Sin datos en este catálogo.</p>
+        <ion-list *ngIf="seccion.filas.length > 0" lines="full">
+          <ion-item *ngFor="let fila of seccion.filas">
+            <ion-label class="ion-text-wrap">
+              <h3>{{ fila.titulo }}</h3>
+              <p *ngFor="let linea of fila.detalle">{{ linea }}</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </div>
+    </ion-accordion>
+  </ion-accordion-group>
+</ng-container>

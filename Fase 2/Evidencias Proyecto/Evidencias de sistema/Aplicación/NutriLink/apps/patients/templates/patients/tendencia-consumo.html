@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encuesta de Tendencia de Consumo — NutriLink</title>
+<link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,560;9..144,680&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="{% static 'patients/css/tendencia-consumo.css' %}" rel="stylesheet">
+</head>
+<body data-paciente-id="{{ paciente.id_paciente }}">
+
+  <div class="ec-topbar">
+    <a class="ec-back" onclick="history.back()">
+      ← Volver a ficha clínica
+    </a>
+    <span class="ec-topbar-right">
+      <span class="ec-paciente-name">{{ paciente.nombre_completo }}</span>
+      <button class="ec-info-btn" id="ecInfoBtn" type="button" aria-label="Información de la encuesta">i</button>
+    </span>
+  </div>
+
+  <div class="ec-info-overlay" id="ecInfoOverlay">
+    <div class="ec-info-modal" role="dialog" aria-modal="true" aria-labelledby="ecInfoTitle">
+      <button class="ec-info-close" id="ecInfoClose" type="button" aria-label="Cerrar">×</button>
+      <h2 id="ecInfoTitle">Sobre esta encuesta</h2>
+      <p>Encuesta de Frecuencia de Consumo (FFQ), basada en el modelo de Harvard, adaptada para alimentación omnívora, vegetariana y vegana. Las preguntas se ajustan según el tipo de alimentación elegido.</p>
+ 
+      <h3>Escala de frecuencia</h3>
+      <p>Cada alimento se responde con qué tan seguido se consume en los últimos 3 meses, de "Nunca o menos de 1 vez al mes" a "6 o más veces al día".</p>
+ 
+      <h3>Cómo se calcula el puntaje (ICA)</h3>
+      <p>El Índice de Calidad de Alimentación va de 0 a 100 y combina estos componentes:</p>
+      <table class="ec-info-table">
+        <tbody>
+          <tr><td>Frutas y verduras</td><td>hasta 15 pts</td></tr>
+          <tr><td>Legumbres y frutos secos</td><td>hasta 15 pts</td></tr>
+          <tr><td>Cereales integrales</td><td>hasta 10 pts</td></tr>
+          <tr><td>Adecuación proteica (según dieta)</td><td>hasta 25 pts</td></tr>
+          <tr><td>Grasas saludables (AOVE + Omega-3)</td><td>hasta 20 pts</td></tr>
+          <tr><td>Ultraprocesados y azúcares</td><td>resta hasta 25 pts</td></tr>
+          <tr><td>Sin suplemento de B12 (vegano/vegetariano)</td><td>−15 pts</td></tr>
+        </tbody>
+      </table>
+ 
+      <h3>Categorías del resultado</h3>
+      <table class="ec-info-table">
+        <tbody>
+          <tr><td><span class="ec-info-dot" style="background:var(--ec-success)"></span>Excelente</td><td>85 – 100</td></tr>
+          <tr><td><span class="ec-info-dot" style="background:var(--ec-success)"></span>Buena / Adecuada</td><td>70 – 84</td></tr>
+          <tr><td><span class="ec-info-dot" style="background:var(--ec-gold)"></span>Necesita mejoras</td><td>50 – 69</td></tr>
+          <tr><td><span class="ec-info-dot" style="background:var(--ec-danger)"></span>Deficiente / Riesgo</td><td>Menos de 50</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <div class="ec-layout">
+    <div class="ec-stage">
+      <p class="ec-brand">Encuesta de Tendencia de Consumo</p>
+      <div class="ec-progress"><div class="ec-progress-fill" id="ecProgressFill"></div></div>
+      <div class="ec-card" id="ecCard"></div>
+      <p class="ec-credit">Encuesta basada en el Harvard Food Frequency Questionnaire (FFQ), desarrollado por Walter Willett y su equipo en la Universidad de Harvard.</p>
+    </div>
+ 
+    <aside class="ec-historial">
+      <p class="ec-historial-title">Historial de encuestas</p>
+      <div id="ecHistorialList"><p class="ec-loading">Cargando...</p></div>
+    </aside>
+  </div>
+
+<script src="{% static '/js/utils.js' %}"></script>
+<script src="{% static 'patients/js/tendencia-consumo.js' %}"></script>
+</body>
+</html>

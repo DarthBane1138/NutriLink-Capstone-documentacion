@@ -1,0 +1,52 @@
+// El mismo degradado del inicio de sesión
+.bienvenida {
+  --background: linear-gradient(to top, #173B4C, #3F5C69);
+}
+
+// overflow: el logo empieza más ancho que la pantalla, y no debe aparecer una barra de desplazamiento
+.bienvenida-contenedor {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+// Se encoge durante 2,7 segundos, de 1,7 veces su tamaño al suyo. Con 1,7 veces, en un teléfono de 412 px
+// de ancho sobresale unos 75 px por lado. La curva frena de a poco, así el movimiento se nota casi hasta el final.
+// Mientras, aparece en 1,2 segundos, empezando lento: al inicio se ve más transparente.
+// La página dura 3 segundos (DURACION_MS, en bienvenida.page.ts): el logo queda quieto solo 0,3.
+.bienvenida-logo {
+  width: min(80vw, 400px);
+  height: auto;
+  opacity: 0;
+  animation:
+    bienvenida-aparecer 1.2s ease-in forwards,
+    bienvenida-encoger 2.7s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+}
+
+@keyframes bienvenida-aparecer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bienvenida-encoger {
+  from {
+    transform: scale(1.7);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+// Si el teléfono tiene activada la opción de reducir animaciones, el logo aparece quieto
+@media (prefers-reduced-motion: reduce) {
+  .bienvenida-logo {
+    animation: none;
+    opacity: 1;
+  }
+}

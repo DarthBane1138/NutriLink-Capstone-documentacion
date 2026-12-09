@@ -1,0 +1,193 @@
+ion-content {
+  --background: #f5f8fa;
+}
+
+/* "Back" legible sobre el header oscuro */
+ion-back-button {
+  --color: #ffffff;
+}
+
+/* Avatar */
+.contenedorPerfil {
+  height: 96px;
+  width: 96px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 1.25rem auto 0.5rem;
+  background: #ffffff;
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 16px rgba(23, 59, 76, 0.15);
+}
+
+/* Tarjeta "Datos de Usuario" */
+ion-card.datosPerfil {
+  margin: 1rem;
+  border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(23, 59, 76, 0.08);
+
+  ion-card-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #173B4C;
+  }
+
+  ion-card-content {
+    padding-top: 0;
+  }
+}
+
+/* Filas de datos */
+ion-list.datosPerfil {
+  padding: 0;
+  background: transparent;
+
+  ion-item {
+    --background: transparent;
+    --padding-start: 0;
+    --inner-border-width: 0 0 1px 0;
+    --border-color: #eef2f5;
+    --min-height: 58px;
+    font-size: 0.95rem;
+    color: #173B4C;
+  }
+
+  ion-label {
+    white-space: normal;
+  }
+}
+
+/* Icono dentro de un cuadrito suave */
+ion-list.datosPerfil ion-thumbnail {
+  --size: 38px;
+  --border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #E3F0FF;
+  margin-right: 12px;
+}
+
+.icons {
+  font-size: 20px;
+  color: #156FB1;
+}
+
+/* Botones de editar (lápiz) */
+.edit {
+  --background-activated: #63a5d4;
+  --background: #E3F0FF;
+  --color: #156FB1;
+  --border-radius: 10px;
+  --box-shadow: none;
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 36px;
+  height: 32px;
+  margin: 0 0 0 8px;
+}
+
+/* Modificar contraseña */
+.edit-contrasena {
+  --background: rgba(45, 214, 169, 0.12);
+  --background-activated: #1E9E5E;
+  --color: #1E9E5E;
+  --color-activated: #ffffff;
+  --border-radius: 12px;
+  --box-shadow: none;
+  font-weight: 600;
+  height: 42px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0.75rem 0 0;
+}
+
+/* Eliminar cuenta */
+.boton-eliminar-transparente {
+  --background: rgba(220, 53, 70, 0.12);
+  --background-activated: #DC3546;
+  --color: #DC3546;
+  --color-activated: #ffffff;
+  --border-radius: 12px;
+  --box-shadow: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  height: 40px;
+  display: block;
+  margin: 0.5rem auto 0;
+}
+
+/* Sin línea divisoria en el item de "Modificar Contraseña" */
+ion-list.datosPerfil ion-item:has(.edit-contrasena) {
+  --inner-border-width: 0;
+}
+
+/* ===== Modales ===== */
+ion-modal ion-toolbar {
+  --background: #173B4C;
+  --color: #ffffff;
+  padding-top: 0.25rem;
+}
+
+ion-modal ion-buttons[slot="end"] ion-button:not([color="danger"]) {
+  --color: #4ADE80;
+  font-weight: 700;
+}
+
+ion-modal ion-buttons[slot="start"] ion-button:not([color="danger"]) {
+  --color: #b3a9a9;
+  font-weight: 700;
+}
+
+ion-modal ion-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+ion-modal ion-buttons ion-button {
+  --color: #ffffff;
+  font-weight: 600;
+}
+
+/* Fondo y espaciado del contenido */
+ion-modal ion-content {
+  --background: #f5f8fa;
+  --padding-top: 1.25rem;
+}
+
+/* Cada campo como tarjeta blanca */
+ion-modal ion-content ion-item {
+  --background: #ffffff;
+  --border-width: 0;
+  --inner-border-width: 0;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --min-height: 64px;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(23, 59, 76, 0.06);
+  margin-bottom: 14px;
+}
+
+/* Inputs */
+ion-modal ion-input {
+  --highlight-color-focused: #156FB1;
+  --placeholder-color: #9aa5ad;
+  --placeholder-opacity: 1;
+  color: #173B4C;
+  font-weight: 500;
+}
+
+/* Opciones de sexo */
+ion-modal ion-radio {
+  --color-checked: #156FB1;
+}
+
+ion-modal ion-radio-group ion-item {
+  --min-height: 56px;
+}
+
+ion-modal ion-radio-group ion-label {
+  color: #173B4C;
+  font-weight: 600;
+}

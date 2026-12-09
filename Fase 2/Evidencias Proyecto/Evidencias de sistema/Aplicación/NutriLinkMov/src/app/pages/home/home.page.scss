@@ -1,0 +1,153 @@
+/* Fondo suave para que las tarjetas blancas "floten" */
+ion-content {
+  --background: #f5f8fa;
+}
+
+.panel-uno {
+  padding: 1.25rem 1rem 0.5rem;
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #173B4C;
+    margin: 0;
+  }
+}
+
+.panel-dos {
+  background-color: #ffffff;
+  flex: 1;
+  padding: 1.25rem 1rem;
+  margin: 0 1rem;
+  width: auto;
+  border-radius: 24px;
+  box-shadow: 0 4px 16px rgba(23, 59, 76, 0.08);
+  text-align: center;
+
+  p {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #747474;
+    margin: 0 0 1rem;
+  }
+}
+
+.cuadrados {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.cuadro {
+  height: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 0 0.5rem;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border-radius: 18px;
+  cursor: pointer;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:active {
+    transform: scale(0.96);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* Colores de tu paleta con degradado sutil */
+.azul {
+  background: linear-gradient(135deg, #2A8FD6, #156FB1);
+}
+
+.verde {
+  background: linear-gradient(135deg, #34C17A, #1E9E5E);
+}
+
+.amarillo {
+  background: linear-gradient(135deg, #FFCF4D, #F5A800);
+}
+
+.celeste {
+  background: linear-gradient(135deg, #3CC4D6, #1593A8);
+}
+
+/* Tarjeta y lista de nutricionistas */
+.mis-nutris {
+  padding-bottom: 10px;
+  margin: 1rem;
+  border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(23, 59, 76, 0.08);
+
+  ion-card-title {
+    color: #173B4C;
+    font-weight: 800;
+    font-size: 1.15rem;
+  }
+}
+
+.lista-nutris {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nutricionista-item {
+  border: 1px solid #e6edf2;
+  border-radius: 14px;
+  box-shadow: none;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+
+  &:active {
+    background-color: #f2f7fb;
+    transform: scale(0.99);
+  }
+
+  ion-thumbnail {
+    --border-radius: 50%;
+    width: 52px;
+    height: 52px;
+  }
+
+  h2 {
+    font-weight: 700;
+    color: #173B4C;
+  }
+
+  p {
+    color: #747474;
+    font-size: 0.85rem;
+  }
+}
+
+.especialidad-chip {
+  background-color: #E3F0FF;
+  color: #156FB1;
+  font-weight: 600;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.link-nutris {
+  text-align: center;
+  text-decoration: none;
+  color: #156FB1;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 1rem;
+
+  &:hover {
+    color: #0B5ED7;
+  }
+
+    &::after {
+    content: ' →';
+  }
+}

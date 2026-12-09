@@ -1,0 +1,114 @@
+.login {
+  --background: linear-gradient(to top, #173B4C, #3F5C69);
+}
+
+// Ocupa toda la pantalla y, con el teclado abierto, se puede desplazar
+.login-contenedor {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.login-superior {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem 1rem;
+  color: white;
+}
+
+.login-hola,
+.login-bienvenida {
+  margin: 0;
+  font-size: 2.5rem;
+}
+
+.login-hola {
+  font-weight: bold;
+}
+
+.login-bienvenida {
+  margin-bottom: 1rem;
+}
+
+.login-logo {
+  max-width: 70%;
+}
+
+// Los colores del panel están en theme/variables.scss: en el modo oscuro, el panel pasa a gris
+.login-panel {
+  padding: 2rem;
+  background-color: var(--nl-login-panel);
+  border-top-left-radius: 25px;
+  border-top-right-radius: 25px;
+}
+
+.login-titulo {
+  margin-top: 0;
+  color: var(--nl-login-titulo);
+  font-size: 1.5rem;
+}
+
+.login-campo {
+  margin-bottom: 1rem;
+  border: 0.8px solid var(--nl-login-borde);
+  border-radius: 20px;
+  overflow: hidden;
+  --background: var(--nl-login-campo);
+  color: var(--nl-login-texto);
+
+  ion-icon {
+    color: var(--nl-login-icono);
+    font-size: 1.5rem;
+  }
+}
+
+.login-error {
+  margin: 0 0 1rem;
+  color: var(--nl-login-error);
+  text-align: center;
+}
+
+// El verde de la marca, igual en los dos modos
+.login-boton {
+  --background: #7EF87E;
+  --border-radius: 20px;
+  --color: #173B4C;
+  font-weight: bold;
+}
+
+// Con el teclado abierto queda la mitad de la pantalla: el saludo y el logo se achican, sin desaparecer,
+// y el panel se aprieta, para que el botón quede sobre el teclado
+.login-compacto {
+  .login-superior {
+    padding: 0.75rem 1rem;
+  }
+
+  .login-hola,
+  .login-bienvenida {
+    font-size: 1.6rem;
+  }
+
+  .login-bienvenida {
+    margin-bottom: 0.5rem;
+  }
+
+  .login-logo {
+    max-width: 45%;
+  }
+
+  .login-panel {
+    padding: 1.25rem 2rem;
+  }
+
+  .login-titulo {
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  .login-campo {
+    margin-bottom: 0.75rem;
+  }
+}

@@ -1,0 +1,65 @@
+<div *ngIf="cargando && !cargado" class="maduracion-estado">
+  <ion-spinner name="circular"></ion-spinner>
+</div>
+
+<div *ngIf="mensajeError" class="maduracion-estado">
+  <p>{{ mensajeError }}</p>
+  <ion-button fill="outline" size="small" (click)="cargar()">Reintentar</ion-button>
+</div>
+
+<ng-container *ngIf="cargado">
+  <!-- El texto de la web -->
+  <p class="maduracion-ayuda maduracion-ayuda-arriba">Grado de Tanner del resumen de práctica: mama en mujeres y genital en hombres.</p>
+  <p class="maduracion-fecha">
+    Fecha de la consulta: hoy, {{ hoyTexto }}.
+    <ng-container *ngIf="deHoy">Ya hay un registro de hoy: al guardar, se reemplaza.</ng-container>
+  </p>
+
+  <ion-select class="maduracion-campo" [label]="mujer ? 'Grado de Tanner (mama)' : 'Grado de Tanner (genital)'"
+    labelPlacement="stacked" fill="outline" interface="popover"
+    [(ngModel)]="formulario.grado" (ngModelChange)="marcarCambio()">
+    <ion-select-option [value]="null">—</ion-select-option>
+    <ion-select-option *ngFor="let grado of grados" [value]="grado">{{ grado }}</ion-select-option>
+  </ion-select>
+  <p *ngIf="ayudaGrado" class="maduracion-ayuda maduracion-ayuda-campo">{{ ayudaGrado }}</p>
+
+  <ion-select class="maduracion-campo" label="Vello" labelPlacement="stacked" fill="outline" interface="popover"
+    [(ngModel)]="formulario.vello" (ngModelChange)="marcarCambio()">
+    <ion-select-option [value]="null">—</ion-select-option>
+    <ion-select-option *ngFor="let grado of grados" [value]="grado">{{ grado }}</ion-select-option>
+  </ion-select>
+
+  <!-- Solo en mujeres, como en la web -->
+  <ng-container *ngIf="mujer">
+    <ion-checkbox class="maduracion-campo" labelPlacement="end" justify="start"
+      [(ngModel)]="formulario.menarquia" (ngModelChange)="marcarCambio()">Menarquia</ion-checkbox>
+    <ion-input *ngIf="formulario.menarquia" class="maduracion-campo" type="date" [max]="hoy"
+      label="Fecha de menarquia" labelPlacement="stacked" fill="outline"
+      [(ngModel)]="formulario.fecha_menarquia" (ngModelChange)="marcarCambio()"></ion-input>
+  </ng-container>
+
+  <!-- Lo calcula la base al guardar -->
+  <div *ngIf="resultado" class="maduracion-resultado">
+    <p>Grado de Tanner: <strong>{{ resultado.grado }}</strong></p>
+    <p>Edad biológica: <strong>{{ resultado.edadBiologica }}</strong></p>
+    <p>Madurador: <strong>{{ resultado.madurador }}</strong></p>
+  </div>
+
+  <ion-button expand="block" [disabled]="guardando" (click)="guardar()">
+    <ion-spinner *ngIf="guardando" name="circular" slot="start"></ion-spinner>
+    Guardar Tanner
+  </ion-button>
+
+  <p class="maduracion-subtitulo">Historial de maduración</p>
+  <!-- El texto de la web -->
+  <p *ngIf="historial.length === 0" class="maduracion-ayuda">Sin registros</p>
+  <ion-list *ngIf="historial.length > 0" lines="full" class="maduracion-lista">
+    <ion-item *ngFor="let fila of historial">
+      <ion-label class="ion-text-wrap">
+        <h3>{{ fila.fecha }}</h3>
+        <p>{{ fila.detalle }}</p>
+        <p>{{ fila.resultado }}</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ng-container>

@@ -1,0 +1,34 @@
+.registro-estado {
+  padding: 2rem 1rem 0;
+  text-align: center;
+}
+
+.registro-ayuda {
+  margin: 0;
+  padding: 1rem;
+  color: var(--nl-texto-suave);
+}
+
+ion-item {
+  --color: var(--ion-color-primary);
+}
+
+.registro-pie {
+  padding: 0.5rem 0.75rem;
+
+  ion-segment {
+    margin: 0.5rem 0;
+  }
+}
+
+.registro-elegido {
+  margin: 0;
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.registro-aviso {
+  margin: 0.25rem 0 0;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}

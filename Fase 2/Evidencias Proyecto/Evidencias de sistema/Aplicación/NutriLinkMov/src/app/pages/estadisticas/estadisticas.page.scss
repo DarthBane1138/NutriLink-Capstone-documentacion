@@ -1,0 +1,52 @@
+/* "Back" legible sobre el header oscuro */
+ion-back-button {
+  --color: #ffffff;
+}
+
+ion-content {
+  --background: #f5f8fa;
+}
+
+/* ===== Títulos de sección ===== */
+h2 {
+  margin: 24px 0 10px;
+  padding-left: 10px;
+  border-left: 4px solid #3498db;
+  font-size: 16px;
+  font-weight: 700;
+  color: #173b4c;
+
+  &:first-of-type {
+    margin-top: 4px;
+  }
+}
+
+/* ===== Mensajes de "sin datos" ===== */
+p {
+  margin: 0 0 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 14px;
+  text-align: center;
+  color: #3f5c69;
+  box-shadow: 0 2px 10px rgba(23, 59, 76, 0.08);
+}
+
+/* ===== Cada gráfico como tarjeta ===== */
+.chart-container {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(23, 59, 76, 0.1);
+  overflow-x: auto;
+}
+
+canvas {
+  display: block;
+  width: 100% !important;
+  max-width: 100%;
+}

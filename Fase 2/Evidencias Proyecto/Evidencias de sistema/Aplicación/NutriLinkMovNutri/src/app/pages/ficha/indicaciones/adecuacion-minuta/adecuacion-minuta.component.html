@@ -1,0 +1,17 @@
+<!-- La tabla de la web, con sus encabezados -->
+<table *ngIf="filas.length > 0" class="adecuacion-tabla">
+  <thead>
+    <tr>
+      <th scope="col">Componente</th>
+      <th scope="col">Porcentaje de adecuación</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let fila of filas">
+      <th scope="row">{{ fila.nombre }}</th>
+      <td>{{ fila.valor }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="filas.length === 0 && aviso" class="adecuacion-aviso">{{ aviso }}</p>

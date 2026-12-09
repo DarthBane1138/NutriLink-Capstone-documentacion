@@ -1,0 +1,59 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <ion-title>Registrar rechazo</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Cerrar" [disabled]="guardando" (click)="cerrar()">
+        <ion-icon slot="icon-only" name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar placeholder="Buscar alimento" [disabled]="cargando || !!mensajeError" (ionInput)="buscar($event)"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="cargando" class="registro-estado">
+    <ion-spinner name="circular"></ion-spinner>
+    <p>Cargando alimentos…</p>
+  </div>
+
+  <div *ngIf="mensajeError" class="registro-estado">
+    <p>{{ mensajeError }}</p>
+    <ion-button fill="outline" (click)="cargarAlimentos()">Reintentar</ion-button>
+  </div>
+
+  <ng-container *ngIf="!cargando && !mensajeError">
+    <p *ngIf="!busqueda.trim()" class="registro-ayuda">Escribe el nombre del alimento.</p>
+    <p *ngIf="busqueda.trim() && coincidencias === 0" class="registro-ayuda">Ningún alimento coincide con la búsqueda.</p>
+    <p *ngIf="coincidencias > maximo" class="registro-ayuda">Se muestran {{ maximo }} de {{ coincidencias }}. Escribe más para acotar.</p>
+
+    <ion-list *ngIf="resultados.length > 0" lines="full">
+      <ion-item *ngFor="let alimento of resultados; trackBy: porId" button (click)="elegir(alimento)">
+        <ion-label class="ion-text-wrap">{{ alimento.nombre_alimento }}</ion-label>
+        <ion-icon *ngIf="elegido?.id_alimento === alimento.id_alimento" slot="end" name="checkmark-circle" color="success" aria-hidden="true"></ion-icon>
+      </ion-item>
+    </ion-list>
+  </ng-container>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar class="registro-pie">
+    <p class="registro-elegido">
+      <ng-container *ngIf="elegido; else sinElegir">{{ elegido.nombre_alimento }}</ng-container>
+      <ng-template #sinElegir>Elige un alimento de la lista.</ng-template>
+    </p>
+    <p *ngIf="motivoActual" class="registro-aviso">Ya está registrado como {{ motivoActual }}. Al registrar, queda con el motivo elegido.</p>
+
+    <ion-segment [(ngModel)]="motivo">
+      <ion-segment-button *ngFor="let opcion of motivos" [value]="opcion.valor">
+        <ion-label>{{ opcion.etiqueta }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <ion-button expand="block" [disabled]="!elegido || guardando" (click)="registrar()">
+      <ion-spinner *ngIf="guardando" name="circular" slot="start"></ion-spinner>
+      Registrar
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

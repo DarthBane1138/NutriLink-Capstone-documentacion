@@ -1,0 +1,43 @@
+<!-- El texto de la web -->
+<p class="formula-ayuda">El volumen sale del requerimiento de la misma fecha. Las kcal/100 ml salen del rótulo.</p>
+
+<div *ngIf="cargando && !cargado" class="formula-estado">
+  <ion-spinner name="circular"></ion-spinner>
+</div>
+
+<div *ngIf="mensajeError" class="formula-estado">
+  <p>{{ mensajeError }}</p>
+  <ion-button fill="outline" size="small" (click)="cargar()">Reintentar</ion-button>
+</div>
+
+<ng-container *ngIf="cargado">
+  <!-- La base responde «Primero hay que guardar el requerimiento pediátrico de esa fecha.» -->
+  <p *ngIf="!hayRequerimientoDeHoy" class="formula-aviso">Primero calcula el requerimiento de hoy.</p>
+  <p *ngIf="avisoRecalculo" class="formula-aviso">El requerimiento de hoy cambió: guarda la fórmula otra vez para actualizar el volumen.</p>
+
+  <ion-select class="formula-campo" label="Tipo" labelPlacement="stacked" fill="outline" interface="popover"
+    [(ngModel)]="formulario.tipo" (ngModelChange)="marcarCambio()">
+    <ion-select-option [value]="null">Seleccione</ion-select-option>
+    <ion-select-option *ngFor="let tipo of tipos" [value]="tipo.valor">{{ tipo.etiqueta }}</ion-select-option>
+  </ion-select>
+  <ion-input class="formula-campo" type="number" inputmode="decimal" min="0.1" step="0.1" label="kcal / 100 ml" labelPlacement="stacked"
+    fill="outline" [(ngModel)]="formulario.kcal_100ml" (ngModelChange)="marcarCambio()"></ion-input>
+  <ion-input class="formula-campo" type="number" inputmode="numeric" min="1" step="1" label="Tomas al día" labelPlacement="stacked"
+    fill="outline" [(ngModel)]="formulario.tomas_dia" (ngModelChange)="marcarCambio()"></ion-input>
+  <ion-checkbox class="formula-campo" labelPlacement="end" justify="start"
+    [(ngModel)]="formulario.indicacion_medica" (ngModelChange)="marcarCambio()">Indicación médica</ion-checkbox>
+  <ion-textarea class="formula-campo" label="Preparación" labelPlacement="stacked" fill="outline" [autoGrow]="true" [rows]="2"
+    placeholder="Dilución, polvo y agua por toma" [(ngModel)]="formulario.preparacion" (ngModelChange)="marcarCambio()"></ion-textarea>
+
+  <!-- Lo calcula la base -->
+  <div class="formula-resultado">
+    <p>Volumen al día: <strong>{{ volumenDia }}</strong></p>
+    <p>Volumen por toma: <strong>{{ volumenToma }}</strong></p>
+  </div>
+
+  <!-- El texto de la web -->
+  <ion-button expand="block" [disabled]="guardando || !hayRequerimientoDeHoy" (click)="guardar()">
+    <ion-spinner *ngIf="guardando" name="circular" slot="start"></ion-spinner>
+    Guardar fórmula
+  </ion-button>
+</ng-container>

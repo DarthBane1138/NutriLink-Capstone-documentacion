@@ -1,0 +1,113 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/ficha/' + idPaciente"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Exámenes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div *ngIf="cargando && !cargado" class="examenes-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+
+  <div *ngIf="mensajeError" class="examenes-estado">
+    <p>{{ mensajeError }}</p>
+    <ion-button fill="outline" (click)="cargar()">Reintentar</ion-button>
+  </div>
+
+  <ng-container *ngIf="cargado">
+    <div class="examenes-paciente">
+      <h2>{{ nombre }}</h2>
+    </div>
+
+    <!-- El texto de la web -->
+    <p *ngIf="filas.length === 0" class="examenes-vacio">Este paciente no tiene exámenes registrados.</p>
+
+    <ion-list *ngIf="filas.length > 0" lines="full">
+      <ion-item *ngFor="let fila of filas; trackBy: porUuid" [button]="!fila.problema" [detail]="false" (click)="abrirVisor(fila)">
+        <ion-icon slot="start" [name]="fila.icono" aria-hidden="true"></ion-icon>
+        <ion-label class="ion-text-wrap">
+          <h3>{{ fila.nombre }}</h3>
+          <p *ngIf="fila.detalle">{{ fila.detalle }}</p>
+          <p>{{ fila.origen }}</p>
+          <p *ngIf="fila.atencion">{{ fila.atencion }}</p>
+          <p *ngIf="fila.problema" class="examenes-problema">{{ fila.problema }}</p>
+          <!-- Como la web. Un examen sin problema se elimina desde su ventana. -->
+          <div *ngIf="fila.problema" class="examenes-acciones">
+            <ion-button size="small" fill="outline" (click)="reintentar(fila, $event)">Reintentar</ion-button>
+            <ion-button *ngIf="!fila.examen.cargado_por_el_paciente" size="small" fill="outline" color="danger"
+              (click)="eliminar(fila, $event)">Eliminar</ion-button>
+          </div>
+        </ion-label>
+        <ion-note slot="end">{{ fila.fecha }}</ion-note>
+      </ion-item>
+    </ion-list>
+
+    <!-- El texto de la web -->
+    <ion-button *ngIf="hayMas" class="examenes-mas" expand="block" fill="outline" [disabled]="cargandoMas" (click)="verMas()">
+      <ion-spinner *ngIf="cargandoMas" name="circular" slot="start"></ion-spinner>
+      Ver más
+    </ion-button>
+  </ng-container>
+
+  <!-- El visor: la imagen se ve aquí; el PDF, en el navegador del teléfono. Se cierra con atrás. -->
+  <ion-modal [isOpen]="mostrarVisor" (didDismiss)="alCerrarVisor()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar class="toolbar">
+          <ion-title>{{ visor?.nombre }}</ion-title>
+          <ion-buttons slot="end">
+            <ion-button aria-label="Cerrar" (click)="cerrarVisor()">
+              <ion-icon slot="icon-only" name="close"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <p class="visor-subtexto">{{ visor?.detalle }} · {{ visor?.fecha }}</p>
+
+        <div *ngIf="abriendo" class="examenes-estado">
+          <ion-spinner name="circular"></ion-spinner>
+          <!-- El texto de la web -->
+          <p>Abriendo el examen...</p>
+        </div>
+
+        <p *ngIf="errorVisor" class="visor-error">{{ errorVisor }}</p>
+
+        <img *ngIf="urlImagen" class="visor-imagen" [src]="urlImagen" [alt]="visor?.nombre">
+
+        <p *ngIf="visor && !visor.esImagen" class="visor-ayuda">
+          El PDF se abre en el navegador del teléfono. Desde ahí también se puede descargar.
+        </p>
+      </ion-content>
+
+      <ion-footer>
+        <ion-toolbar class="visor-pie">
+          <ion-button expand="block" [disabled]="abriendo" (click)="abrirAparte()">
+            {{ visor?.esImagen ? 'Abrir aparte' : 'Abrir PDF' }}
+          </ion-button>
+          <!-- Como la web: lo que subió el paciente, solo él puede eliminarlo -->
+          <ion-button *ngIf="visor && !visor.examen.cargado_por_el_paciente" expand="block" fill="outline" color="danger"
+            (click)="eliminar(visor)">Eliminar</ion-button>
+        </ion-toolbar>
+      </ion-footer>
+    </ng-template>
+  </ion-modal>
+</ion-content>
+
+<ion-footer *ngIf="cargado">
+  <ion-toolbar class="examenes-pie">
+    <!-- El texto de la web -->
+    <ion-button expand="block" (click)="abrirSubida()">
+      <ion-icon slot="start" name="add-outline" aria-hidden="true"></ion-icon>
+      Subir examen
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

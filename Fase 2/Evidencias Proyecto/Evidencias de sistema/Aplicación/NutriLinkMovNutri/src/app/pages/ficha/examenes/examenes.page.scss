@@ -1,0 +1,80 @@
+// Los mismos estilos de la antropometría
+.examenes-estado {
+  padding: 2rem 1rem 0;
+  text-align: center;
+}
+
+.examenes-paciente {
+  padding: 1rem 1rem 0.5rem;
+
+  h2 {
+    margin: 0;
+    color: var(--ion-color-primary);
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+}
+
+.examenes-vacio {
+  margin: 0;
+  padding: 1rem;
+  color: var(--nl-texto-suave);
+}
+
+ion-item {
+  --color: var(--ion-color-primary);
+
+  ion-icon {
+    color: var(--ion-color-primary);
+  }
+
+  ion-note {
+    align-self: flex-start;
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+  }
+}
+
+// El aviso amarillo del historial. Con !important, porque Ionic fija el color y el margen de los p de ion-label.
+.examenes-problema {
+  display: inline-block;
+  margin-top: 0.25rem !important;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: var(--nl-aviso-fondo);
+  color: var(--nl-aviso-texto) !important;
+}
+
+.examenes-acciones {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.examenes-mas {
+  margin: 1rem;
+}
+
+.examenes-pie {
+  padding: 0 0.5rem;
+}
+
+.visor-subtexto,
+.visor-ayuda {
+  margin: 0 0 1rem;
+  color: var(--nl-texto-suave);
+}
+
+.visor-error {
+  color: var(--ion-color-danger);
+}
+
+.visor-imagen {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+}
+
+.visor-pie {
+  padding: 0 0.5rem;
+}

@@ -1,0 +1,78 @@
+// Las tarjetas de «Registros»
+.diagnosticos-fecha {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.diagnosticos-ayuda {
+  margin: 0 0 0.75rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.diagnosticos-estado {
+  padding: 0.5rem 0 1rem;
+  text-align: center;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.diagnosticos-tarjeta {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-borde);
+  border-radius: 8px;
+
+  p {
+    margin: 0;
+  }
+
+  .diagnosticos-grupo {
+    margin-bottom: 0.5rem;
+    color: var(--ion-color-primary);
+    font-weight: bold;
+  }
+}
+
+.diagnosticos-fila {
+  padding: 0.4rem 0;
+
+  & + .diagnosticos-fila {
+    border-top: 1px solid var(--nl-separador);
+  }
+}
+
+.diagnosticos-nombre {
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.diagnosticos-valor {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+
+  strong {
+    color: var(--ion-color-primary);
+  }
+
+  span {
+    color: var(--ion-color-primary);
+  }
+}
+
+.diagnosticos-par {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.2rem 0;
+  color: var(--nl-texto-suave);
+
+  strong {
+    color: var(--ion-color-primary);
+    text-align: right;
+  }
+}

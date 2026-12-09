@@ -1,0 +1,33 @@
+<ion-content [fullscreen]="true" class="llamada">
+
+  <!-- Nutri, ocupa toda la pantalla -->
+  <div class="tile tile-remoto" [class.sin-camara]="remotoSinCamara">
+    <video #videoRemoto autoplay playsinline></video>
+    <div class="avatar">{{ iniciales }}</div>
+    <span class="nombre">{{ nombre }}</span>
+    <span class="aviso" *ngIf="estado === 'conectando'">Conectando...</span>
+    <span class="aviso" *ngIf="estado === 'conectado' && !remotoPresente">Esperando a {{ nombre }}...</span>
+  </div>
+
+  <!-- Paciente, recuadro chico en la esquina -->
+  <div class="tile tile-local" [class.sin-camara]="localSinCamara">
+    <video #videoLocal autoplay playsinline muted></video>
+    <div class="avatar">Tú</div>
+  </div>
+
+  <!-- Contenedor invisible para el audio de la otra persona -->
+  <div #audios class="audios"></div>
+
+  <div class="controles">
+    <button class="btn-ctrl" [class.off]="!micActivo" (click)="alternarMic()">
+      <ion-icon [name]="micActivo ? 'mic' : 'mic-off'"></ion-icon>
+    </button>
+    <button class="btn-ctrl" [class.off]="!camActivo" (click)="alternarCam()">
+      <ion-icon [name]="camActivo ? 'videocam' : 'videocam-off'"></ion-icon>
+    </button>
+    <button class="btn-ctrl btn-colgar" (click)="salir()">
+      <ion-icon name="call"></ion-icon>
+    </button>
+  </div>
+
+</ion-content>

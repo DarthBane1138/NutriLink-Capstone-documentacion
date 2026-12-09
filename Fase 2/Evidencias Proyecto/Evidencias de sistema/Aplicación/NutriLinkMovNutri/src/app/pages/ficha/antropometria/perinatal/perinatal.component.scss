@@ -1,0 +1,44 @@
+// Las tarjetas de «Diagnósticos»: el nombre arriba y el valor abajo, porque algunas clasificaciones son largas
+.perinatal-ayuda {
+  margin: 0 0 0.75rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.perinatal-estado {
+  padding: 0.5rem 0 1rem;
+  text-align: center;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.perinatal-tarjeta {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-borde);
+  border-radius: 8px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.perinatal-fila {
+  padding: 0.4rem 0;
+
+  & + .perinatal-fila {
+    border-top: 1px solid var(--nl-separador);
+  }
+}
+
+.perinatal-nombre {
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.perinatal-valor {
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}

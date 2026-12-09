@@ -1,0 +1,1300 @@
+{% extends "basePerfil.html" %}
+{% load static %}
+
+{% block title %}Antropometria{% endblock %}
+
+{% block perfilcontent %}
+<div class="container-a">
+  <div class="metrica-card w-100">
+    <div class="card-body">
+      <div class="metricas-toolbar">
+        <button type="button" class="metricas-help-btn" data-bs-toggle="modal" data-bs-target="#modalAyudaMetricas" aria-label="¿Cómo usar esta sección?" title="¿Cómo usar esta sección?">?</button>
+      </div>
+      <h3 class="card-title mb-1 text-center mt-2">Datos Antropométricos</h3>
+      <h6 class="text-muted mb-4 text-center">Registra peso, talla, circunferencias, entre otros datos. Se guardarán con la fecha actual.</h6>
+      
+      <form method="#" action="#" id="form-antropometrico" data-paciente-id="{{ paciente.id_paciente }}" data-csrf="{{ csrf_token }}">
+        {% csrf_token %}
+        
+        <div class="row">
+          <!-- Peso -->
+          <div class="col-md-4 mb-3 mt-4">
+            <label for="id_peso" class="form-label">Peso</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="id_peso" name="peso" placeholder="Ej: 65" min="0" step="any">
+              <span class="input-group-text">kg</span>
+            </div>
+          </div>
+          <!-- Talla -->
+          <div class="col-md-4 mb-3 mt-4">
+            <label for="id_talla" class="form-label">Talla</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="id_talla" name="talla" placeholder="Ej: 170" min="0" step="any">
+              <span class="input-group-text">cm</span>
+            </div>
+          </div>
+          <!-- Cintura -->
+          <div class="col-md-4 mb-3 mt-4">
+            <label for="id_cintura" class="form-label">Cintura</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="id_cintura" name="cintura" placeholder="Ej: 70" min="0" step="any">
+              <span class="input-group-text">cm</span>
+            </div>
+          </div>
+          <!-- Braquial -->
+          <div class="col-md-4 mb-3">
+            <label for="id_braquial" class="form-label">Perímetro braquial</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="id_braquial" name="braquial" placeholder="Ej: 29" min="0" step="any">
+              <span class="input-group-text">cm</span>
+            </div>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="perimetroCarpoCm" class="form-label">Carpo</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="perimetroCarpoCm" name="carpo" placeholder="Ej: 16" min="0" step="0.1">
+              <span class="input-group-text">cm</span>
+            </div>
+          </div>
+          <!-- Tricipital -->
+          <div class="col-md-4 mb-3">
+            <label for="id_tricipital" class="form-label">Pliegue tricipital</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="id_tricipital" name="tricipital" placeholder="Ej: 23" min="0" step="any">
+              <span class="input-group-text">mm</span>
+            </div>
+          </div>
+          <!-- Subescapular -->
+          <div class="col-md-4 mb-3">
+            <label for="id_subescapular" class="form-label">Pliegue subescapular</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="id_subescapular" name="subescapular" placeholder="Ej: 60" min="0" step="any">
+              <span class="input-group-text">mm</span>
+            </div>
+          </div>
+          <!-- Suprailiaco -->
+          <div class="col-md-4 mb-3">
+            <label for="id_suprailiaco" class="form-label">Pliegue suprailíaco</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="id_suprailiaco" name="suprailiaco" placeholder="Ej: 30" min="0" step="any">
+              <span class="input-group-text">mm</span>
+            </div>
+          </div>
+          <!-- Bicipital -->
+          <div class="col-md-4 mb-3">
+            <label for="id_bicipital" class="form-label">Pliegue bicipital</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="id_bicipital" name="bicipital" placeholder="Ej: 40" min="0" step="any">
+              <span class="input-group-text">mm</span>
+            </div>
+          </div>
+          {% if paciente.es_menor_18 %}
+          <div class="col-md-4 mb-3">
+            <label for="perimetroCefalicoCm" class="form-label">Perímetro cefálico</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="perimetroCefalicoCm" min="0" step="0.1">
+              <span class="input-group-text">cm</span>
+            </div>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="posicionTalla" class="form-label">Posición de la talla</label>
+            <select class="form-select" id="posicionTalla">
+              <option value="">Según la edad</option>
+              <option value="decubito">Decúbito</option>
+              <option value="bipedo">Bípedo</option>
+            </select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="referente" class="form-label">Referente</label>
+            <select class="form-select" id="referente">
+              <option value="">Según la edad</option>
+              <option value="oms_2006">OMS 2006</option>
+              <option value="oms_2007">OMS 2007</option>
+              <option value="cdc_nchs">CDC / NCHS</option>
+            </select>
+          </div>
+          {% endif %}
+        </div>
+        <div class="d-flex justify-content-center mt-4">
+          <button type="button" class="btn btn-save btn-guardar-seccion" id="btnGuardarAntropometria">Guardar datos antropométricos</button>
+        </div>
+      </form>
+      <div class="mt-4" id="bloqueAntropometria">
+        <h3 class="card-title mb-3">Registros de antropometría</h3>
+        <div class="table-responsive">
+          <table class="table table-striped table-bordered mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Fecha</th>
+                <th>Peso (kg)</th>
+                <th>Talla (cm)</th>
+                <th>Cintura (cm)</th>
+                <th>Perímetro braquial (mm)</th>
+                <th>Carpo (cm)</th>
+                <th>Pliegue tricipital (mm)</th>
+                <th>Pliegue bicipital (mm)</th>
+                <th>Pliegue suprailíaco (mm)</th>
+                <th>Pliegue subescapular (mm)</th>
+                <th>Perímetro cefálico (cm)</th>
+                <th>Posición de talla</th>
+              </tr>
+            </thead>
+            <tbody id="tablaAntropometria"></tbody>
+          </table>
+        </div>
+      </div>
+      {% if paciente.es_recien_nacido %}
+      <div class="card-info pediatria-card mt-4">
+        <h2 class="card-title mb-2">Perfil perinatal</h2>
+        <span class="subtext">Clasificación calculada con los datos de nacimiento</span>
+        <div class="pediatria-metrics" id="panelRecienNacido">
+          <div><span>Edad gestacional</span><strong id="metClasifEg">—</strong></div>
+          <div><span>Peso de nacimiento</span><strong id="metPesoNacimiento">—</strong></div>
+          <div class="pediatria-span-2"><span>Peso para la edad gestacional</span><strong id="metPesoEg">—</strong></div>
+          <div><span>Talla al nacer</span><strong id="metTallaRn">—</strong></div>
+          <div><span>PC al nacer</span><strong id="metPcRn">—</strong></div>
+          <div><span>Índice ponderal</span><strong id="metIndicePonderal">—</strong></div>
+          <div><span>RCIU</span><strong id="metRciu">—</strong></div>
+        </div>
+        <p class="pediatria-hint mt-3 mb-0">La edad gestacional, el peso, la talla, el perímetro craneal y la talla de los padres se registran en Historial clínico. Si la edad gestacional es menor de 37 semanas, el perfil queda como prematuro.</p>
+      </div>
+      {% endif %}
+
+      <div class="mt-4" id="bloqueActividadFisica" data-actividad-obligatoria="{% if not paciente.es_menor_2 %}1{% else %}0{% endif %}">
+        <label class="form-label" for="actividadFisicaSelect">Actividad física</label>
+        <select class="form-select" id="actividadFisicaSelect" {% if not paciente.es_menor_2 %}required{% endif %}>
+          <option value="">Seleccione una opción</option>
+          {% for nivel in niveles_actividad %}
+            <option value="{{ nivel.id_actividad_fisica }}" data-valor="{{ nivel.valor_naf }}">{{ nivel.descripcion }}</option>
+          {% empty %}
+            <option value="" disabled>No se pudieron cargar los niveles</option>
+          {% endfor %}
+        </select>
+        {% if paciente.es_menor_2 %}
+        <p class="text-muted small mb-0 mt-2">Opcional en menores de 2 años.</p>
+        {% endif %}
+      </div>
+
+      <div class="form-check mt-3 mb-2">
+        <input class="form-check-input" type="checkbox" id="activarNutricionDeportiva">
+        <label class="form-check-label" for="activarNutricionDeportiva">Activar sección nutrición deportiva</label>
+      </div>
+      <div id="panelesDeportiva" hidden>
+    <div class="row g-3 deportiva-row">
+        <div class="col-lg-6">
+            <div class="card-info deportiva-card">
+                <h1 class="card-title mb-2">
+                    Perfil deportivo
+                    <span class="tooltip-container">
+                        <i class="info-icon">ℹ</i>
+                        <span class="tooltip-text">Objetivo, nivel y horas semanales alimentan GET por MET y macros</span>
+                    </span>
+                </h1>
+                <span class="subtext">Contexto de entrenamiento del paciente</span>
+                <form id="formPerfil">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="tipoDeporte">Deporte / modalidad</label>
+                            <input type="text" class="form-control" id="tipoDeporte" placeholder="Resistencia, fuerza, mixto...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="objetivo">Objetivo</label>
+                            <select class="form-select" id="objetivo" required>
+                                <option value="">Seleccione</option>
+                                <option value="prevencion_aumento_peso">Prevención aumento de peso</option>
+                                <option value="baja_peso">Baja de peso</option>
+                                <option value="mantencion">Mantención</option>
+                                <option value="rendimiento">Rendimiento</option>
+                                <option value="clinico">Clínico</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="nivel">Nivel</label>
+                            <select class="form-select" id="nivel" required>
+                                <option value="">Seleccione</option>
+                                <option value="sedentario">Sedentario</option>
+                                <option value="recreativo">Recreativo</option>
+                                <option value="acondicionamiento">Acondicionamiento</option>
+                                <option value="competitivo">Competitivo</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="faseEntrenamiento">Fase</label>
+                            <select class="form-select" id="faseEntrenamiento">
+                                <option value="">—</option>
+                                <option value="adaptacion">Adaptación</option>
+                                <option value="general">General</option>
+                                <option value="especifica">Específica</option>
+                                <option value="competencia">Competencia</option>
+                                <option value="transicion">Transición</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="horasSemana">Horas / semana</label>
+                            <input type="number" class="form-control" id="horasSemana" min="0" step="0.5" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label" for="restriccionDietetica">Restricción dietética</label>
+                            <select class="form-select" id="restriccionDietetica">
+                                <option value="">Ninguna</option>
+                                <option value="ninguna">Ninguna</option>
+                                <option value="low_carb">Low carb</option>
+                                <option value="cetogenica">Cetogénica</option>
+                                <option value="restriccion_liquidos">Restricción líquidos</option>
+                                <option value="otra">Otra</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="notasPerfil">Notas</label>
+                            <textarea class="form-control" id="notasPerfil" rows="2" placeholder="Horario de entreno, restricciones..."></textarea>
+                        </div>
+                    </div>
+                    <div class="deportiva-metrics mt-3" id="panelMetasPerfil">
+                        <div><span>Min / sem meta</span><strong id="metMinSem">—</strong></div>
+                        <div><span>Kcal ejercicio / sem meta</span><strong id="metKcalSem">—</strong></div>
+                        <div><span>Pasos / día meta</span><strong id="metPasosDia">—</strong></div>
+                    </div>
+                    <button type="button" class="btn-update" id="btnGuardarPerfilDeportivo">ACTUALIZAR</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card-info deportiva-card">
+                <h1 class="card-title mb-2">
+                    Contraindicaciones
+                    <span class="tooltip-container">
+                        <i class="info-icon">ℹ</i>
+                        <span class="tooltip-text">Flags crónicos para el semáforo de prescripción y sesión</span>
+                    </span>
+                </h1>
+                <span class="subtext">Seguridad al prescribir ejercicio</span>
+                <form id="formContraindicaciones" class="deportiva-checklist">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="metastasisOsea">
+                        <label class="form-check-label" for="metastasisOsea">Metástasis ósea <span class="hint-text">— sin impacto/contacto</span></label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="ostomia">
+                        <label class="form-check-label" for="ostomia">Ostomía <span class="hint-text">— no Valsalva</span></label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="neutropenia">
+                        <label class="form-check-label" for="neutropenia">Neutropenia <span class="hint-text">— evitar natación/gym concurrido</span></label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="caquexiaGrave">
+                        <label class="form-check-label" for="caquexiaGrave">Caquéxia grave (&gt; 35% pérdida peso)</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="neuropatiaPerifericaDeportiva">
+                        <label class="form-check-label" for="neuropatiaPerifericaDeportiva">Neuropatía periférica / ataxia</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="anginaInestable">
+                        <label class="form-check-label" for="anginaInestable">Angina inestable</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="icDescompensada">
+                        <label class="form-check-label" for="icDescompensada">IC descompensada</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="arritmiaDescompensada">
+                        <label class="form-check-label" for="arritmiaDescompensada">Arritmia descompensada</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="estenosisAorticaSevera">
+                        <label class="form-check-label" for="estenosisAorticaSevera">Estenosis aórtica severa sintomática</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="anticoagulacion">
+                        <label class="form-check-label" for="anticoagulacion">Anticoagulación / antiagregante</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="betabloqueador">
+                        <label class="form-check-label" for="betabloqueador">β-bloqueador <span class="hint-text">— usar Borg, no FC</span></label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="diuretico">
+                        <label class="form-check-label" for="diuretico">Diurético</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="estatinaMialgia">
+                        <label class="form-check-label" for="estatinaMialgia">Mialgias por estatina</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="restriccionLiquidos">
+                        <label class="form-check-label" for="restriccionLiquidos">Restricción de líquidos</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="dolorOseoActual">
+                        <label class="form-check-label" for="dolorOseoActual">Dolor óseo activo</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="testEsfuerzoIndicado">
+                        <label class="form-check-label" for="testEsfuerzoIndicado">Test de esfuerzo indicado</label>
+                    </div>
+                    <button type="button" class="btn-update" id="btnGuardarContraindicaciones">ACTUALIZAR</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 deportiva-row">
+        <div class="col-lg-6">
+            <div class="card-info deportiva-card">
+                <h1 class="card-title mb-2">
+                    Control pre-ejercicio
+                    <span class="tooltip-container">
+                        <i class="info-icon">ℹ</i>
+                        <span class="tooltip-text">Check del día: PA, glicemia, SpO2. Semáforo rojo bloquea la sesión</span>
+                    </span>
+                </h1>
+                <span class="subtext">Seguridad inmediata antes de entrenar</span>
+                <form id="formControlPre">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="pas">PAS (mmHg)</label>
+                            <input type="number" class="form-control" id="pas" min="50" step="1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="pad">PAD (mmHg)</label>
+                            <input type="number" class="form-control" id="pad" min="30" step="1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="fcReposo">FC reposo</label>
+                            <input type="number" class="form-control" id="fcReposo" min="30" step="1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="glicemiaMgDl">Glicemia (mg/dL)</label>
+                            <input type="number" class="form-control" id="glicemiaMgDl" min="1" step="1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="spo2">SpO2 (%)</label>
+                            <input type="number" class="form-control" id="spo2" min="50" max="100" step="1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="temperaturaC">Temperatura (°C)</label>
+                            <input type="number" class="form-control" id="temperaturaC" min="34" max="42" step="0.1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="hbGDl">Hb (g/dL)</label>
+                            <input type="number" class="form-control" id="hbGDl" min="0" step="0.1">
+                        </div>
+                        <div class="col-md-8 d-flex align-items-end">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="sintomasAgudos">
+                                <label class="form-check-label" for="sintomasAgudos">Síntomas agudos (cefalea, mareos, fiebre...)</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="resultadoControlPre" class="mt-3" hidden>
+                        <span id="badgeSemaforoControl" class="semaforo-badge">—</span>
+                        <div id="motivoControlPre" class="deportiva-hint mt-2" hidden></div>
+                    </div>
+                    <button type="button" class="btn-update" id="btnGuardarControlPre">REGISTRAR CHECK</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card-info deportiva-card">
+                <h1 class="card-title mb-2">
+                    Prescripción FITT
+                    <span class="tooltip-container">
+                        <i class="info-icon">ℹ</i>
+                        <span class="tooltip-text">Plan de frecuencia, intensidad, tipo y tiempo según patología guía</span>
+                    </span>
+                </h1>
+                <span class="subtext">Plan vigente con semáforo de seguridad</span>
+                <form id="formPrescripcion">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label" for="patologiaGuia">Patología guía</label>
+                            <select class="form-select" id="patologiaGuia" required>
+                                <option value="">Seleccione</option>
+                                <option value="sano">Sano</option>
+                                <option value="cancer">Cáncer</option>
+                                <option value="cv_hta">CV / HTA</option>
+                                <option value="dislipidemia">Dislipidemia</option>
+                                <option value="obesidad">Obesidad</option>
+                                <option value="dm2">DM2</option>
+                                <option value="erc">ERC</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="button" class="btn-update btn-secondary-action w-100" id="btnSugerirFitt">SUGERIR FITT</button>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="tipoAerobico">Aeróbico</label>
+                            <input type="text" class="form-control" id="tipoAerobico">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="freqAerobicoSem">Días aeróbico / sem</label>
+                            <input type="number" class="form-control" id="freqAerobicoSem" min="0" step="1" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="tiempoAerobicoMin">Min / sesión</label>
+                            <input type="number" class="form-control" id="tiempoAerobicoMin" min="0" step="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="intAerobico">Intensidad aeróbica</label>
+                            <input type="text" class="form-control" id="intAerobico" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="tipoFuerza">Fuerza</label>
+                            <input type="text" class="form-control" id="tipoFuerza">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="freqFuerzaSem">Días fuerza / sem</label>
+                            <input type="number" class="form-control" id="freqFuerzaSem" min="0" step="1" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="flexBalanceSem">Flex / balance / sem</label>
+                            <input type="number" class="form-control" id="flexBalanceSem" min="0" step="1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="intFuerza">Intensidad fuerza</label>
+                            <input type="text" class="form-control" id="intFuerza" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="seriesReps">Series × reps</label>
+                            <input type="text" class="form-control" id="seriesReps" placeholder="2x8-15">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="indicacionesFitt">Indicaciones</label>
+                            <textarea class="form-control" id="indicacionesFitt" rows="2"></textarea>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="supervision">
+                                <label class="form-check-label" for="supervision">Programa supervisado</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Semáforo vigente</label>
+                            <div><span id="badgeSemaforoPrescripcion" class="semaforo-badge semaforo-verde">—</span></div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-update" id="btnGuardarPrescripcion">ACTUALIZAR FITT</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-info deportiva-card">
+        <h1 class="card-title mb-2">
+            Sesiones de ejercicio
+            <span class="tooltip-container">
+                <i class="info-icon">ℹ</i>
+                <span class="tooltip-text">kcal sesión = MET × peso × (min/60). Alimenta el GET deportivo</span>
+            </span>
+        </h1>
+        <span class="subtext">Registro de sesiones completadas o planificadas. Puedes eliminar una sesión con el icono de papelera.</span>
+        <form id="formSesion">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label" for="idActividadMet">Actividad (MET)</label>
+                    <select class="form-select" id="idActividadMet" required>
+                        <option value="">Cargando catálogo...</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="tipoSesion">Tipo</label>
+                    <select class="form-select" id="tipoSesion" required>
+                        <option value="aerobico">Aeróbico</option>
+                        <option value="fuerza">Fuerza</option>
+                        <option value="flexibilidad">Flexibilidad</option>
+                        <option value="neuromotor">Neuromotor</option>
+                        <option value="mixto">Mixto</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="duracionMin">Minutos</label>
+                    <input type="number" class="form-control" id="duracionMin" min="1" step="1" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="borg">Borg</label>
+                    <input type="number" class="form-control" id="borg" min="6" max="20" step="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="lugar">Lugar</label>
+                    <select class="form-select" id="lugar">
+                        <option value="">—</option>
+                        <option value="gimnasio">Gimnasio</option>
+                        <option value="domicilio">Domicilio</option>
+                        <option value="intradialisis">Intradialisis</option>
+                        <option value="aire_libre">Aire libre</option>
+                        <option value="supervision">Supervisión</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="completada" checked>
+                        <label class="form-check-label" for="completada">Sesión completada</label>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn-update" id="btnGuardarSesion">REGISTRAR SESIÓN</button>
+        </form>
+        <div class="table-responsive mt-3">
+            <table class="table table-sm deportiva-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Actividad</th>
+                        <th>Tipo</th>
+                        <th>Min</th>
+                        <th>MET</th>
+                        <th>Kcal</th>
+                        <th>Borg</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="tablaSesiones">
+                    <tr><td colspan="8" class="text-muted">Sin sesiones registradas</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card-info deportiva-card">
+        <h1 class="card-title mb-2">
+            Evaluación de capacidad física
+            <span class="tooltip-container">
+                <i class="info-icon">ℹ</i>
+                <span class="tooltip-text">VO2, 6MWT, RM Epley, prensión, IPAQ. +1 MET ↑ expectativa de vida</span>
+            </span>
+        </h1>
+        <span class="subtext">Tests para prescribir intensidad</span>
+        <form id="formEvaluacion">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="tipoTest">Tipo de test</label>
+                    <select class="form-select" id="tipoTest" required>
+                        <option value="">Seleccione</option>
+                        <option value="balke">Balke</option>
+                        <option value="bruce">Bruce</option>
+                        <option value="6mwt">6MWT</option>
+                        <option value="prension">Prensión</option>
+                        <option value="sit_to_stand">Sit-to-stand 30s</option>
+                        <option value="salto_largo">Salto largo</option>
+                        <option value="rm_epley">RM Epley</option>
+                        <option value="ipaq">IPAQ</option>
+                        <option value="pasos">Pasos / día</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="vo2MlKgMin">VO2 (mL/kg/min)</label>
+                    <input type="number" class="form-control" id="vo2MlKgMin" min="0" step="0.1">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="tiempoProtocoloMin">Tiempo protocolo (min)</label>
+                    <input type="number" class="form-control" id="tiempoProtocoloMin" min="0" step="0.01">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="distancia6mwtM">6MWT (m)</label>
+                    <input type="number" class="form-control" id="distancia6mwtM" min="0" step="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="pesoLevantadoKg">Peso levantado (kg)</label>
+                    <input type="number" class="form-control" id="pesoLevantadoKg" min="0" step="0.1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="repsFallo">Reps al fallo</label>
+                    <input type="number" class="form-control" id="repsFallo" min="1" step="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="prensionKg">Prensión (kg)</label>
+                    <input type="number" class="form-control" id="prensionKg" min="0" step="0.1">
+                </div>
+            </div>
+            <button type="button" class="btn-update" id="btnGuardarEvaluacion">REGISTRAR TEST</button>
+        </form>
+        <div class="table-responsive mt-3">
+            <table class="table table-sm deportiva-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Test</th>
+                        <th>VO2</th>
+                        <th>MET cap.</th>
+                        <th>RM (kg)</th>
+                        <th>6MWT (m)</th>
+                        <th>Válida</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaEvaluaciones">
+                    <tr><td colspan="7" class="text-muted">Sin evaluaciones registradas</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+      </div>
+
+      {% if not paciente.es_menor_18 %}
+      <div id="panelesGetDeportivo" hidden>
+        <div class="card-info deportiva-card mt-4">
+          <h1 class="card-title mb-2">Cálculos y GET deportivo</h1>
+          <span class="subtext">El gasto base usa la fórmula y la actividad física. Si esta sección está activa, el ejercicio del día se suma al requerimiento.</span>
+          <div id="formGetDeportivo">
+            <div class="row g-3 mt-1">
+              <div class="col-md-4">
+                <label class="form-label" for="hidratacionMlDia">Hidratación (mL/día)</label>
+                <input type="number" class="form-control" id="hidratacionMlDia" min="0" step="50">
+              </div>
+              <div class="col-md-4 d-flex align-items-end">
+                <div class="form-check mb-2">
+                  <input class="form-check-input" type="checkbox" id="usaInsulina">
+                  <label class="form-check-label" for="usaInsulina">Usa insulina o secretagogo</label>
+                </div>
+              </div>
+            </div>
+            <div class="deportiva-metrics mt-3">
+              <div><span>NAF</span><strong id="metNaf">—</strong></div>
+              <div><span>Peso del día</span><strong id="metPesoRef">—</strong></div>
+              <div><span>IMC</span><strong id="metImc">—</strong></div>
+              <div><span>Energía</span><strong id="metEnergia">—</strong></div>
+              <div><span>Proteína</span><strong id="metProt">—</strong></div>
+              <div><span>CHO</span><strong id="metCho">—</strong></div>
+              <div><span>Lípidos</span><strong id="metLip">—</strong></div>
+              <div><span>Kcal ejercicio / sem</span><strong id="metKcalEjSem">—</strong></div>
+              <div><span>Kcal ejercicio / día</span><strong id="metKcalEjDia">—</strong></div>
+              <div><span>CHO pre / post</span><strong id="metChoPeri">—</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div id="panelesRenal" hidden>
+        <div class="card-info renal-card mt-4">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label" for="fechaConsultaRenal">Fecha de la consulta</label>
+              <input type="date" class="form-control" id="fechaConsultaRenal">
+            </div>
+            <div class="col-md-4">
+              <button type="button" class="btn-update" id="btnCargarFechaRenal">VER ESTA FECHA</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-info renal-card mt-3">
+          <h1 class="card-title mb-2">Evaluación nutricional</h1>
+          <span class="subtext">Encuesta Global Subjetiva, MIS y peso usado</span>
+          <div id="formEvaluacionRenal" class="mt-3">
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label" for="pesoUsadoKg">Peso usado (kg)</label>
+                <input type="number" class="form-control" id="pesoUsadoKg" min="0" step="0.1">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="tipoPesoUsado">Tipo de peso</label>
+                <select class="form-select" id="tipoPesoUsado">
+                  <option value="">—</option>
+                  <option value="real">Real</option>
+                  <option value="seco">Seco</option>
+                  <option value="ideal">Ideal</option>
+                  <option value="estimado_sin_edema">Estimado sin edema</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <span class="form-label d-block">Encuesta Global Subjetiva</span>
+                <p class="renal-egs-resultado" id="resultadoEgs">Aún no realizada</p>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="misPuntaje">MIS</label>
+                <input type="number" class="form-control" id="misPuntaje" min="0" max="30" step="1">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="clasifNutricional">Clasificación</label>
+                <select class="form-select" id="clasifNutricional">
+                  <option value="">—</option>
+                  <option value="bien_nutrido">Bien nutrido</option>
+                  <option value="malnutricion_leve">Malnutrición leve</option>
+                  <option value="malnutricion_grave">Malnutrición grave</option>
+                  <option value="obesidad">Obesidad</option>
+                  <option value="obesidad_desnutricion_proteica">Obesidad con desnutrición proteica</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="metodoComposicion">Composición corporal</label>
+                <select class="form-select" id="metodoComposicion">
+                  <option value="">—</option>
+                  <option value="antropometria">Antropometría</option>
+                  <option value="bia">BIA</option>
+                  <option value="dexa">DEXA</option>
+                  <option value="no_realizado">No realizado</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="observacionesEval">Observaciones</label>
+                <input type="text" class="form-control" id="observacionesEval">
+              </div>
+            </div>
+            <div class="renal-metrics mt-3">
+              <div><span>IMC</span><strong id="metImcRenal">—</strong></div>
+            </div>
+            <button type="button" class="btn-update" id="btnGuardarEvaluacionRenal">GUARDAR EVALUACIÓN</button>
+          </div>
+        </div>
+
+        <div class="card-info renal-card mt-3">
+          <h1 class="card-title mb-2">Prescripción</h1>
+          <span class="subtext">Si un campo queda vacío, el cálculo usa el valor de la modalidad</span>
+          <div id="formPrescripcionRenal" class="mt-3">
+            <div class="row g-3">
+              <div class="col-md-3"><label class="form-label" for="kcalKg">kcal/kg</label><input type="number" class="form-control" id="kcalKg" min="0" step="0.1"></div>
+              <div class="col-md-3"><label class="form-label" for="protGKg">Proteína (g/kg)</label><input type="number" class="form-control" id="protGKg" min="0" step="0.01"></div>
+              <div class="col-md-3">
+                <label class="form-label" for="esquemaProteina">Esquema proteico</label>
+                <select class="form-select" id="esquemaProteina">
+                  <option value="">Según estadio</option>
+                  <option value="normal">Normal</option>
+                  <option value="baja">Baja (0,55–0,60)</option>
+                  <option value="muy_baja_cetoacidos">Muy baja + cetoácidos</option>
+                </select>
+              </div>
+              <div class="col-md-3"><label class="form-label" for="pctAvb">% alto valor biológico</label><input type="number" class="form-control" id="pctAvb" min="0" max="100" step="1" placeholder="60"></div>
+              <div class="col-md-3"><label class="form-label" for="factorFosforo">mg P / g proteína</label><input type="number" class="form-control" id="factorFosforo" min="12" max="16" step="0.1" placeholder="14"></div>
+              <div class="col-md-3"><label class="form-label" for="pctLipidos">% lípidos</label><input type="number" class="form-control" id="pctLipidos" min="0" max="100" step="1" placeholder="30"></div>
+              <div class="col-md-3 renal-solo-pd" hidden><label class="form-label" for="factorAbsorcion">Absorción de dextrosa</label><input type="number" class="form-control" id="factorAbsorcion" min="0" max="1" step="0.01" placeholder="0.70"></div>
+              <div class="col-md-3"><label class="form-label" for="sodioMg">Sodio (mg/día)</label><input type="number" class="form-control" id="sodioMg" min="0" step="1"></div>
+              <div class="col-md-3"><label class="form-label" for="potasioMg">Potasio (mg/día)</label><input type="number" class="form-control" id="potasioMg" min="0" step="1"></div>
+              <div class="col-md-3"><label class="form-label" for="liquidosMl">Líquidos (ml/día)</label><input type="number" class="form-control" id="liquidosMl" min="0" step="1"></div>
+            </div>
+            <div class="renal-metrics mt-3">
+              <div><span>Peso de referencia</span><strong id="metPesoRefRenal">—</strong></div>
+              <div><span>Energía</span><strong id="metKcal">—</strong></div>
+              <div><span>Proteína</span><strong id="metProtRenal">—</strong></div>
+              <div><span>Lípidos</span><strong id="metLipRenal">—</strong></div>
+              <div><span>CHO de la dieta</span><strong id="metChoRenal">—</strong></div>
+              <div><span>Dextrosa absorbida</span><strong id="metDextrosa">—</strong></div>
+              <div><span>Fósforo</span><strong id="metFosforo">—</strong></div>
+              <div><span>Sodio / potasio / líquidos</span><strong id="metIones">—</strong></div>
+              <div class="renal-span-2"><span>Alertas</span><strong class="renal-texto" id="metAlertas">—</strong></div>
+            </div>
+            <button type="button" class="btn-update" id="btnCalcularPrescripcionRenal">CALCULAR PRESCRIPCIÓN</button>
+          </div>
+        </div>
+
+        <div class="card-info renal-card renal-solo-hd mt-3" hidden>
+          <h1 class="card-title mb-2">Peso de hemodiálisis</h1>
+          <span class="subtext">La ganancia interdiálisis es el peso pre menos el peso seco</span>
+          <div id="formPesoHd" class="mt-3">
+            <div class="row g-3">
+              <div class="col-md-3"><label class="form-label" for="pesoPreHdKg">Peso pre (kg)</label><input type="number" class="form-control" id="pesoPreHdKg" min="0" step="0.1"></div>
+              <div class="col-md-3"><label class="form-label" for="pesoPostHdKg">Peso post (kg)</label><input type="number" class="form-control" id="pesoPostHdKg" min="0" step="0.1"></div>
+              <div class="col-md-3"><label class="form-label" for="pesoSecoControlKg">Peso seco (kg)</label><input type="number" class="form-control" id="pesoSecoControlKg" min="0" step="0.1"></div>
+              <div class="col-md-3"><label class="form-label" for="ultrafiltracionMl">Ultrafiltración (ml)</label><input type="number" class="form-control" id="ultrafiltracionMl" step="1"></div>
+              <div class="col-md-4">
+                <label class="form-label" for="adherenciaLiquidos">Líquidos</label>
+                <select class="form-select" id="adherenciaLiquidos">
+                  <option value="">—</option>
+                  <option value="normal">Normal</option>
+                  <option value="exceso">Exceso</option>
+                  <option value="bajo">Bajo</option>
+                </select>
+              </div>
+              <div class="col-md-8"><label class="form-label" for="observacionesPeso">Observaciones</label><input type="text" class="form-control" id="observacionesPeso"></div>
+            </div>
+            <div class="renal-metrics mt-3">
+              <div><span>Ganancia interdiálisis</span><strong id="metIdwg">—</strong></div>
+            </div>
+            <button type="button" class="btn-update" id="btnGuardarPesoHd">GUARDAR PESO</button>
+          </div>
+          <table class="table table-sm renal-table mt-3">
+            <thead><tr><th>Fecha</th><th>Pre</th><th>Post</th><th>Seco</th><th>IDWG</th></tr></thead>
+            <tbody id="tablaPesoHd"><tr><td colspan="5" class="text-muted">Sin registros</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="card-info renal-card renal-solo-pd mt-3" hidden>
+          <h1 class="card-title mb-2">Baños de peritoneodiálisis</h1>
+          <span class="subtext">1,5 % aporta 13,6 g/L, 2,5 % aporta 19,6 g/L y 4,25 % aporta 37 g/L</span>
+          <div id="formBano" class="mt-3">
+            <div class="row g-3">
+              <div class="col-md-2"><label class="form-label" for="ordenBano">Orden</label><input type="number" class="form-control" id="ordenBano" min="1" step="1"></div>
+              <div class="col-md-3"><label class="form-label" for="volumenMl">Volumen (ml)</label><input type="number" class="form-control" id="volumenMl" min="1" step="1"></div>
+              <div class="col-md-3"><label class="form-label" for="dextrosaPct">Dextrosa (%)</label><input type="number" class="form-control" id="dextrosaPct" min="0" step="0.01"></div>
+              <div class="col-md-2">
+                <label class="form-label" for="tipoBano">Tipo</label>
+                <select class="form-select" id="tipoBano">
+                  <option value="dpca">DPCA</option>
+                  <option value="dpcc">DPCC</option>
+                </select>
+              </div>
+              <div class="col-md-2"><label class="form-label" for="glucosaBanoG">Glucosa (g)</label><input type="number" class="form-control" id="glucosaBanoG" min="0" step="0.1" placeholder="Auto"></div>
+            </div>
+            <button type="button" class="btn-update" id="btnGuardarBano">GUARDAR BAÑO</button>
+          </div>
+          <table class="table table-sm renal-table mt-3">
+            <thead><tr><th>Orden</th><th>Volumen</th><th>Dextrosa</th><th>Glucosa</th><th>Tipo</th></tr></thead>
+            <tbody id="tablaBanos"><tr><td colspan="5" class="text-muted">Sin baños en esta fecha</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 class="card-title mb-1 text-center mt-4">Requerimiento</h3>
+      {% if not paciente.es_menor_18 %}
+      <h6 class="text-muted mb-4 text-center">Elige si cada macronutriente se ingresa como porcentaje o como gramos por kilo, y la fórmula de base.</h6>
+      <form id="form-macronutrientes" data-sexo="{{ paciente.sexo }}" data-nacimiento="{{ paciente.fecha_nacimiento }}">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label for="modoProteinas" class="form-label">Proteínas</label>
+            <select class="form-select mb-2" id="modoProteinas">
+              <option value="porcentaje" selected>Porcentaje</option>
+              <option value="g_kg">g/kg</option>
+            </select>
+            <div class="input-group">
+              <input type="number" class="form-control" id="id_porc_proteinas" name="porc_proteinas" placeholder="Ej: 1.2" min="0" step="any">
+              <span class="input-group-text" id="unidadProteinas">%</span>
+            </div>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="modoCarbohidratos" class="form-label">Carbohidratos</label>
+            <select class="form-select mb-2" id="modoCarbohidratos">
+              <option value="porcentaje" selected>Porcentaje</option>
+              <option value="g_kg">g/kg</option>
+            </select>
+            <div class="input-group">
+              <input type="number" class="form-control" id="id_porc_carbohidratos" name="porc_carbohidratos" placeholder="Ej: 4" min="0" step="any">
+              <span class="input-group-text" id="unidadCarbohidratos">%</span>
+            </div>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="modoLipidos" class="form-label">Lípidos</label>
+            <select class="form-select mb-2" id="modoLipidos">
+              <option value="porcentaje" selected>Porcentaje</option>
+              <option value="g_kg">g/kg</option>
+            </select>
+            <div class="input-group">
+              <input type="number" class="form-control" id="id_porc_lipidos" name="porc_lipidos" placeholder="Ej: 1" min="0" step="any">
+              <span class="input-group-text" id="unidadLipidos">%</span>
+            </div>
+          </div>
+        </div>
+        <div class="formula-kcal mt-2">
+          <label for="formulaKcal" class="form-label">Fórmula de requerimiento base</label>
+          <select class="form-select" id="formulaKcal">
+            <option value="mifflin" selected>Mifflin</option>
+            <option value="harris">Harris-Benedict</option>
+            <option value="carrasco">Carrasco</option>
+            <option value="ges">Norma GES 2006</option>
+            <option value="fao">FAO/OMS</option>
+          </select>
+          <div id="formulaEditable" class="mt-3" aria-live="polite"></div>
+        </div>
+        <div class="d-flex justify-content-center mt-4">
+          <button type="button" class="btn btn-save btn-guardar-seccion" id="btnGuardarMacros">Guardar porcentajes y calcular requerimientos</button>
+        </div>
+      </form>
+      {% else %}
+      <form id="form-macronutrientes" data-sexo="{{ paciente.sexo }}" data-nacimiento="{{ paciente.fecha_nacimiento }}" hidden></form>
+      <div class="pediatria-content" data-sexo="{{ paciente.sexo }}" data-nacimiento="{{ paciente.fecha_nacimiento }}">
+        <p class="pediatria-hint mb-3">El requerimiento de un menor de 18 años no usa Mifflin. Hace falta la antropometría de la misma fecha.</p>
+        <form id="formCalculos">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label" for="fechaConsulta">Fecha de la consulta</label>
+              <input type="date" class="form-control" id="fechaConsulta" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="metodoEnergia">Método de energía</label>
+              <select class="form-select" id="metodoEnergia">
+                <option value="kcal_kg">kcal/kg</option>
+                <option value="butte">Butte (menor de 1 año)</option>
+                <option value="fao_polinomio">FAO polinomio</option>
+                <option value="schofield">Schofield</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="tipoPeso">Peso usado</label>
+              <select class="form-select" id="tipoPeso">
+                <option value="real">Peso real</option>
+                <option value="ideal_edad">Ideal para la edad</option>
+                <option value="ideal_talla">Ideal para la talla</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="tipoAlimentacion">Alimentación</label>
+              <select class="form-select" id="tipoAlimentacion">
+                <option value="">Sin especificar</option>
+                <option value="lme">Lactancia materna exclusiva</option>
+                <option value="formula">Fórmula</option>
+                <option value="mixta">Mixta</option>
+                <option value="familiar">Familiar</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="gananciaGDia">Ganancia (g/día)</label>
+              <input type="number" class="form-control" id="gananciaGDia" min="0" step="0.1">
+            </div>
+            <div class="col-md-4" id="bloqueEnInicial" hidden>
+              <label class="form-label" for="enInicial">Estado nutricional inicial</label>
+              <select class="form-select" id="enInicial">
+                <option value="">—</option>
+                <option value="bajo_peso">Bajo peso</option>
+                <option value="normal">Normal</option>
+                <option value="sobrepeso">Sobrepeso</option>
+                <option value="obesidad">Obesidad</option>
+              </select>
+            </div>
+          </div>
+          <div id="formulaPediatrica" class="pediatria-hint mt-3" aria-live="polite"></div>
+          <div class="pediatria-metrics mt-3">
+            <div><span>Grupo etario</span><strong id="metGrupo">—</strong></div>
+            <div><span>Peso usado</span><strong id="metPesoUsado">—</strong></div>
+            <div><span>GET</span><strong id="metGet">—</strong></div>
+            <div><span>Crecimiento</span><strong id="metCrecimiento">—</strong></div>
+            <div><span>Extra embarazo</span><strong id="metExtraEmb">—</strong></div>
+            <div><span>Requerimiento</span><strong id="metReq">—</strong></div>
+            <div><span>Proteína</span><strong id="metProt">—</strong></div>
+            <div><span>Lípidos</span><strong id="metLip">—</strong></div>
+            <div><span>Hidratos de carbono</span><strong id="metCho">—</strong></div>
+            <div><span>Fibra</span><strong id="metFibra">—</strong></div>
+            <div><span>Agua</span><strong id="metAgua">—</strong></div>
+            <div class="pediatria-span-2"><span>Suplemento sugerido</span><strong class="pediatria-texto" id="metSuplemento">—</strong></div>
+            <div class="pediatria-span-2"><span>Notas</span><strong class="pediatria-texto" id="metNotas">—</strong></div>
+          </div>
+          <div class="d-flex justify-content-center mt-4">
+            <button type="button" class="btn btn-save btn-guardar-seccion" id="btnGuardarCalculos">Calcular requerimiento</button>
+          </div>
+        </form>
+        {% if paciente.es_menor_2 %}
+        <form id="formFormula" class="mt-4">
+          <h3 class="card-title mb-1">Prescripción de fórmula</h3>
+          <p class="text-muted">El volumen sale del requerimiento de la misma fecha. Las kcal/100 ml salen del rótulo.</p>
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label" for="tipoFormula">Tipo</label>
+              <select class="form-select" id="tipoFormula" required>
+                <option value="">Seleccione</option>
+                <option value="inicio">Inicio</option>
+                <option value="continuacion">Continuación</option>
+                <option value="lpf">LPF</option>
+                <option value="purita_cereal">Purita cereal</option>
+                <option value="especial">Especial</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="kcal100ml">kcal / 100 ml</label>
+              <input type="number" class="form-control" id="kcal100ml" min="0.1" step="0.1" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="tomasDia">Tomas al día</label>
+              <input type="number" class="form-control" id="tomasDia" min="1" step="1">
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="indicacionMedica">
+                <label class="form-check-label" for="indicacionMedica">Indicación médica</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="preparacion">Preparación</label>
+              <textarea class="form-control" id="preparacion" rows="2" placeholder="Dilución, polvo y agua por toma"></textarea>
+            </div>
+          </div>
+          <div class="pediatria-metrics mt-3">
+            <div><span>Volumen al día</span><strong id="metVolumenDia">—</strong></div>
+            <div><span>Volumen por toma</span><strong id="metVolumenToma">—</strong></div>
+          </div>
+          <div class="d-flex justify-content-center mt-4">
+            <button type="button" class="btn btn-save btn-guardar-seccion" id="btnGuardarFormula">Guardar fórmula</button>
+          </div>
+        </form>
+        {% endif %}
+      </div>
+      {% endif %}
+      {% if not paciente.es_menor_18 %}
+      <div class="mt-4" id="bloqueRequerimientos">
+        <h3 class="card-title mb-1">Requerimientos nutricionales</h3>
+        <h6 class="text-muted mb-3" id="fechaRequerimientos"></h6>
+        <div class="table-responsive">
+          <table class="table table-striped table-bordered mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Nutriente</th>
+                <th>Requerimiento</th>
+              </tr>
+            </thead>
+            <tbody id="tablaRequerimientos"></tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <!-- Historial de mediciones ejemplo -->
+  <div class="mt-1">
+    <div class="historial-card w-100">
+      <div class="card-body py-3">
+        <h3 class="card-title mb-2">Historial de Mediciones Antropométricas</h3>
+        <h6 class="text-muted mb-3">Visualiza los registros antropométricos por fecha</h6>
+        <div class="table-responsive">
+          <table class="table table-striped table-bordered mt-3" id="tabla_mediciones">
+            <thead class="table-dark">
+              <tr>
+                <th>Fecha</th>
+                <th>Peso (kg)</th>
+                <th>Talla (cm)</th>
+                <th>Cintura (cm)</th>
+                <th>Perímetro braquial (mm)</th>
+                <th>Pliegue tricipital (mm)</th>
+                <th>Pliegue subescapular (mm)</th>
+                <th>Pliegue suprailíaco (mm)</th>
+                <th>Pliegue bicipital (mm)</th>
+              </tr>
+            </thead>
+            <tbody id="tabla_body">
+              {% if historial_antropometrico %}
+                {% for registro in historial_antropometrico %}
+                  <tr>
+                    <td>{{ registro.fecha }}</td>
+                    <td>{{ registro.peso_kg|floatformat:"-2"|default:"-" }}</td>
+                    <td>{{ registro.talla_cm|floatformat:"-2"|default:"-" }}</td>
+                    <td>{{ registro.circunferencia_cintura_cm|floatformat:"-2"|default:"-" }}</td>
+                    <td>{{ registro.perimetro_braquial_mm|floatformat:"-2"|default:"-" }}</td>
+                    <td>{{ registro.pliegue_tricipital_mm|floatformat:"-2"|default:"-" }}</td>
+                    <td>{{ registro.pliegue_subescapular_mm|floatformat:"-2"|default:"-" }}</td>
+                    <td>{{ registro.pliegue_suprailiaco_mm|floatformat:"-2"|default:"-" }}</td>
+                    <td>{{ registro.pliegue_bicipital_mm|floatformat:"-2"|default:"-" }}</td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                  <tr>
+                    <td colspan="9" class="text-center text-muted">
+                      No se encontraron registros antropométricos
+                    </td>
+                  </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="container-a">
+    <div class="metrica-card w-100 mb-4">
+      <div class="card-body">
+        <h3 class="card-title mb-2">Buscar diagnósticos</h3>
+        <form method="get" action="" id="form-diagnosticos">
+          {% csrf_token %}
+          <div class="row align-items-end">
+            <div class="col-md-8 mb-3">
+              <h6 class="text-muted mb-3">Visualiza los diagnósticos antropométricos</h6>
+              <select class="form-select" id="id_fecha_select" name="fecha" required>
+                <option value="">-- Selecciona una fecha --</option>
+                  {% for fecha_item in fechas_disponibles %}
+                    <option value="{{ fecha_item }}" {% if fecha_seleccionada == fecha_item %}selected{% endif %}>
+                      {{ fecha_item }}
+                    </option>
+                  {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4 mb-3">
+              <button type="submit" class="btn btn-save w-100">
+                  <i class="fas fa-search me-2"></i> Buscar
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="diagnosticos-card w-100 mt-1 mb-5">
+      <div class="card-body">
+        <h3 class="mb-4">Diagnósticos</h3>
+        {% if paciente.es_menor_18 %}
+        <div id="diagnosticos-container">
+          {% if fecha_diagnosticos %}
+          <div class="fecha-card mb-3">
+            <div class="fecha-header">
+              <div class="emoji-tag">📋</div>
+              <h5 class="mb-0">{{ fecha_diagnosticos }}</h5>
+            </div>
+          </div>
+          {% endif %}
+          <div class="pediatria-metrics" id="panelAntropometria" data-fecha="{{ fecha_diagnosticos|default:'' }}">
+            <div><span>IMC</span><strong id="metImc">—</strong></div>
+            <div><span>Edad usada</span><strong id="metEdadUsada">—</strong></div>
+            <div><span>Referente</span><strong id="metReferente">—</strong></div>
+            <div><span>Posición</span><strong id="metPosicion">—</strong></div>
+            <div><span>z peso/edad</span><strong id="metZpe">—</strong></div>
+            <div><span>z talla/edad</span><strong id="metZte">—</strong></div>
+            <div><span>z peso/talla</span><strong id="metZpt">—</strong></div>
+            <div><span>z IMC/edad</span><strong id="metZimc">—</strong></div>
+            <div><span>z PC/edad</span><strong id="metZpc">—</strong></div>
+            <div><span>Talla/edad</span><strong id="metClasifTalla">—</strong></div>
+            <div><span>Peso/edad</span><strong id="metClasifPesoEdad">—</strong></div>
+            <div><span>Peso/talla</span><strong id="metClasifPesoTalla">—</strong></div>
+            <div><span>IMC/edad</span><strong id="metClasifPeso">—</strong></div>
+            <div><span>PC</span><strong id="metClasifPc">—</strong></div>
+            <div><span>Cintura/edad</span><strong id="metClasifCintura">—</strong></div>
+            <div><span>Cintura/estatura</span><strong id="metClasifCinturaTalla">—</strong></div>
+            <div><span>DNI</span><strong id="metDni">—</strong></div>
+            <div><span>Canal de talla</span><strong id="metCanal">—</strong></div>
+            <div><span>Talla diana</span><strong id="metDiana">—</strong></div>
+            <div><span>Δ talla 6 meses</span><strong id="metDelta6">—</strong></div>
+            <div><span>Δ talla 12 meses</span><strong id="metDelta12">—</strong></div>
+            <div><span>Δ peso 6 meses</span><strong id="metDeltaPeso">—</strong></div>
+            <div class="pediatria-span-2"><span>Alarma estatural</span><strong class="pediatria-texto" id="metAlarma">—</strong></div>
+          </div>
+        </div>
+        {% else %}
+        <div id="diagnosticos-container">
+          {% if diagnosticos_data %}
+            <div class="fecha-card">
+              <div class="fecha-header">
+                <div class="emoji-tag">📋</div>
+                <h5 class="mb-0">{{ diagnosticos_data.fecha }}</h5>
+              </div>
+              <div class="diagnostico-row">
+                <span class="diagnostico-nombre">Índice masa corporal (IMC)</span>
+                <span class="diagnostico-valor">{{ diagnosticos_data.imc.calculado|floatformat:2 }}</span>
+                <span class="diagnostico-comentario">
+                  {{ diagnosticos_data.imc.diagnostico|default:"-" }}
+                  </span>
+              </div>
+              <div class="diagnostico-row">
+                <span class="diagnostico-nombre">Índice cintura-talla (ICT)</span>
+                <span class="diagnostico-valor">{{ diagnosticos_data.indice_cintura_talla.calculado|floatformat:2 }}</span>
+                <span class="diagnostico-comentario">
+                  {{ diagnosticos_data.indice_cintura_talla.diagnostico|default:"-" }}
+                </span>
+              </div>
+              <div class="diagnostico-row">
+                <span class="diagnostico-nombre">Perímetro muscular braquial (PMB)</span>
+                <span class="diagnostico-valor">{{ diagnosticos_data.perimetro_muscular_braquial.calculado|floatformat:2 }} mm²</span>
+                <span class="diagnostico-comentario">
+                  {{ diagnosticos_data.perimetro_muscular_braquial.diagnostico|default:"-" }}
+                </span>
+              </div>
+              <div class="diagnostico-row">
+                <span class="diagnostico-nombre">Área muscular braquial (AMB)</span>
+                <span class="diagnostico-valor">{{ diagnosticos_data.area_muscular_braquial.calculado|floatformat:2 }} mm²</span>
+                <span class="diagnostico-comentario">
+                  {{ diagnosticos_data.area_muscular_braquial.diagnostico|default:"-" }}
+                </span>
+              </div>
+              <div class="diagnostico-row">
+                <span class="diagnostico-nombre">Área grasa braquial (AGB)</span>
+                <span class="diagnostico-valor">{{ diagnosticos_data.area_grasa_braquial.calculado|floatformat:2 }} mm²</span>
+                <span class="diagnostico-comentario">
+                  {{ diagnosticos_data.area_grasa_braquial.diagnostico|default:"-" }}
+                </span>
+              </div>
+              <div class="diagnostico-row">
+                <span class="diagnostico-nombre">Grasa corporal (%)</span>
+                <span class="diagnostico-valor">{{ diagnosticos_data.porc_grasa.calculado|floatformat:2 }}%</span>
+                <span class="diagnostico-comentario">
+                  {{ diagnosticos_data.porc_grasa.diagnostico|default:"-" }}
+                </span>
+              </div>
+            </div>
+            {% else %}
+              <div class="text-center text-muted py-4">
+                No se encontraron diagnósticos para la fecha seleccionada.
+              </div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% if graficos_data %}
+      <div class="graficos-card w-100 mt-4">
+        <div class="card-body">
+          <h3 class="card-title mb-2">Evolución de métricas</h3>
+          <h6 class="text-muted mb-5">Visualiza el progreso en gráficos</h6>
+          <div class="row">
+            {% if graficos_data.imc %}
+              <div class="col-md-6 mb-4">
+                <div class="chart-container">
+                  {{ graficos_data.imc|safe }}
+                </div>
+              </div>
+            {% endif %}
+            {% if graficos_data.peso %}
+              <div class="col-md-6 mb-4">
+                <div class="chart-container">
+                  {{ graficos_data.peso|safe }}
+                </div>
+              </div>
+            {% endif %}
+            {% if graficos_data.grasa %}
+              <div class="col-md-6 mb-4">
+                <div class="chart-container">
+                  {{ graficos_data.grasa|safe }}
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+</div>
+
+<div class="modal fade" id="modalAyudaMetricas" tabindex="-1" aria-labelledby="modalAyudaMetricasLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+    <div class="modal-content metricas-help-modal">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalAyudaMetricasLabel">¿Cómo usar Antropometría y requerimientos?</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body metricas-help-body">
+        <p>Esta página registra las <strong>medidas del día</strong>, la <strong>actividad física</strong> y el <strong>requerimiento</strong>. Cada botón guarda solo su bloque. El requerimiento de un adulto y el de un menor de 18 años no se calculan igual.</p>
+
+        <h6>1. Datos antropométricos</h6>
+        <p>Peso, talla, cintura, perímetro braquial, carpo y pliegues. En menores de 18 años también se pide el perímetro cefálico, la posición de la talla (decúbito o bípedo) y el referente (OMS 2006, OMS 2007 o CDC/NCHS). Si se deja «Según la edad», la aplicación elige sola.</p>
+        <p><strong>Guardar datos antropométricos</strong> usa la fecha de hoy. Los registros quedan en la tabla de abajo y en el historial de mediciones.</p>
+        <p>En un recién nacido, el <strong>perfil perinatal</strong> muestra la clasificación del nacimiento. La edad gestacional, el peso, la talla y el perímetro cefálico al nacer se anotan en Historial clínico.</p>
+
+        <h6>2. Actividad física</h6>
+        <p>El nivel se guarda al elegirlo. Desde los 2 años es obligatorio. En menores de 2 años es opcional. Ese factor entra en las fórmulas que multiplican por actividad. La Norma GES ya lo trae incluido y no suma el factor patológico.</p>
+        <p><strong>Activar sección nutrición deportiva</strong>, bajo el nivel, abre el perfil, las contraindicaciones, el control pre-ejercicio, la prescripción FITT, las sesiones, la evaluación y el desglose del ejercicio. En un adulto, ese ejercicio se suma al requerimiento al calcular. En Sesiones de ejercicio puedes quitar una fila con el icono de papelera. Al guardar el perfil, al registrar una sesión o al eliminarla, se vuelven a calcular los requerimientos. Si no hay antropometría de hoy, ese cálculo usa el último peso y talla guardados.</p>
+
+        <h6>3. Requerimiento de 18 años o más</h6>
+        <p>En cada macronutriente elige <strong>Porcentaje</strong> o <strong>g/kg</strong>. Si los tres son porcentaje, deben sumar 100%. Si alguno es g/kg, las calorías de los tres deben coincidir con la energía del día. La fórmula de base puede ser Mifflin, Harris-Benedict, Carrasco, Norma GES 2006 o FAO/OMS. El factor de la fórmula se puede editar antes de calcular.</p>
+        <p>Si la sección de nutrición deportiva está activa, <strong>Guardar porcentajes y calcular requerimientos</strong> suma las kcal de ejercicio del día y guarda también la hidratación y el CHO antes y después del ejercicio.</p>
+        <p>Si en Historial clínico está marcada <strong>Enfermedad Renal</strong>, antes del requerimiento aparecen la evaluación nutricional, la prescripción, el peso de hemodiálisis y los baños de peritoneodiálisis. El peso de hemodiálisis solo se muestra en esa modalidad, y los baños solo en peritoneodiálisis. El carpo se anota en Datos Antropométricos.</p>
+        <p><strong>Guardar porcentajes y calcular requerimientos</strong> arma la tabla de nutrientes. Usa el último peso y talla guardados del paciente; si no existe ningún registro en antropometría, muestra un error y no calcula. Al gasto base se le suman la actividad, el factor patológico del historial y, si hay embarazo, las calorías extra (0, 340 o 452 kcal según las semanas).</p>
+
+        <h6>4. Requerimiento de menores de 18 años</h6>
+        <p>No usa Mifflin. Hace falta la antropometría de la misma fecha. Elige la fecha de la consulta y el método:</p>
+        <ul>
+          <li><strong>kcal/kg:</strong> factor por kilo de peso. Antes de los 6 años el factor no cambia con la actividad. Desde los 6, el nivel de actividad elige la columna. El crecimiento ya va dentro del factor.</li>
+          <li><strong>Butte:</strong> solo en el menor de 1 año. Después se suma el costo del crecimiento.</li>
+          <li><strong>FAO polinomio:</strong> desde el año de edad. Multiplica por el factor de actividad física.</li>
+          <li><strong>Schofield:</strong> multiplica por la actividad y por el factor patológico.</li>
+        </ul>
+        <p>El <strong>peso usado</strong> puede ser el real, el ideal para la edad o el ideal para la talla. La <strong>alimentación</strong> ajusta proteína y suplemento. <strong>Ganancia (g/día)</strong> suma el costo del crecimiento en Butte, FAO y Schofield: antes de los 3 meses son 6 kcal por gramo y desde los 3 meses, 2 kcal por gramo. Si queda vacía, en el primer año se usa el depósito de la tabla FAO y desde el año el crecimiento suma 0. Con kcal/kg no se usa.</p>
+        <p><strong>Estado nutricional inicial</strong> solo aparece si el historial marca embarazo. No cambia las calorías: agrega la ganancia de peso recomendada para la gestación.</p>
+        <p><strong>Calcular requerimiento</strong> muestra energía, macros, fibra, agua y el suplemento sugerido. En menores de 2 años, la prescripción de fórmula usa ese requerimiento y las kcal/100 ml del rótulo.</p>
+
+        <h6>5. Diagnósticos y evolución</h6>
+        <p><strong>Buscar</strong> abre los diagnósticos de una fecha. En menores de 18 años muestra las puntuaciones z y las clasificaciones de talla, peso, IMC, perímetro cefálico y cintura. Los gráficos de abajo siguen el IMC, el peso y el porcentaje de grasa.</p>
+
+        <h6>Orden sugerido en una consulta</h6>
+        <ol>
+          <li>Registrar peso, talla y el resto de las medidas → guardar</li>
+          <li>Elegir la actividad física</li>
+          <li>Calcular el requerimiento de la misma fecha</li>
+          <li>Revisar el diagnóstico y la evolución</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-update btn-modal-help" data-bs-dismiss="modal">ENTENDIDO</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'patients/js/metricas.js' %}?v=antro"></script>
+<script src="{% static 'patients/js/deportiva.js' %}?v=antro"></script>
+<script src="{% static 'patients/js/pediatria.js' %}?v=lista"></script>
+<script src="{% static 'patients/js/renal.js' %}?v=perfil-fecha"></script>
+{% endblock %}

@@ -1,0 +1,8 @@
+db.sqlite3
+myvenv
+.venv-e2e/
+__pycache__
+.pytest_cache/
+.env
+*.env
+CLAUDE.local.md

@@ -1,0 +1,7 @@
+{
+  "name": "NutriLinkMovNutri",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

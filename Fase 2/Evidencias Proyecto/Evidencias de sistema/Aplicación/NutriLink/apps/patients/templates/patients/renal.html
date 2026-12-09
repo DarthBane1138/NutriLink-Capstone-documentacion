@@ -1,0 +1,352 @@
+{% extends 'basePerfil.html' %}
+{% load static %}
+
+{% block title %}Enfermedad renal{% endblock %}
+
+{% block perfilcontent %}
+<div class="renal-content">
+    <input type="hidden" id="id_paciente" value="{{ paciente.id_paciente }}">
+
+    <div class="renal-toolbar">
+        <button type="button" class="renal-help-btn" data-bs-toggle="modal" data-bs-target="#modalAyudaRenal" aria-label="¿Cómo usar esta sección?" title="¿Cómo usar esta sección?">?</button>
+    </div>
+
+    <div class="renal-reminder mb-3">
+        <strong>Consulta de enfermedad renal.</strong> El estadio y la modalidad definen proteína, sodio, potasio, fósforo y líquidos.
+        El peso de prescripción es el peso seco en hemodiálisis y, si no hay, el peso ideal.
+    </div>
+
+    <div class="card-info renal-card">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="fechaConsulta">Fecha de la consulta</label>
+                <input type="date" class="form-control" id="fechaConsulta" required>
+            </div>
+            <div class="col-md-4">
+                <button type="button" class="btn-update" id="btnCargarFecha">VER ESTA FECHA</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card-info renal-card">
+                <h1 class="card-title mb-2">Perfil renal</h1>
+                <span class="subtext">Estadio KDIGO y modalidad de tratamiento</span>
+                <form id="formPerfil" class="mt-3">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="estadioKdigo">Estadio</label>
+                            <select class="form-select" id="estadioKdigo" required>
+                                <option value="">—</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label" for="modalidadTratamiento">Modalidad</label>
+                            <select class="form-select" id="modalidadTratamiento" required>
+                                <option value="">Seleccione</option>
+                                <option value="predialisis">Prediálisis</option>
+                                <option value="hemodialisis">Hemodiálisis</option>
+                                <option value="peritoneodialisis">Peritoneodiálisis</option>
+                                <option value="trasplante">Trasplante</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="fechaInicioDialisis">Inicio de diálisis</label>
+                            <input type="date" class="form-control" id="fechaInicioDialisis">
+                        </div>
+                        <div class="col-md-6 renal-solo-hd" hidden>
+                            <label class="form-label" for="sesionesHdSemana">Sesiones HD / semana</label>
+                            <input type="number" class="form-control" id="sesionesHdSemana" min="1" max="7" step="1">
+                        </div>
+                        <div class="col-md-6 renal-solo-hd" hidden>
+                            <label class="form-label" for="pesoSecoKg">Peso seco (kg)</label>
+                            <input type="number" class="form-control" id="pesoSecoKg" min="0" step="0.1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="diuresisResidualMlDia">Diuresis residual (ml/día)</label>
+                            <input type="number" class="form-control" id="diuresisResidualMlDia" min="0" step="1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="etiologia">Etiología</label>
+                            <input type="text" class="form-control" id="etiologia" placeholder="DM, HTA, GN, PKD">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="accesoVascular">Acceso</label>
+                            <input type="text" class="form-control" id="accesoVascular" placeholder="FAV, catéter">
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="comorbilidadDm">
+                                <label class="form-check-label" for="comorbilidadDm">Diabetes mellitus</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="notasPerfil">Notas</label>
+                            <textarea class="form-control" id="notasPerfil" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-update" id="btnGuardarPerfil">GUARDAR PERFIL</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card-info renal-card">
+                <h1 class="card-title mb-2">Laboratorio</h1>
+                <span class="subtext">El fósforo sérico y el potasio deciden la restricción</span>
+                <form id="formLaboratorio" class="mt-3">
+                    <div class="row g-3">
+                        <div class="col-md-4"><label class="form-label" for="creatininaMgDl">Creatinina (mg/dL)</label><input type="number" class="form-control" id="creatininaMgDl" min="0" step="0.01"></div>
+                        <div class="col-md-4"><label class="form-label" for="egfrMlMin">eGFR</label><input type="number" class="form-control" id="egfrMlMin" min="0" step="0.1"></div>
+                        <div class="col-md-4"><label class="form-label" for="ureaMgDl">Urea (mg/dL)</label><input type="number" class="form-control" id="ureaMgDl" min="0" step="0.1"></div>
+                        <div class="col-md-4"><label class="form-label" for="albuminaGDl">Albúmina (g/dL)</label><input type="number" class="form-control" id="albuminaGDl" min="0" step="0.1"></div>
+                        <div class="col-md-4"><label class="form-label" for="sodioMeqL">Sodio (mEq/L)</label><input type="number" class="form-control" id="sodioMeqL" min="0" step="0.1"></div>
+                        <div class="col-md-4"><label class="form-label" for="potasioMeqL">Potasio (mEq/L)</label><input type="number" class="form-control" id="potasioMeqL" min="0" step="0.1"></div>
+                        <div class="col-md-4"><label class="form-label" for="fosforoMgDl">Fósforo (mg/dL)</label><input type="number" class="form-control" id="fosforoMgDl" min="0" step="0.1"></div>
+                        <div class="col-md-4"><label class="form-label" for="calcioMgDl">Calcio (mg/dL)</label><input type="number" class="form-control" id="calcioMgDl" min="0" step="0.1"></div>
+                        <div class="col-md-4"><label class="form-label" for="pthPgMl">PTH (pg/mL)</label><input type="number" class="form-control" id="pthPgMl" min="0" step="1"></div>
+                        <div class="col-md-4"><label class="form-label" for="bicarbonatoMeqL">Bicarbonato</label><input type="number" class="form-control" id="bicarbonatoMeqL" min="0" step="0.1"></div>
+                        <div class="col-md-4"><label class="form-label" for="hemoglobinaGDl">Hb (g/dL)</label><input type="number" class="form-control" id="hemoglobinaGDl" min="0" step="0.1"></div>
+                        <div class="col-md-4"><label class="form-label" for="proteinuriaMgDia">Proteinuria (mg/día)</label><input type="number" class="form-control" id="proteinuriaMgDia" min="0" step="1"></div>
+                        <div class="col-md-4"><label class="form-label" for="microalbuminuriaMg">Microalbuminuria (mg)</label><input type="number" class="form-control" id="microalbuminuriaMg" min="0" step="1"></div>
+                        <div class="col-md-4"><label class="form-label" for="hba1cPct">HbA1c (%)</label><input type="number" class="form-control" id="hba1cPct" min="0" step="0.1"></div>
+                        <div class="col-md-4"><label class="form-label" for="ldlMgDl">LDL (mg/dL)</label><input type="number" class="form-control" id="ldlMgDl" min="0" step="1"></div>
+                    </div>
+                    <button type="button" class="btn-update" id="btnGuardarLaboratorio">GUARDAR LABORATORIO</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-info renal-card">
+        <h1 class="card-title mb-2">Evaluación nutricional</h1>
+        <span class="subtext">Encuesta Global Subjetiva, MIS y peso usado. Los pliegues solo si no hay edema</span>
+        <form id="formEvaluacion" class="mt-3">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" for="pesoUsadoKg">Peso usado (kg)</label>
+                    <input type="number" class="form-control" id="pesoUsadoKg" min="0" step="0.1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="tipoPesoUsado">Tipo de peso</label>
+                    <select class="form-select" id="tipoPesoUsado">
+                        <option value="">—</option>
+                        <option value="real">Real</option>
+                        <option value="seco">Seco</option>
+                        <option value="ideal">Ideal</option>
+                        <option value="estimado_sin_edema">Estimado sin edema</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <span class="form-label d-block">Encuesta Global Subjetiva</span>
+                    <p class="renal-egs-resultado" id="resultadoEgs">Aún no realizada</p>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="misPuntaje">MIS</label>
+                    <input type="number" class="form-control" id="misPuntaje" min="0" max="30" step="1">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="clasifNutricional">Clasificación</label>
+                    <select class="form-select" id="clasifNutricional">
+                        <option value="">—</option>
+                        <option value="bien_nutrido">Bien nutrido</option>
+                        <option value="malnutricion_leve">Malnutrición leve</option>
+                        <option value="malnutricion_grave">Malnutrición grave</option>
+                        <option value="obesidad">Obesidad</option>
+                        <option value="obesidad_desnutricion_proteica">Obesidad con desnutrición proteica</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="metodoComposicion">Composición corporal</label>
+                    <select class="form-select" id="metodoComposicion">
+                        <option value="">—</option>
+                        <option value="antropometria">Antropometría</option>
+                        <option value="bia">BIA</option>
+                        <option value="dexa">DEXA</option>
+                        <option value="no_realizado">No realizado</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="perimetroCarpoCm">Carpo (cm)</label>
+                    <input type="number" class="form-control" id="perimetroCarpoCm" min="0" step="0.1">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="circunferenciaBraquialMm">Brazo (mm)</label>
+                    <input type="number" class="form-control" id="circunferenciaBraquialMm" min="0" step="1">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="pliegueTricipitalMm">Pliegue tricipital (mm)</label>
+                    <input type="number" class="form-control" id="pliegueTricipitalMm" min="0" step="0.1">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="observacionesEval">Observaciones</label>
+                    <input type="text" class="form-control" id="observacionesEval">
+                </div>
+            </div>
+            <div class="renal-metrics mt-3">
+                <div><span>IMC</span><strong id="metImc">—</strong></div>
+            </div>
+            <button type="button" class="btn-update" id="btnGuardarEvaluacion">GUARDAR EVALUACIÓN</button>
+        </form>
+    </div>
+
+    <div class="card-info renal-card">
+        <h1 class="card-title mb-2">Prescripción</h1>
+        <span class="subtext">Si un campo queda vacío, el cálculo usa el valor de la modalidad</span>
+        <form id="formCalculos" class="mt-3">
+            <div class="row g-3">
+                <div class="col-md-3"><label class="form-label" for="kcalKg">kcal/kg</label><input type="number" class="form-control" id="kcalKg" min="0" step="0.1"></div>
+                <div class="col-md-3"><label class="form-label" for="protGKg">Proteína (g/kg)</label><input type="number" class="form-control" id="protGKg" min="0" step="0.01"></div>
+                <div class="col-md-3">
+                    <label class="form-label" for="esquemaProteina">Esquema proteico</label>
+                    <select class="form-select" id="esquemaProteina">
+                        <option value="">Según estadio</option>
+                        <option value="normal">Normal</option>
+                        <option value="baja">Baja (0,55–0,60)</option>
+                        <option value="muy_baja_cetoacidos">Muy baja + cetoácidos</option>
+                    </select>
+                </div>
+                <div class="col-md-3"><label class="form-label" for="pctAvb">% alto valor biológico</label><input type="number" class="form-control" id="pctAvb" min="0" max="100" step="1" placeholder="60"></div>
+                <div class="col-md-3"><label class="form-label" for="factorFosforo">mg P / g proteína</label><input type="number" class="form-control" id="factorFosforo" min="12" max="16" step="0.1" placeholder="14"></div>
+                <div class="col-md-3"><label class="form-label" for="pctLipidos">% lípidos</label><input type="number" class="form-control" id="pctLipidos" min="0" max="100" step="1" placeholder="30"></div>
+                <div class="col-md-3 renal-solo-pd" hidden><label class="form-label" for="factorAbsorcion">Absorción de dextrosa</label><input type="number" class="form-control" id="factorAbsorcion" min="0" max="1" step="0.01" placeholder="0.70"></div>
+                <div class="col-md-3"><label class="form-label" for="sodioMg">Sodio (mg/día)</label><input type="number" class="form-control" id="sodioMg" min="0" step="1"></div>
+                <div class="col-md-3"><label class="form-label" for="potasioMg">Potasio (mg/día)</label><input type="number" class="form-control" id="potasioMg" min="0" step="1"></div>
+                <div class="col-md-3"><label class="form-label" for="liquidosMl">Líquidos (ml/día)</label><input type="number" class="form-control" id="liquidosMl" min="0" step="1"></div>
+            </div>
+            <div class="renal-metrics mt-3">
+                <div><span>Peso de referencia</span><strong id="metPesoRef">—</strong></div>
+                <div><span>Energía</span><strong id="metKcal">—</strong></div>
+                <div><span>Proteína</span><strong id="metProt">—</strong></div>
+                <div><span>Lípidos</span><strong id="metLip">—</strong></div>
+                <div><span>CHO de la dieta</span><strong id="metCho">—</strong></div>
+                <div><span>Dextrosa absorbida</span><strong id="metDextrosa">—</strong></div>
+                <div><span>Fósforo</span><strong id="metFosforo">—</strong></div>
+                <div><span>Sodio / potasio / líquidos</span><strong id="metIones">—</strong></div>
+                <div class="renal-span-2"><span>Alertas</span><strong class="renal-texto" id="metAlertas">—</strong></div>
+            </div>
+            <button type="button" class="btn-update" id="btnGuardarCalculos">CALCULAR PRESCRIPCIÓN</button>
+        </form>
+    </div>
+
+    <div class="card-info renal-card renal-solo-hd" hidden>
+        <h1 class="card-title mb-2">Peso de hemodiálisis</h1>
+        <span class="subtext">La ganancia interdiálisis es el peso pre menos el peso seco</span>
+        <form id="formPesoHd" class="mt-3">
+            <div class="row g-3">
+                <div class="col-md-3"><label class="form-label" for="pesoPreHdKg">Peso pre (kg)</label><input type="number" class="form-control" id="pesoPreHdKg" min="0" step="0.1"></div>
+                <div class="col-md-3"><label class="form-label" for="pesoPostHdKg">Peso post (kg)</label><input type="number" class="form-control" id="pesoPostHdKg" min="0" step="0.1"></div>
+                <div class="col-md-3"><label class="form-label" for="pesoSecoControlKg">Peso seco (kg)</label><input type="number" class="form-control" id="pesoSecoControlKg" min="0" step="0.1"></div>
+                <div class="col-md-3"><label class="form-label" for="ultrafiltracionMl">Ultrafiltración (ml)</label><input type="number" class="form-control" id="ultrafiltracionMl" step="1"></div>
+                <div class="col-md-4">
+                    <label class="form-label" for="adherenciaLiquidos">Líquidos</label>
+                    <select class="form-select" id="adherenciaLiquidos">
+                        <option value="">—</option>
+                        <option value="normal">Normal</option>
+                        <option value="exceso">Exceso</option>
+                        <option value="bajo">Bajo</option>
+                    </select>
+                </div>
+                <div class="col-md-8"><label class="form-label" for="observacionesPeso">Observaciones</label><input type="text" class="form-control" id="observacionesPeso"></div>
+            </div>
+            <div class="renal-metrics mt-3">
+                <div><span>Ganancia interdiálisis</span><strong id="metIdwg">—</strong></div>
+            </div>
+            <button type="button" class="btn-update" id="btnGuardarPesoHd">GUARDAR PESO</button>
+        </form>
+        <table class="table table-sm renal-table mt-3">
+            <thead><tr><th>Fecha</th><th>Pre</th><th>Post</th><th>Seco</th><th>IDWG</th></tr></thead>
+            <tbody id="tablaPesoHd"><tr><td colspan="5" class="text-muted">Sin registros</td></tr></tbody>
+        </table>
+    </div>
+
+    <div class="card-info renal-card renal-solo-pd" hidden>
+        <h1 class="card-title mb-2">Baños de peritoneodiálisis</h1>
+        <span class="subtext">1,5 % aporta 13,6 g/L, 2,5 % aporta 19,6 g/L y 4,25 % aporta 37 g/L</span>
+        <form id="formBano" class="mt-3">
+            <div class="row g-3">
+                <div class="col-md-2"><label class="form-label" for="ordenBano">Orden</label><input type="number" class="form-control" id="ordenBano" min="1" step="1" required></div>
+                <div class="col-md-3"><label class="form-label" for="volumenMl">Volumen (ml)</label><input type="number" class="form-control" id="volumenMl" min="1" step="1" required></div>
+                <div class="col-md-3"><label class="form-label" for="dextrosaPct">Dextrosa (%)</label><input type="number" class="form-control" id="dextrosaPct" min="0" step="0.01" required></div>
+                <div class="col-md-2">
+                    <label class="form-label" for="tipoBano">Tipo</label>
+                    <select class="form-select" id="tipoBano">
+                        <option value="dpca">DPCA</option>
+                        <option value="dpcc">DPCC</option>
+                    </select>
+                </div>
+                <div class="col-md-2"><label class="form-label" for="glucosaBanoG">Glucosa (g)</label><input type="number" class="form-control" id="glucosaBanoG" min="0" step="0.1" placeholder="Auto"></div>
+            </div>
+            <button type="button" class="btn-update" id="btnGuardarBano">GUARDAR BAÑO</button>
+        </form>
+        <table class="table table-sm renal-table mt-3">
+            <thead><tr><th>Orden</th><th>Volumen</th><th>Dextrosa</th><th>Glucosa</th><th>Tipo</th></tr></thead>
+            <tbody id="tablaBanos"><tr><td colspan="5" class="text-muted">Sin baños en esta fecha</td></tr></tbody>
+        </table>
+    </div>
+
+    <div class="card-info renal-card">
+        <h1 class="card-title mb-2">Alimentos</h1>
+        <span class="subtext">Sodio, potasio y fósforo de la tabla de alimentos, por 100 g. El fósforo inorgánico no se marca</span>
+        <div class="row g-3 align-items-end mt-1">
+            <div class="col-md-3">
+                <label class="form-label" for="filtroMineral">Mostrar</label>
+                <select class="form-select" id="filtroMineral">
+                    <option value="">Todos</option>
+                    <option value="sodio">Altos en sodio</option>
+                    <option value="potasio">Altos en potasio</option>
+                    <option value="fosforo">Altos en fósforo</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="button" class="btn-update" id="btnBuscarAlimentos">BUSCAR</button>
+            </div>
+        </div>
+        <table class="table table-sm renal-table mt-3">
+            <thead>
+                <tr>
+                    <th>Alimento</th>
+                    <th>Porción (g)</th>
+                    <th>Na / 100 g</th>
+                    <th>K en porción</th>
+                    <th>P en porción</th>
+                    <th>Alto en</th>
+                </tr>
+            </thead>
+            <tbody id="tablaAlimentos"><tr><td colspan="6" class="text-muted">Pulse buscar para clasificar los alimentos</td></tr></tbody>
+        </table>
+    </div>
+
+    <div class="modal fade" id="modalAyudaRenal" tabindex="-1" aria-labelledby="modalAyudaRenalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalAyudaRenalLabel">¿Cómo usar Enfermedad renal?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <h6>Orden de la consulta</h6>
+                    <ol>
+                        <li>Elija la fecha y guarde el perfil: estadio y modalidad.</li>
+                        <li>Registre el laboratorio de esa fecha.</li>
+                        <li>Evalúe el estado nutricional. En hemodiálisis, el peso seco manda.</li>
+                        <li>Calcule la prescripción. Los campos vacíos usan el valor de la modalidad.</li>
+                        <li>En diálisis peritoneal, registre los baños antes de calcular: la dextrosa se descuenta de los carbohidratos.</li>
+                    </ol>
+                    <h6>Alimentos</h6>
+                    <p>Un alimento es alto en sodio desde 400 mg/100 g (100 mg si es líquido), alto en potasio si la porción supera 200 mg y alto en fósforo desde 200 mg en la porción.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'patients/js/renal.js' %}?v=perfil-fecha"></script>
+{% endblock %}

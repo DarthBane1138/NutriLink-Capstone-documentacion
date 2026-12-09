@@ -1,0 +1,45 @@
+<ion-content class="login">
+  <div class="login-contenedor" [class.login-compacto]="tecladoAbierto">
+    <div class="login-superior">
+      <h2 class="login-hola">¡Hola!</h2>
+      <h2 class="login-bienvenida">Bienvenido/a a</h2>
+      <img src="assets/img/NutrilinkLOGO.png" alt="NutriLink" class="login-logo">
+    </div>
+
+    <div class="login-panel">
+      <h3 class="login-titulo">Iniciar sesión</h3>
+
+      <ion-item class="login-campo" lines="none">
+        <ion-icon name="mail-outline" slot="start" aria-hidden="true"></ion-icon>
+        <ion-input
+          [(ngModel)]="correo"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          autocapitalize="off"
+          placeholder="Correo"
+          aria-label="Correo">
+        </ion-input>
+      </ion-item>
+
+      <ion-item class="login-campo" lines="none">
+        <ion-icon name="lock-closed-outline" slot="start" aria-hidden="true"></ion-icon>
+        <ion-input
+          [(ngModel)]="contrasena"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Contraseña"
+          aria-label="Contraseña"
+          (keyup.enter)="iniciarSesion()">
+        </ion-input>
+      </ion-item>
+
+      <p class="login-error" role="alert" *ngIf="mensajeError">{{ mensajeError }}</p>
+
+      <ion-button expand="block" class="login-boton" [disabled]="cargando" (click)="iniciarSesion()">
+        <ion-spinner *ngIf="cargando" name="circular"></ion-spinner>
+        <span *ngIf="!cargando">INICIAR SESIÓN</span>
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

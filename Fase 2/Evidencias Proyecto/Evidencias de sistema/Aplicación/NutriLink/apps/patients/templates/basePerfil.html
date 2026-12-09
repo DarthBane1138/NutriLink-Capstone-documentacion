@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<link href="{% static 'basePerfil.css' %}" rel="stylesheet" />
+<link href="{% static 'patients/css/info-general.css' %}" rel="stylesheet" />
+<link href="{% static 'patients/css/historial-clinico.css' %}" rel="stylesheet" >
+<link href="{% static 'patients/css/metricas.css' %}" rel="stylesheet" >
+<link href="{% static 'patients/css/minuta.css' %}?v=ayuda" rel="stylesheet" >
+<link href="{% static 'patients/css/registro-dietario.css' %}?v=ayuda" rel="stylesheet" >
+<link href="{% static 'patients/css/diabetes.css' %}" rel="stylesheet" >
+<link href="{% static 'patients/css/deportiva.css' %}?v=sesion" rel="stylesheet" >
+<link href="{% static 'patients/css/pediatria.css' %}" rel="stylesheet" >
+<link href="{% static 'patients/css/renal.css' %}?v=egs" rel="stylesheet" >
+<link href="{% static 'patients/css/perfil-datos.css' %}?v=separados" rel="stylesheet" >
+
+<div class="patient-profile-container">
+  <!-- Card de perfil -->
+  <div class="patient-card">
+    <div class="profile-header">
+      <div class="avatar-section">
+        <img class="avatar-icon" id="userAvatar" src="{{ paciente.avatar_url }}" alt="Avatar de {{ paciente.nombre_completo }}">
+        <div>
+          <div class="patient-name" id="patient-name">{{ paciente.nombre_completo }}</div>
+        </div>
+      </div>
+      <div class="perfil-acciones">
+        <button type="button" class="perfil-accion" data-bs-toggle="modal" data-bs-target="#modalDatosPaciente">
+          <i class="bi bi-person-vcard"></i> Ver datos personales paciente
+        </button>
+        {# Botón con window.open y no enlace target="_blank": ver perfil-datos.js #}
+        <button type="button" class="perfil-accion" id="btnVerExamenes" data-url="{% url 'patients:examenes' id_paciente=paciente.id_paciente %}"
+                title="Se abren en una pestaña aparte, para poder consultarlos mientras trabaja en la ficha">
+          <i class="bi bi-file-medical"></i> Ver exámenes
+        </button>
+      </div>
+    </div>
+  <!-- Navbar secciones del paciente -->
+  <div class="nav-buttons">
+    <a href="{% url 'patients:historial-clinico' id_paciente=paciente.id_paciente %}" class="nav-button {% if section == 'historial-clinico' %}active{% endif %}" data-section="historial-clinico">
+      <i class="bi bi-file-earmark-medical"></i> Historial clínico
+    </a>
+    <a href="{% url 'patients:metricas' id_paciente=paciente.id_paciente %}" class="nav-button {% if section == 'metricas' %}active{% endif %}" data-section="metricas">
+      <i class="bi bi-graph-up"></i> Antropometría y requerimientos
+    </a>
+    <a href="#"
+      class="nav-button dropdown-toggle {% if section == 'registro-dietario' or section == 'encuesta' or section == 'encuesta-egs' %}active{% endif %}"
+      role="button"
+      id="encuestasDropdown"
+      data-bs-toggle="dropdown"
+      aria-expanded="false">
+      <i class="bi bi-ui-checks"></i> Encuestas
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="encuestasDropdown">
+      <li>
+        <a class="dropdown-item {% if section == 'registro-dietario' %}active{% endif %}"
+          href="{% url 'patients:registro-dietario' id_paciente=paciente.id_paciente %}">
+          <i class="bi bi-list-ul"></i> Registro de 24 horas
+        </a>
+      </li>
+      <li>
+        <a class="dropdown-item {% if section == 'encuesta' %}active{% endif %}"
+          href="{% url 'patients:encuesta' id_paciente=paciente.id_paciente %}">
+          <i class="bi bi-search-heart"></i> Encuesta de Tendencia de Consumo
+        </a>
+      </li>
+      <li>
+        <a class="dropdown-item {% if section == 'encuesta-egs' %}active{% endif %}"
+          href="{% url 'patients:encuesta-egs' id_paciente=paciente.id_paciente %}">
+          <i class="bi bi-clipboard-pulse"></i> Encuesta Global Subjetiva
+        </a>
+      </li>
+    </ul>
+    <a href="{% url 'patients:minuta' id_paciente=paciente.id_paciente %}" class="nav-button {% if section == 'indicaciones' %}active{% endif %}" data-section="indicaciones">
+      <i class="bi bi-list-check"></i> Indicaciones
+    </a>
+
+  </div>
+</div>
+
+<div class="dynamic-content-container">
+  {% block perfilcontent %}
+  <!-- Aquí se inserta el contenido específico de cada vista hija -->
+  {% endblock %}
+</div>
+
+<!-- Modal de datos personales del paciente. Las credenciales se piden al abrirlo -->
+<div class="modal fade" id="modalDatosPaciente" tabindex="-1" aria-labelledby="modalDatosPacienteLabel" aria-hidden="true"
+     data-url-credenciales="{% url 'patients:credenciales' id_paciente=paciente.id_paciente %}"
+     data-url-enviar="{% url 'patients:enviar_credenciales' paciente.id_paciente %}">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalDatosPacienteLabel">Datos personales</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body datos-paciente-body">
+        {% csrf_token %}
+        <h2 class="section-title h5">Información básica</h2>
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="basic-info-item"><strong>RUT: </strong><span id="patient-rut">{{ paciente.rut_paciente }}</span></div>
+            <div class="basic-info-item"><strong>Edad: </strong><span id="patient-age">{{ paciente.edad_texto|default:" " }}</span></div>
+          </div>
+          <div class="col-sm-6">
+            <div class="basic-info-item"><strong>Género: </strong><span id="patient-gender">{{ paciente.sexo|default:" " }}</span></div>
+            <div class="basic-info-item"><strong>Teléfono: </strong><span id="patient-phone">{{ paciente.telefono|default:"No especificado" }}</span></div>
+          </div>
+        </div>
+
+        {# Con la contraseña ya cambiada, perfil-datos.js cambia el título a «Correo» y oculta la frase y la etiqueta #}
+        <h2 class="section-title h5 mt-4" id="datosCredencialesTitulo">Credenciales de acceso</h2>
+        <p class="text-muted small" id="datosCredencialesFrase">Estas son las credenciales del paciente para el primer ingreso en la app NutriLink.</p>
+        <div class="mb-3">
+          <label class="form-label" for="datosCredencialCorreo" id="datosEtiquetaCorreo">Correo</label>
+          <input type="email" class="form-control" id="datosCredencialCorreo" value="{{ paciente.correo|default:'' }}" disabled>
+        </div>
+        <div class="mb-4" id="datosBloqueContrasena">
+          <label class="form-label" for="datosCredencialContrasena">Contraseña provisoria</label>
+          <input type="text" class="form-control" id="datosCredencialContrasena" value="" disabled>
+        </div>
+        {# Reemplaza al campo cuando la API ya no devuelve contraseña provisoria #}
+        <div class="datos-aviso-contrasena mb-4" id="datosContrasenaCambiada" role="status" hidden>
+          <i class="bi bi-shield-check" aria-hidden="true"></i>
+          <span>El paciente ya ha cambiado su contraseña</span>
+          <i class="bi bi-shield-check" aria-hidden="true"></i>
+        </div>
+        <p class="text-danger small" id="datosCredencialesError" hidden></p>
+        <button type="button" class="btn-enviar" id="datosEnviarCredenciales" disabled>ENVIAR</button>
+      </div>
+    </div>
+  </div>
+</div>
+{# Abre el modal de patients/resumen-paciente-modal.html #}
+  <button type="button" class="fab-resumen" id="btnResumenPaciente"
+    data-bs-toggle="modal" data-bs-target="#modalResumenPaciente"
+    data-id-paciente="{{ paciente.id_paciente }}" data-nombre="{{ paciente.nombre_completo }}"
+    aria-label="Ver resumen del paciente" data-tooltip="Ver resumen del paciente">
+    <img src="{% static 'patients/img/nutria-logo.png' %}" alt="" width="36" height="36">
+  </button>
+{% include 'patients/resumen-paciente-modal.html' %}
+{# defer: corre después de SweetAlert y Bootstrap, que base.html carga al final del body #}
+<script src="{% static 'patients/js/perfil-datos.js' %}?v=cambiada" defer></script>
+{% endblock %}

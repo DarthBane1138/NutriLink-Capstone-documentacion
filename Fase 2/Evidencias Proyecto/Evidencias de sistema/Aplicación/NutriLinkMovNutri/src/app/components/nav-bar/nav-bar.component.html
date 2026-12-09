@@ -1,0 +1,17 @@
+<ion-footer>
+  <ion-toolbar>
+    <nav class="menu">
+      <button
+        *ngFor="let opcion of opciones"
+        type="button"
+        class="menu-opcion"
+        [class.menu-opcion-activa]="opcion.ruta === activa"
+        [attr.aria-current]="opcion.ruta === activa ? 'page' : null"
+        (click)="ir(opcion.ruta)"
+      >
+        <ion-icon [name]="opcion.ruta === activa ? opcion.icono : opcion.icono + '-outline'" aria-hidden="true"></ion-icon>
+        <span>{{ opcion.titulo }}</span>
+      </button>
+    </nav>
+  </ion-toolbar>
+</ion-footer>

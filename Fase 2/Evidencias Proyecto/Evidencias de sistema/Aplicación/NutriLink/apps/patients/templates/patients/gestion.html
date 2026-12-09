@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pacientes{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <main>
+      <div
+        class="encabezado d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h3 mb-0">
+          <i class="fas fa-users me-2"></i>Gestión de pacientes
+        </h1>
+        <div class="d-flex align-items-center">
+          <span id="patientCounter" class="text-muted me-3">Total: 0</span>
+          <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#patientModal"
+            id="addPatientBtn">
+            <i class="fas fa-user-plus me-2"></i>Agregar
+          </button>
+        </div>
+      </div>
+
+      <div class="card shadow-lg mt-3" style="border-radius: 15px; border: none;">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Nombre Completo</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">R.U.T</th>
+                  <th scope="col">Operaciones</th>
+                </tr>
+              </thead>
+              <tbody id="pacientes-table-body">
+                <tr>
+                  <td colspan="5" class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                      <span class="visually-hidden">Cargando...</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <nav aria-label="Page navigation" id="pagination-container">
+            <ul class="pagination justify-content-end mt-4"></ul>
+          </nav>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="patientModal" tabindex="-1" aria-labelledby="patientModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header background">
+        <h5 class="modal-title" id="modalTitle">
+          <i class="fas fa-user-plus me-2" id="modalIcon"></i>
+          <span id="modalActionText">Registrar</span> Paciente
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="paciente-form" method="POST">
+          {% csrf_token %}
+          <input type="hidden" id="id">
+          <fieldset class="personal-info-section mb-4">
+            <legend class="section-title">Información Personal</legend>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Primer nombre: <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="primer_nombre" name="primer_nombre" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Segundo nombre:</label>
+                <input type="text" class="form-control" id="segundo_nombre" name="segundo_nombre">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Apellido paterno: <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="apellido_paterno" name="apellido_paterno" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Apellido materno:</label>
+                <input type="text" class="form-control" id="apellido_materno" name="apellido_materno">
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">R.U.T: <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input type="text" class="form-control" id="rut_paciente" name="rut_paciente" required minlength="7"
+                    maxlength="8">
+                  <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                </div>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">Digito: <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input type="text" class="form-control" id="dv" name="dv" placeholder="verificador" required
+                    maxlength="1">
+                </div>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Sexo: <span class="text-danger">*</span></label>
+                <select class="form-select" id="sexo" name="sexo" required>
+                  <option value="">Seleccionar</option>
+                  <option value="M">Masculino</option>
+                  <option value="F">Femenino</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Fecha nacimiento: <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input type="date" class="form-control" id="fecha_nacimiento" name="fecha_nacimiento" required>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="contact-info-section mb-4">
+            <legend class="section-title">Información de Contacto</legend>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Teléfono:</label>
+                <div class="input-group">
+                  <input type="tel" class="form-control" id="telefono" name="telefono" placeholder="Ej: 944556688"
+                    maxlength="9">
+                  <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Correo: <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input type="email" class="form-control" id="correo" name="correo" required>
+                  <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+              <i class="fas fa-times me-2"></i>Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              <i class="fas fa-save me-2"></i><span id="submitBtnText">Registrar</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para agendar cita -->
+<div class="modal fade" id="agendarCitaModal" tabindex="-1" aria-labelledby="agendarCitaModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title text-center w-100" id="agendarCitaModalLabel">
+          <i class="fas fa-calendar-plus me-2"></i>Reservar Cita
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <form id="form-agendar-cita">
+          <input type="hidden" id="input-id-paciente">
+          <div class="mb-3">
+            <label class="form-label">Centro de atención: <span class="text-danger">*</span></label>
+            <select class="form-select" id="select-centro-atencion" required>
+              <option value="">Seleccione un centro...</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Seleccionar hora disponible: <span class="text-danger">*</span></label>
+            <select class="form-select" id="select-disponibilidad" required>
+              <option value="">Seleccione una hora...</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Motivo de consulta:</label>
+            <input type="text" class="form-control" id="input-motivo">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Notas adicionales:</label>
+            <textarea type="text" class="form-control" id="input-notas"></textarea>
+          </div>
+          <div class="d-flex justify-content-end">
+            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal"><i class="fas fa-times me-2"></i>Cancelar</button>
+            <button type="submit" class="btn btn-success">Confirmar cita</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'patients/js/gestion.js' %}"></script>
+{% endblock %}

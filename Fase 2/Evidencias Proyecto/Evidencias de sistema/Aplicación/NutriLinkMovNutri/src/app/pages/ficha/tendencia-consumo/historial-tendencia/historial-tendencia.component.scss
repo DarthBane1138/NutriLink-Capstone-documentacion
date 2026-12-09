@@ -1,0 +1,89 @@
+:host {
+  display: block;
+  padding-bottom: 1.5rem;
+}
+
+.historial-titulo {
+  margin: 0;
+  padding: 0 1rem 0.75rem;
+  color: var(--ion-color-primary);
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+.historial-estado {
+  padding: 0.5rem 1rem 0;
+  text-align: center;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.historial-vacio {
+  margin: 0;
+  padding: 0 1rem;
+  color: var(--nl-texto-suave);
+}
+
+// Una lista con forma de tarjeta, como las secciones de la ficha
+.historial-lista {
+  --ion-item-background: var(--nl-tarjeta);
+  display: block;
+  margin: 0 1rem;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px var(--nl-sombra);
+
+  ion-accordion {
+    background: var(--nl-tarjeta);
+  }
+
+  ion-item {
+    --border-color: var(--nl-separador-lista);
+  }
+
+  h3 {
+    color: var(--ion-color-primary);
+    font-weight: bold;
+  }
+}
+
+.historial-punto {
+  display: block;
+  flex-shrink: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+}
+
+.historial-punto-success {
+  background: var(--ion-color-success);
+}
+
+.historial-punto-warning {
+  background: var(--ion-color-warning);
+}
+
+.historial-punto-danger {
+  background: var(--ion-color-danger);
+}
+
+// Sin puntaje: gris, como el punto de la web
+.historial-punto-medium {
+  background: var(--ion-color-medium);
+}
+
+.historial-puntaje {
+  color: var(--ion-color-primary);
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.historial-detalle {
+  padding: 0.25rem 1rem 0.75rem;
+
+  p {
+    margin: 0.35rem 0;
+  }
+}

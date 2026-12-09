@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <ion-title>Citas de hoy</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="actualizar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <p class="citas-fecha">{{ hoy | date: "EEEE d 'de' MMMM" }}</p>
+
+  <!-- Al volver a la pantalla, las citas anteriores siguen a la vista mientras se actualizan -->
+  <div *ngIf="cargando && !cargado" class="citas-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+
+  <div *ngIf="mensajeError" class="citas-estado">
+    <p>{{ mensajeError }}</p>
+    <ion-button fill="outline" (click)="cargarCitas()">Reintentar</ion-button>
+  </div>
+
+  <!-- Los textos de la web -->
+  <div *ngIf="cargado && citas.length === 0" class="citas-estado">
+    <ion-icon name="today-outline" class="citas-vacio-icono" aria-hidden="true"></ion-icon>
+    <h3>No tienes citas programadas para hoy</h3>
+    <p>¡Disfruta tu día libre!</p>
+  </div>
+
+  <ion-list *ngIf="citas.length > 0" lines="full">
+    <ion-item *ngFor="let cita of citas" button detail (click)="abrirFicha(cita)">
+      <div class="cita-avatar" slot="start" aria-hidden="true">{{ cita.iniciales }}</div>
+      <ion-label class="ion-text-wrap">
+        <h3>{{ cita.nombre }}</h3>
+        <p>{{ cita.horario }}</p>
+        <p>{{ cita.centro }}</p>
+        <ion-badge class="cita-estado" [color]="cita.colorEstado">{{ cita.estado }}</ion-badge>
+        <!-- El texto de la web, solo en las citas reservadas o completadas -->
+        <div *ngIf="cita.puedeVerExamenes" class="cita-acciones">
+          <ion-button size="small" fill="outline" (click)="verExamenes(cita, $event)">
+            <ion-icon slot="start" name="folder-open-outline" aria-hidden="true"></ion-icon>
+            Ver exámenes
+          </ion-button>
+        </div>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>
+
+<app-nav-bar activa="citas-hoy"></app-nav-bar>

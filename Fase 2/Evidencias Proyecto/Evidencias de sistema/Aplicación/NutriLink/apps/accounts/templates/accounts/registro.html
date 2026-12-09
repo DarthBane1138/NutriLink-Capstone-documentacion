@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - NutriLink</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="stylesheet" href="{% static 'accounts/css/registro2.css' %}">
+</head>
+<body class="bg-animated">
+    <!-- LOGO -->
+    <main class="registro-page">
+        <div class="brand-section">
+            <div class="logo">
+                <img src="{% static 'img/NutrilinkLOGO.svg' %}" alt="Logo de nutrilink">
+            </div>
+        </div>
+        <!-- Seccion bienvenida registro -->
+        <div class="container">
+            <div class="card">
+                <h2 class="title">Regístrate y potencia tus consultas!</h2>
+                <p class="subtitle">Comienza a usar nuestra plataforma hoy mismo</p>
+                <ul class="benefits">
+                    <li> 
+                        <img src="{% static 'accounts/img/tick-mark-icon.svg' %}" alt="Visualiza progreso" />
+                        Visualiza el progreso de tus pacientes en gráficos.</li>
+                    <li> 
+                        <img src="{% static 'accounts/img/tick-mark-icon.svg' %}" alt="Visualiza progreso" />
+                        Calcula requerimientos calóricos y macronutrientes en segundos.</li>
+                    <li> 
+                        <img src="{% static 'accounts/img/tick-mark-icon.svg' %}" alt="Visualiza progreso" />
+                        Genera minutas rápidamente y más!</li>
+                </ul>
+                <form id="registro-form" method="POST">
+                    {% csrf_token %}
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="primerNombre">Primer nombre:<span class="required">*</span></label>
+                                <input type="text" id="primerNombre" name="primerNombre" class="form-control" placeholder="Ingresar nombre">
+                                <span class="error-message" id="error-primerNombre"></span>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="apellidoP">Primer apellido:<span class="required">*</span></label>
+                                <input type="text" id="apellidoP" name="apellidoP" class="form-control" placeholder="Ingresar apellido">
+                                <span class="error-message" id="error-apellidoP"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-col" style="flex: 2;">
+                            <div class="form-group">
+                                <label for="rut">Rut:<span class="required">*</span></label>
+                                <input style="font-size: small;" type="text" id="rut" name="rut" class="form-control" placeholder="Rut sin puntos y guión" maxlength="8">
+                                <span class="error-message" id="error-rut"></span>
+                            </div>
+                        </div>
+                        <span style="font-size: 1.5rem; padding-top: 30px;">-</span>
+                        <div class="form-col" style="flex: 1;">
+                            <div class="form-group">
+                                <label for="id">Verificador:<span class="required">*</span></label>
+                                <input  type="text" id="dv" name="dv" class="form-control" placeholder="Digito" maxlength="1">
+                                <span class="error-message" id="error-dv"></span>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="email">Correo:<span class="required">*</span></label>
+                                <input type="email" id="email" name="email" class="form-control" placeholder="Ingresar correo">
+                                <span class="error-message" id="error-email"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="contraseña">Contraseña:<span class="required">*</span></label>
+                                <input type="password" id="contraseña" name="contraseña" class="form-control" placeholder="Ingresar contraseña">
+                                <span class="error-message" id="error-contraseña"></span>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="confirmarC">Confirmar contraseña:<span class="required">*</span></label>
+                                <input type="password" id="confirmarC" name="confirmarC" class="form-control" placeholder="Confirmar contraseña">
+                                <span class="error-message" id="error-confirmarC"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                    <label for="documento">Título profesional o certificado:<span class="required">*</span></label>
+                    <label for="documento" class="upload-zone" id="upload-zone">
+                        <input type="file" id="documento" name="documento" accept=".pdf,.jpg,.jpeg,.png" hidden>
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+                            <path d="M7 9l5-5 5 5"/>
+                            <path d="M12 4v12"/>
+                        </svg>
+                        <span class="upload-text">Arrastra tu archivo aquí o <span class="upload-link">selecciónalo</span></span>
+                        <span class="upload-hint">PDF, JPG o PNG · máximo 5 MB</span>
+                    </label>
+                    <div class="file-chip" id="file-chip">
+                        <div class="file-info">
+                            <span class="file-name" id="file-name"></span>
+                            <span class="file-size" id="file-size"></span>
+                        </div>
+                        <button type="button" class="file-remove" id="file-remove" aria-label="Quitar archivo">&times;</button>
+                    </div>
+                    <span class="error-message" id="error-documento"></span>
+                    <p class="upload-note">Revisaremos tu documento. Te avisaremos por correo cuando tu cuenta esté aprobada.</p>
+                </div>
+                    <button type="submit" class="btn-register">REGISTRARSE</button>
+                </form>
+                <p class="login-link">Ya tienes cuenta? <a href="{% url 'accounts:login' %}">Iniciar sesión</a></p>
+            </div>
+        </div>
+    </main>
+</body>
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // Define las URLs de Django como variables globales
+    const LOGIN_URL = "{% url 'accounts:login' %}";
+</script>
+<script src="{% static 'accounts/js/documento.js' %}"></script>
+<script src="{% static 'accounts/js/registro.js' %}"></script>
+</html>

@@ -1,0 +1,28 @@
+.material-ayuda {
+  margin: 0 0 0.5rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.material-estado {
+  padding: 0.5rem 0;
+  text-align: center;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+ion-accordion ion-item[slot='header'] {
+  --padding-start: 0;
+  --color: var(--ion-color-primary);
+}
+
+.material-seccion {
+  padding: 0.25rem 0 0.75rem;
+
+  ion-item {
+    --padding-start: 0;
+    --color: var(--ion-color-primary);
+  }
+}

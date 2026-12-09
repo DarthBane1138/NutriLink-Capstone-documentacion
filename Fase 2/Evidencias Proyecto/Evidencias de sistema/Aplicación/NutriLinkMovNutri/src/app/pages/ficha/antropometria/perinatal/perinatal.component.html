@@ -1,0 +1,25 @@
+<!-- Los textos de la web -->
+<p class="perinatal-ayuda">Clasificación calculada con los datos de nacimiento</p>
+
+<div *ngIf="cargando" class="perinatal-estado">
+  <ion-spinner name="circular"></ion-spinner>
+</div>
+
+<div *ngIf="mensajeError" class="perinatal-estado">
+  <p>{{ mensajeError }}</p>
+  <ion-button fill="outline" size="small" (click)="cargar()">Reintentar</ion-button>
+</div>
+
+<ng-container *ngIf="filas.length > 0">
+  <div class="perinatal-tarjeta">
+    <div *ngFor="let fila of filas" class="perinatal-fila">
+      <p class="perinatal-nombre">{{ fila.nombre }}</p>
+      <p class="perinatal-valor">{{ fila.valor }}</p>
+    </div>
+  </div>
+
+  <p class="perinatal-ayuda">
+    La edad gestacional, el peso, la talla, el perímetro craneal y la talla de los padres se registran en Historial clínico.
+    Si la edad gestacional es menor de 37 semanas, el perfil queda como prematuro.
+  </p>
+</ng-container>

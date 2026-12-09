@@ -1,0 +1,110 @@
+<ion-header class="ion-padding-top">
+  <ion-toolbar class="toolbar">
+    <ion-back-button slot="start" defaultHref="/home" class="titulo-head"></ion-back-button>
+    <ion-title class="titulo-head">Datos Antropométricos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- Lista de fechas -->
+  <ion-card *ngIf="registrosAntropometria.length > 0">
+    <ion-card-header>
+      <ion-card-title>Selecciona una fecha de consulta</ion-card-title>
+    </ion-card-header>
+    <ion-card-content class="boton-fecha">
+
+      <!-- Mostrar siempre la última fecha -->
+      <ion-button class="fecha-btn" expand="block" color="primary"
+        (click)="mostrarRegistro(registrosAntropometria[0])">
+        {{ registrosAntropometria[0].fechaNatural }}
+      </ion-button>
+
+      <!-- Botón para desplegar/ocultar fechas anteriores -->
+      <ion-button fill="clear" size="small" class="ver-mas-fechas" (click)="mostrarTodasFechas = !mostrarTodasFechas">
+        {{ mostrarTodasFechas ? 'OCULTAR FECHAS' : 'VER MÁS FECHAS' }}
+      </ion-button>
+
+      <!-- Fechas colapsadas -->
+      <div *ngIf="mostrarTodasFechas">
+        <ion-button class="fecha-btn" expand="block"
+          *ngFor="let reg of registrosAntropometria.slice(1)"
+          (click)="mostrarRegistro(reg)">
+          {{ reg.fechaNatural }}
+        </ion-button>
+      </div>
+
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Resumen de la fecha seleccionada -->
+  <ion-card *ngIf="fecha" class="resumen">
+    <ion-card-header>
+      <ion-card-title>{{ formatearFechaNatural(fecha) }}</ion-card-title>
+      <ion-card-subtitle>{{ nombre_paciente }}</ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <!-- Medidas -->
+      <h3 class="seccion">Medidas</h3>
+      <div class="medidas">
+        <div class="medida">
+          <span class="medida__valor">{{ peso }}<small>kg</small></span>
+          <span class="medida__etiqueta">Peso</span>
+        </div>
+        <div class="medida">
+          <span class="medida__valor">{{ talla }}<small>cm</small></span>
+          <span class="medida__etiqueta">Talla</span>
+        </div>
+        <div class="medida">
+          <span class="medida__valor">{{ cintura }}<small>cm</small></span>
+          <span class="medida__etiqueta">Cintura</span>
+        </div>
+      </div>
+
+      <!-- Indicadores -->
+      <ng-container *ngIf="calculosAntropometricos">
+        <h3 class="seccion">Indicadores</h3>
+        <div class="medidas">
+          <div class="medida">
+            <span class="medida__valor">{{ calculosAntropometricos.imc }}</span>
+            <span class="medida__etiqueta">IMC</span>
+          </div>
+          <div class="medida">
+            <span class="medida__valor">{{ calculosAntropometricos.indice_cintura_talla }}</span>
+            <span class="medida__etiqueta">Cintura/Talla</span>
+          </div>
+          <div class="medida">
+            <span class="medida__valor">{{ calculosAntropometricos.porc_grasa }}</span>
+            <span class="medida__etiqueta">% Grasa</span>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Diagnósticos -->
+      <h3 class="seccion">Diagnósticos</h3>
+      <ng-container *ngIf="diagnosticosAntropometricos && diagnosticosAntropometricos.length > 0; else sinDiagnosticos">
+        <div class="diagnostico" *ngFor="let diagnostico of diagnosticosAntropometricos">
+          <ion-icon name="medkit-outline"></ion-icon>
+          <span>{{ diagnostico }}</span>
+        </div>
+      </ng-container>
+      <ng-template #sinDiagnosticos>
+        <p class="sin-datos">No hay diagnósticos disponibles para la fecha seleccionada.</p>
+      </ng-template>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Tarjeta de error si no hay cálculos -->
+  <ion-card *ngIf="mensajeErrorCalculos" class="error">
+    <ion-card-header>
+      <ion-card-title>Error al obtener cálculos</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p>{{ mensajeErrorCalculos }}</p>
+    </ion-card-content>
+  </ion-card>
+
+</ion-content>
+
+<app-nav-bar></app-nav-bar>

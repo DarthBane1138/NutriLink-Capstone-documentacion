@@ -1,0 +1,32 @@
+<h2 class="historial-titulo">Historial de encuestas</h2>
+
+<div *ngIf="cargando && !listo" class="historial-estado">
+  <ion-spinner name="circular"></ion-spinner>
+</div>
+
+<div *ngIf="error" class="historial-estado">
+  <p>{{ error }}</p>
+  <ion-button fill="outline" size="small" (click)="reintentar.emit()">Reintentar</ion-button>
+</div>
+
+<ng-container *ngIf="listo && !error">
+  <!-- El texto de la web -->
+  <p *ngIf="filas.length === 0" class="historial-vacio">Todavía no hay encuestas registradas para este paciente.</p>
+  <ion-accordion-group *ngIf="filas.length > 0" class="historial-lista" [multiple]="true">
+    <ion-accordion *ngFor="let fila of filas" [value]="'encuesta-' + fila.id">
+      <ion-item slot="header">
+        <span slot="start" class="historial-punto" [ngClass]="'historial-punto-' + fila.color" aria-hidden="true"></span>
+        <ion-label>
+          <h3>{{ fila.fecha }}</h3>
+          <p>{{ fila.dieta }}</p>
+        </ion-label>
+        <span slot="end" class="historial-puntaje">{{ fila.puntaje }}</span>
+      </ion-item>
+      <div slot="content" class="historial-detalle">
+        <p><strong>Categoría:</strong> {{ fila.categoria }}</p>
+        <p><strong>Otras dietas:</strong> {{ fila.otras }}</p>
+        <p><strong>Suplementos:</strong> {{ fila.suplementos }}</p>
+      </div>
+    </ion-accordion>
+  </ion-accordion-group>
+</ng-container>

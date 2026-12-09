@@ -1,0 +1,59 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <!-- Los textos de la web -->
+    <ion-title>Subir examen</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Cerrar" [disabled]="subiendo" (click)="cerrar()">
+        <ion-icon slot="icon-only" name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-input class="subida-campo" label="Nombre del examen *" labelPlacement="stacked" fill="outline"
+    placeholder="Ej: Perfil lipídico" [maxlength]="largoNombre" [(ngModel)]="nombre"></ion-input>
+
+  <ion-input class="subida-campo" type="date" label="Fecha del examen" labelPlacement="stacked" fill="outline"
+    [max]="hoy" [(ngModel)]="fecha"></ion-input>
+
+  <ion-select class="subida-campo" label="Tipo de examen" labelPlacement="stacked" fill="outline" interface="popover"
+    [(ngModel)]="idTipo">
+    <ion-select-option [value]="null">Sin clasificar</ion-select-option>
+    <ion-select-option *ngFor="let tipo of tipos" [value]="tipo.id_tipo_examen">{{ tipo.descripcion }}</ion-select-option>
+  </ion-select>
+
+  <p class="subida-etiqueta">Archivo *</p>
+  <!-- El selector de archivos de Android; no deja copias en el teléfono -->
+  <input #selectorArchivo type="file" hidden [accept]="tiposAceptados" (change)="alElegirArchivo($event)">
+  <ion-button expand="block" fill="outline" [disabled]="subiendo || capturando" (click)="elegirArchivo()">
+    <ion-icon slot="start" name="folder-open-outline" aria-hidden="true"></ion-icon>
+    Elegir archivo
+  </ion-button>
+
+  <!-- Como NutriLinkMov. Solo en la app instalada; el escáner, solo en Android. -->
+  <div *ngIf="puedeTomarFoto || puedeEscanear" class="subida-captura">
+    <ion-button *ngIf="puedeTomarFoto" fill="outline" [disabled]="subiendo || capturando" (click)="tomarFoto()">
+      <ion-icon slot="start" name="camera-outline" aria-hidden="true"></ion-icon>
+      Tomar foto
+    </ion-button>
+    <ion-button *ngIf="puedeEscanear" fill="outline" [disabled]="subiendo || capturando" (click)="escanear()">
+      <ion-icon slot="start" name="scan-outline" aria-hidden="true"></ion-icon>
+      Escanear
+    </ion-button>
+  </div>
+
+  <p *ngIf="descripcionArchivo" class="subida-archivo">{{ descripcionArchivo }}</p>
+  <p *ngIf="errorArchivo" class="subida-error">{{ errorArchivo }}</p>
+  <p class="subida-ayuda">Solo PDF, JPG, PNG y WEBP, hasta 5 MB.</p>
+
+  <!-- El texto de la web -->
+  <p *ngIf="atencion" class="subida-cita">Se vinculará a la atención del {{ atencion }}</p>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar class="subida-pie">
+    <!-- Con un archivo elegido que no pasa la revisión no se puede intentar subir: el motivo ya está en rojo -->
+    <ion-button expand="block" [disabled]="subiendo || capturando || !!errorArchivo" (click)="subir()">Subir examen</ion-button>
+  </ion-toolbar>
+</ion-footer>

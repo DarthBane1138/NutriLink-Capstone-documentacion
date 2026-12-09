@@ -1,0 +1,11 @@
+<div *ngFor="let tiempo of tiempos" class="porciones-tarjeta">
+  <!-- El tiempo de comida a la izquierda y la hora a la derecha, como en un registro anterior -->
+  <div class="porciones-cabecera">
+    <p class="porciones-tiempo">{{ tiempo.nombre }}</p>
+    <p class="porciones-hora">{{ tiempo.hora || 'Sin hora' }}</p>
+  </div>
+  <p *ngFor="let grupo of tiempo.grupos" class="porciones-grupo">
+    <span>{{ grupo.nombre }}</span>
+    <strong>{{ grupo.porciones }}</strong>
+  </p>
+</div>

@@ -1,0 +1,102 @@
+ion-content {
+  --background: #f5f8fa;
+}
+
+/* "Back" legible sobre el header oscuro */
+ion-back-button {
+  --color: #ffffff;
+}
+
+.panel-uno {
+  padding: 1.25rem 1rem 0.5rem;
+
+  h1 {
+    font-size: 1.4rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: #173B4C;
+    margin: 0;
+  }
+}
+ion-content ion-item {
+  --background: transparent;
+  --background-activated: transparent;
+  --background-focused: transparent;
+  --background-hover: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --inner-border-width: 0;
+  --border-width: 0;
+  --min-height: 0;
+  margin: 0 1rem;
+}
+
+/* Tarjeta */
+.nutricionista-card {
+  width: 100%;
+  background-color: #ffffff;
+  margin: 8px 0;
+  border-radius: 20px;
+  border-left: 5px solid #156FB1;
+  box-shadow: 0 4px 16px rgba(23, 59, 76, 0.08);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:active {
+    transform: scale(0.98);
+    box-shadow: 0 2px 8px rgba(23, 59, 76, 0.08);
+  }
+}
+
+.nutricionista-card ion-card-header {
+  padding: 16px 16px 8px;
+}
+
+/* Primer título: nombre */
+.nutricionista-card ion-card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #173B4C;
+  margin-bottom: 4px;
+}
+
+/* Segundo título: correo */
+.nutricionista-card ion-card-title + ion-card-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #747474;
+  margin-bottom: 0;
+}
+
+.nutricionista-card ion-card-subtitle {
+  font-size: 1rem;
+  color: #747474;
+}
+
+/* Contenedor de chips */
+.especialidad-chip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px 16px;
+
+  ion-chip {
+    --background: #E3F0FF;
+    --color: #156FB1;
+    font-weight: 600;
+    font-size: 0.8rem;
+    margin: 0;
+  }
+}
+
+/* Sin especialidades */
+.sin-especialidad {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 0 16px 16px;
+  margin: 0;
+  font-size: 0.85rem;
+  color: #747474;
+}

@@ -1,0 +1,93 @@
+// Los mismos estilos del historial clínico
+.antropometria-estado {
+  padding: 2rem 1rem 0;
+  text-align: center;
+}
+
+.antropometria-paciente {
+  padding: 1rem 1rem 0.75rem;
+
+  h2 {
+    margin: 0;
+    color: var(--ion-color-primary);
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    color: var(--nl-texto-suave);
+  }
+}
+
+ion-accordion-group {
+  padding-bottom: 1rem;
+}
+
+ion-accordion ion-item[slot='header'] {
+  --color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.antropometria-seccion {
+  padding: 0.75rem 1rem 1rem;
+}
+
+.antropometria-campo {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.antropometria-ayuda {
+  margin: 0 0 0.75rem;
+  color: var(--nl-texto-suave);
+  font-size: 0.9rem;
+}
+
+.antropometria-ayuda-campo {
+  margin-top: -0.5rem;
+}
+
+// El aviso amarillo del historial
+.antropometria-aviso {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-aviso-borde);
+  border-radius: 8px;
+  background: var(--nl-aviso-fondo);
+  color: var(--nl-aviso-texto);
+}
+
+.antropometria-tarjeta {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--nl-borde);
+  border-radius: 8px;
+
+  p {
+    margin: 0;
+  }
+
+  .antropometria-tarjeta-fecha {
+    margin-bottom: 0.5rem;
+    color: var(--ion-color-primary);
+    font-weight: bold;
+  }
+}
+
+.antropometria-tarjeta-medida {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.2rem 0;
+  color: var(--nl-texto-suave);
+
+  strong {
+    color: var(--ion-color-primary);
+    white-space: nowrap;
+  }
+}
+
+.antropometria-pie {
+  padding: 0 0.5rem;
+}

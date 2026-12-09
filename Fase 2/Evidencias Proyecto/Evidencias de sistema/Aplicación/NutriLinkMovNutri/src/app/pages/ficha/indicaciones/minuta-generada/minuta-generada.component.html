@@ -1,0 +1,68 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <ion-title>Minuta generada</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Cerrar" (click)="cerrar()">
+        <ion-icon slot="icon-only" name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="cargando" class="generada-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+
+  <div *ngIf="mensajeError" class="generada-estado">
+    <p>{{ mensajeError }}</p>
+    <ion-button fill="outline" (click)="cargar()">Reintentar</ion-button>
+  </div>
+
+  <!-- Los textos de la web, también los que pone solo al exportar: la instrucción y la fecha -->
+  <div *ngIf="cargada" class="generada">
+    <p class="generada-ayuda">Escoja 1 de las opciones por cada grupo de alimentos</p>
+    <h2>Plan de Alimentación para {{ nombre }}</h2>
+    <p *ngIf="fechaTexto" class="generada-ayuda">Fecha: {{ fechaTexto }}</p>
+    <p *ngIf="tiempos.length === 0" class="generada-ayuda">No hay tiempos de comida definidos en la minuta generada.</p>
+
+    <section *ngFor="let tiempo of tiempos" class="generada-tiempo">
+      <div class="generada-cabecera">
+        <h3>{{ tiempo.nombre }}</h3>
+        <span *ngIf="tiempo.hora">Hora Sugerida: {{ tiempo.hora }}</span>
+      </div>
+      <!-- La web no muestra nada bajo un tiempo sin alimentos para elegir -->
+      <p *ngIf="tiempo.grupos.length === 0" class="generada-ayuda">Sin opciones de alimentos.</p>
+
+      <div *ngFor="let grupo of tiempo.grupos" class="generada-grupo">
+        <div class="generada-cabecera">
+          <h4>{{ grupo.nombre }}</h4>
+          <ion-button fill="clear" size="small" (click)="alternar(grupo)">{{ editando === grupo ? 'Listo' : 'Editar' }}</ion-button>
+        </div>
+        <ion-textarea *ngIf="editando === grupo; else textoDelGrupo" [attr.aria-label]="'Opciones de ' + grupo.nombre" fill="outline"
+          [autoGrow]="true" [(ngModel)]="grupo.texto" (ngModelChange)="marcarCambio()"></ion-textarea>
+        <ng-template #textoDelGrupo>
+          <p class="generada-texto">{{ grupo.texto }}</p>
+        </ng-template>
+      </div>
+    </section>
+
+    <!-- Como en la web, al final y antes de las indicaciones -->
+    <app-insulina-ejercicio [dosis]="dosis" [ejercicio]="ejercicio"></app-insulina-ejercicio>
+    <div *ngIf="cargandoEspecialidades" class="generada-especialidades">
+      <ion-spinner name="circular"></ion-spinner>
+    </div>
+    <div *ngIf="errorEspecialidades" class="generada-especialidades">
+      <p>{{ errorEspecialidades }}</p>
+      <ion-button fill="outline" size="small" (click)="cargarEspecialidades()">Reintentar</ion-button>
+    </div>
+
+    <!-- El texto de la web -->
+    <section class="generada-tiempo">
+      <h3 class="generada-titulo-indicaciones">Indicaciones Adicionales</h3>
+      <ion-textarea aria-label="Indicaciones adicionales" fill="outline" [autoGrow]="true" [rows]="4"
+        placeholder="Ej: Mantener una buena hidratación, realizar actividad física regularmente..." [(ngModel)]="indicaciones"
+        (ngModelChange)="marcarCambio()"></ion-textarea>
+    </section>
+  </div>
+</ion-content>

@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==9.1.1
+reportlab==5.0.1
+# RAM en procesador.cli --medir y scripts/comparar_ocr.py (Docling ya lo instala; queda fijo aquí).
+psutil==7.2.2

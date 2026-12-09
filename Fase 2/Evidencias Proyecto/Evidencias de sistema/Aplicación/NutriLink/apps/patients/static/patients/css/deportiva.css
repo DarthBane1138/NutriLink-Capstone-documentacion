@@ -1,0 +1,207 @@
+:root {
+    font-size: 16px;
+    --primary-color: #173b4c;
+    --secondary-color: #3f5c69;
+    --accent-color: #62f485;
+    --text-color: #000000;
+    --light-text: #747474;
+    --white: #ffffff;
+    --save: #03d435;
+}
+
+.deportiva-content {
+    margin-top: 2%;
+    margin-bottom: 5%;
+    position: relative;
+}
+
+.deportiva-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.25rem;
+}
+
+.deportiva-help-btn {
+    align-items: center;
+    background: var(--white);
+    border: 2px solid var(--primary-color);
+    border-radius: 50%;
+    color: var(--primary-color);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 1.15rem;
+    font-weight: 700;
+    height: 38px;
+    justify-content: center;
+    line-height: 1;
+    transition: background 0.2s, color 0.2s;
+    width: 38px;
+}
+
+.deportiva-help-btn:hover,
+.deportiva-help-btn:focus {
+    background: var(--primary-color);
+    color: var(--white);
+    outline: none;
+}
+
+.deportiva-help-modal .modal-title {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.deportiva-help-body h6 {
+    color: var(--primary-color);
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    margin-top: 1.1rem;
+}
+
+.deportiva-help-body h6:first-of-type {
+    margin-top: 0;
+}
+
+.deportiva-help-body p,
+.deportiva-help-body li {
+    color: var(--secondary-color);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.deportiva-help-body ul,
+.deportiva-help-body ol {
+    margin-bottom: 0.5rem;
+    padding-left: 1.25rem;
+}
+
+.btn-modal-help {
+    margin-top: 0;
+    min-width: 140px;
+}
+
+.deportiva-row {
+    margin-bottom: 1rem;
+}
+
+.deportiva-card {
+    height: 100%;
+    margin-bottom: 1rem;
+}
+
+.deportiva-card .btn-update {
+    margin-top: 18px;
+}
+
+.deportiva-reminder,
+.deportiva-hint {
+    background: #f0f7ff;
+    border-left: 4px solid #0d6efd;
+    border-radius: 6px;
+    color: var(--secondary-color);
+    font-size: 0.85rem;
+    padding: 10px 12px;
+}
+
+.deportiva-hint.warning {
+    background: #fff8e6;
+    border-left-color: #e0a800;
+}
+
+.hint-text {
+    color: var(--light-text);
+    font-size: 0.8rem;
+}
+
+.deportiva-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    background: #fafafa;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.deportiva-metrics div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.deportiva-metrics span {
+    color: var(--light-text);
+    font-size: 0.75rem;
+}
+
+.deportiva-metrics strong {
+    color: var(--primary-color);
+    font-size: 0.95rem;
+}
+
+.deportiva-divider {
+    margin: 24px 0 16px;
+}
+
+.btn-secondary-action {
+    background: var(--primary-color);
+}
+
+.btn-secondary-action:hover {
+    background: var(--secondary-color);
+}
+
+.deportiva-table {
+    font-size: 0.85rem;
+}
+
+.deportiva-table th {
+    color: var(--secondary-color);
+    font-weight: 600;
+}
+
+.deportiva-table .button-eliminar-fila {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.deportiva-table .button-eliminar-fila i {
+    pointer-events: none;
+    margin-right: 0;
+}
+
+.semaforo-badge {
+    display: inline-block;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    text-transform: uppercase;
+}
+
+.semaforo-verde {
+    background: #d1f4dd;
+    color: #146c43;
+}
+
+.semaforo-amarillo {
+    background: #fff3cd;
+    color: #997404;
+}
+
+.semaforo-rojo {
+    background: #f8d7da;
+    color: #b02a37;
+}
+
+.deportiva-checklist {
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+    .deportiva-metrics {
+        grid-template-columns: 1fr;
+    }
+}

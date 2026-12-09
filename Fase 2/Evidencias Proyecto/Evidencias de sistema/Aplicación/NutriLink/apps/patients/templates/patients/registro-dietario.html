@@ -1,0 +1,240 @@
+{% extends 'basePerfil.html' %}
+{% load static %}
+{% block title %}Registro Dietario 24 Horas{% endblock %}
+
+{% block head_extra %}
+  <link rel="stylesheet" href="{% static 'css/registro-dietario.css' %}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+{% endblock %}
+
+{% block perfilcontent %}
+<div class="registro-dietario-content patient-content mb-5">
+    <div  style="margin-bottom: 25px; background-color: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #e0e0e0;">
+        <div class="registro-toolbar">
+            <button type="button" class="registro-help-btn" data-bs-toggle="modal" data-bs-target="#modalAyudaRegistro" aria-label="¿Cómo usar esta sección?" title="¿Cómo usar esta sección?">?</button>
+        </div>
+        <h2 style="color: #173b4c; text-align: center; margin-bottom: 15px; border-bottom: 2px solid #62f485; padding-bottom: 8px;">Registro de 24 horas</h2>
+
+        <input type="hidden" id="paciente-id" value="{{ paciente.id_paciente }}">
+        {% csrf_token %}
+
+        <div class="registro-selector-container">
+            <label for="registro-date-selector">Seleccionar registros anteriores:</label>
+            <select id="registro-date-selector" class="registro-date-selector">
+                <option value="" selected disabled>Cargando fechas disponibles...</option>
+                </select>
+            </div>
+            
+            <div id="adecuacion-registro-section">
+            <h3 class="card-title mb-1 text-center mt-2">Resumen Nutricional y Adecuación</h3>
+            <table id="tabla-resumen-adecuacion" class="adecuacion-table">
+                <thead>
+                    <tr>
+                        <th>Nutriente</th>
+                        <th>Total Consumido</th>
+                        <th>Requerimiento</th>
+                        <th>% Adecuación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Energía (Kcal)</td><td data-consumido="dieta_calorias">-</td><td data-requerimiento="requerimiento_calorico">-</td><td data-adecuacion="porc_adecuacion_calorico">- %</td></tr>
+                    <tr><td>Proteínas (g)</td><td data-consumido="dieta_proteinas">-</td><td data-requerimiento="requerimiento_proteinas">-</td><td data-adecuacion="porc_adec_proteinas">- %</td></tr>
+                    <tr><td>Carbohidratos (g)</td><td data-consumido="dieta_carbohidratos">-</td><td data-requerimiento="requerimiento_carbohidratos">-</td><td data-adecuacion="porc_adec_carbohidratos">- %</td></tr>
+                    <tr><td>Lípidos (g)</td><td data-consumido="dieta_lipidos">-</td><td data-requerimiento="requerimiento_lipidos">-</td><td data-adecuacion="porc_adec_lipidos">- %</td></tr>
+                    <tr><td>Omega 3 (g)</td><td data-consumido="dieta_n3">-</td><td data-requerimiento="requerimiento_n3">-</td><td data-adecuacion="porc_adec_n3">- %</td></tr>
+                    <tr><td>Vitamina A (µg RE)</td><td data-consumido="dieta_vita">-</td><td data-requerimiento="requerimiento_vita">-</td><td data-adecuacion="porc_adec_vita">- %</td></tr>
+                    <tr><td>Vitamina B12 (µg)</td><td data-consumido="dieta_b12">-</td><td data-requerimiento="requerimiento_b12">-</td><td data-adecuacion="porc_adec_b12">- %</td></tr>
+                    <tr><td>Calcio (mg)</td><td data-consumido="dieta_calcio">-</td><td data-requerimiento="requerimiento_calcio">-</td><td data-adecuacion="porc_adec_calcio">- %</td></tr>
+                    <tr><td>Hierro (mg)</td><td data-consumido="dieta_hierro">-</td><td data-requerimiento="requerimiento_hierro">-</td><td data-adecuacion="porc_adec_hierro">- %</td></tr>
+                    <tr><td>Selenio (µg)</td><td data-consumido="dieta_selenio">-</td><td data-requerimiento="requerimiento_selenio">-</td><td data-adecuacion="porc_adec_selenio">- %</td></tr>
+                    <tr><td>Zinc (mg)</td><td data-consumido="dieta_zinc">-</td><td data-requerimiento="requerimiento_zinc">-</td><td data-adecuacion="porc_adec_zinc">- %</td></tr>
+                    <tr><td>Potasio (mg)</td><td data-consumido="dieta_potasio">-</td><td data-requerimiento="requerimiento_potasio">-</td><td data-adecuacion="porc_adec_potasio">- %</td></tr>
+                    <tr><td>Sodio (mg)</td><td data-consumido="dieta_sodio">-</td><td data-requerimiento="requerimiento_sodio">-</td><td data-adecuacion="porc_adec_sodio">- %</td></tr>
+                </tbody>
+            </table>
+            <div class="grafico-adecuacion-container">
+                {% if grafico_adecuacion_html %}
+                    {{ grafico_adecuacion_html|safe }}
+                {% else %}
+                    <p>Seleccione un registro o guarde uno nuevo para ver el gráfico de adecuación.</p>
+                {% endif %}
+            </div>
+            <div id="adecuacion-status">Los cálculos de adecuación aparecerán aquí una vez guardado el registro o al cargar datos.</div>
+        </div>
+
+        <div id="tiempos-comida-container">
+            <!-- Los bloques de tiempo de comida se añadirán aquí dinámicamente -->
+        </div>
+        
+        <div class="notas-registro-container" style="margin-top: 25px; margin-bottom: 15px;">
+            <h3>Notas</h3>
+            <textarea id="notas-generales-registro" name="notas_generales_registro" class="textarea-notas" rows="4" placeholder="Suplementos / agua consumida / etc."></textarea>
+        </div>
+
+        <div class="acciones-pagina" style="margin-top: 20px; margin-bottom: 25px; display: flex; gap: 10px;">
+            <button type="button" id="btn-anadir-tiempo-comida" class="button-secondary" style="margin-left: 10px; background-color: #62f485; color: rgb(0, 0, 0); border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer;">Añadir Tiempo de Comida</button>
+            <button type="button" id="btn-guardar-registro-completo" class="button-primary" style="display: none; background-color: #173b4c; color: #ffffff; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer;">Guardar y Calcular Adecuación</button>
+        </div>
+
+
+        <!-- Modal para agregar alimento -->
+        <div class="modal fade" id="agregarAlimentoModal" tabindex="-1" aria-labelledby="agregarAlimentoModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header background"> 
+                        <h5 class="modal-title" id="agregarAlimentoModalLabel">
+                            <i class="fas fa-plus-circle me-2"></i>
+                            Agregar Nuevo Alimento
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button> 
+                    </div>
+                    <div class="modal-body">
+                        <form id="nuevoAlimentoFormRegistro">
+                            {% csrf_token %} 
+                            <fieldset class="info-basica-section mb-4">
+                                <legend class="section-title">Información Básica</legend>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Nombre del alimento: <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="nombre_alimento" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Grupo alimenticio: <span class="text-danger">*</span></label>
+                                        <select class="form-select" name="id_grupo_alimenticio" required>
+                                            <option value="">Seleccionar grupo</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Origen (ej: USDA, Envase):</label>
+                                        <input type="text" class="form-control" name="origen" value="Personalizado">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Medida (ej: tazas): <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="medida" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">N° medidas por porción: <span class="text-danger">*</span></label>
+                                        <input type="number" step="0.01" min="0" class="form-control" name="numero_medida" required>
+                                    </div>
+                                    <div class="col-md-6"> 
+                                        <label class="form-label">Masa (total por porción): <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="number" step="0.01" min="0" class="form-control" name="cantidad_porcion" required>
+                                            <span class="input-group-text">gr/ml</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </fieldset>
+                            <fieldset class="macronutrientes-section mb-4">
+                                <legend class="section-title">Macronutrientes (total por porción indicada)</legend>
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <label class="form-label">Energía (kcal): <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="number" step="0.1" min="0" class="form-control" name="kcal" required>
+                                            <span class="input-group-text">kcal</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Proteínas (g): <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="number" step="0.01" min="0" class="form-control" name="proteinas_gr" required>
+                                            <span class="input-group-text">g</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Lípidos (g): <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="number" step="0.01" min="0" class="form-control" name="lipidos_gr" required>
+                                            <span class="input-group-text">g</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Carbohidratos (g): <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="number" step="0.01" min="0" class="form-control" name="carbohidratos_gr" required>
+                                            <span class="input-group-text">g</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </fieldset>
+                            <fieldset class="micronutrientes-section mb-4">
+                                <legend class="section-title">Micronutrientes (opcionales, total por porción indicada)</legend>
+                                <div class="row g-3">
+                                    <!-- Inputs para micronutrientes (igual que en bdcrud.html) -->
+                                    <div class="col-md-4"><label class="form-label">Omega 3 (g):</label><div class="input-group"><input type="number" step="0.01" min="0" class="form-control" name="omega_gr"><span class="input-group-text">g</span></div></div>
+                                    <div class="col-md-4"><label class="form-label">Vitamina A (µg RE):</label><div class="input-group"><input type="number" step="0.01" min="0" class="form-control" name="vitamina_a_mcg"><span class="input-group-text">µg RE</span></div></div>
+                                    <div class="col-md-4"><label class="form-label">Vitamina B12 (µg):</label><div class="input-group"><input type="number" step="0.01" min="0" class="form-control" name="vitamina_b12_mcg"><span class="input-group-text">µg</span></div></div>
+                                    <div class="col-md-4"><label class="form-label">Calcio (mg):</label><div class="input-group"><input type="number" step="0.01" min="0" class="form-control" name="calcio_mg"><span class="input-group-text">mg</span></div></div>
+                                    <div class="col-md-4"><label class="form-label">Hierro (mg):</label><div class="input-group"><input type="number" step="0.01" min="0" class="form-control" name="hierro_mg"><span class="input-group-text">mg</span></div></div>
+                                    <div class="col-md-4"><label class="form-label">Selenio (µg):</label><div class="input-group"><input type="number" step="0.01" min="0" class="form-control" name="selenio_mcg"><span class="input-group-text">µg</span></div></div>
+                                    <div class="col-md-4"><label class="form-label">Zinc (mg):</label><div class="input-group"><input type="number" step="0.01" min="0" class="form-control" name="zinc_mg"><span class="input-group-text">mg</span></div></div>
+                                    <div class="col-md-4"><label class="form-label">Potasio (mg):</label><div class="input-group"><input type="number" step="0.01" min="0" class="form-control" name="potasio_mg"><span class="input-group-text">mg</span></div></div>
+                                    <div class="col-md-4"><label class="form-label">Sodio (mg):</label><div class="input-group"><input type="number" step="0.01" min="0" class="form-control" name="sodio_mg"><span class="input-group-text">mg</span></div></div>
+                                </div>
+                            </fieldset>
+                            <div class="d-flex justify-content-end gap-2 mt-4">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="fas fa-times me-2"></i>Cancelar
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Guardar Alimento
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalAyudaRegistro" tabindex="-1" aria-labelledby="modalAyudaRegistroLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+    <div class="modal-content registro-help-modal">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalAyudaRegistroLabel">¿Cómo usar Registro de 24 horas?</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body registro-help-body">
+        <p>Aquí se anota lo que la persona comió en un día y se compara con el requerimiento ya guardado. <strong>Registro actual</strong> se puede editar. Una fecha anterior solo se puede consultar.</p>
+        <p>Para entrar hace falta la actividad física (en Antropometría y requerimientos), el factor patológico (en Historial clínico) y un requerimiento calculado. Si falta alguno, la página pide completarlo antes de seguir.</p>
+
+        <h6>1. Resumen y adecuación</h6>
+        <p>La tabla muestra lo consumido, el requerimiento y el porcentaje de adecuación de energía, proteínas, carbohidratos, lípidos, omega 3, vitamina A, vitamina B12, calcio, hierro, selenio, zinc, potasio y sodio. El gráfico de abajo usa los mismos datos. Se actualiza al guardar o al abrir un registro anterior.</p>
+
+        <h6>2. Tiempos de comida</h6>
+        <p>Cada bloque tiene un tiempo (desayuno, almuerzo, etc.) y una hora. Un mismo tiempo no se puede repetir. Los bloques se ordenan por la hora.</p>
+        <p><strong>Añadir Tiempo de Comida</strong> crea un bloque nuevo. <strong>Eliminar</strong>, en un bloque ya guardado, borra ese tiempo y sus alimentos de la base de datos, después de confirmar. Un bloque que todavía no se guardó solo desaparece de la pantalla.</p>
+
+        <h6>3. Alimentos</h6>
+        <p>El botón del alimento abre una lista flotante. Escribe para filtrar: muestra hasta 40 resultados y pide seguir escribiendo si hay más. Las flechas mueven el resaltado, Enter elige y Escape cierra la lista.</p>
+        <p>Al elegir un alimento se llenan la medida, los gramos y los nutrientes según las <strong>porciones</strong>. Esos valores se calculan solos; lo que se escribe es el número de porciones. <strong>Añadir Alimento</strong> agrega otra fila al mismo tiempo.</p>
+        <p>El ícono de basura quita la fila. Si el alimento ya estaba guardado, lo borra de la base de datos después de confirmar. El ícono <strong>+</strong> crea un alimento nuevo: nombre, grupo, medida, porción y macros son obligatorios; los micronutrientes son opcionales. Queda disponible para los próximos registros.</p>
+
+        <h6>4. Notas y guardado</h6>
+        <p>En <strong>Notas</strong> se anotan suplementos, agua u otra observación. Se guardan junto con el registro.</p>
+        <p><strong>Guardar y calcular adecuación</strong> exige, en cada fila con alimento, el tiempo, la hora y porciones mayores que 0. Los bloques vacíos se ignoran. Después del guardado se actualizan la tabla y el gráfico. Para volver a editar, elige <strong>Registro actual (editable)</strong> en el selector de arriba.</p>
+
+        <h6>Orden sugerido en una consulta</h6>
+        <ol>
+          <li>Confirmar actividad física, factor patológico y requerimiento</li>
+          <li>Agregar cada tiempo de comida con su hora</li>
+          <li>Elegir alimentos y porciones</li>
+          <li>Escribir las notas</li>
+          <li>Guardar y revisar la adecuación</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-update btn-modal-help" data-bs-dismiss="modal">ENTENDIDO</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'patients/js/registro-dietario.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,12 @@
+# La imagen solo necesita procesador/ y requirements.txt (ver Dockerfile).
+.git
+.venv
+.env
+.pytest_cache
+**/__pycache__
+salida
+tests
+scripts
+*.md
+requirements-dev.txt
+pyproject.toml

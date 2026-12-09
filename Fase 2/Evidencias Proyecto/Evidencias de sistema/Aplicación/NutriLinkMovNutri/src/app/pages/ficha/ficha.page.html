@@ -1,0 +1,55 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/pacientes"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Ficha</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<!-- Sin menú inferior: se vuelve con la flecha o con atrás, y los formularios de la ficha ganan espacio -->
+<ion-content>
+  <div *ngIf="cargando" class="ficha-estado">
+    <ion-spinner name="circular"></ion-spinner>
+  </div>
+
+  <div *ngIf="mensajeError" class="ficha-estado">
+    <p>{{ mensajeError }}</p>
+    <ion-button fill="outline" (click)="cargarPaciente()">Reintentar</ion-button>
+  </div>
+
+  <ng-container *ngIf="datos.length > 0">
+    <div class="ficha-cabecera">
+      <div class="ficha-avatar" aria-hidden="true">{{ inicialesAvatar }}</div>
+      <h1 class="ficha-nombre">{{ nombre }}</h1>
+    </div>
+
+    <ion-card class="ficha-tarjeta">
+      <ion-card-header>
+        <ion-card-title>Datos personales</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="full">
+          <ion-item *ngFor="let dato of datos">
+            <ion-icon [name]="dato.icono" slot="start" aria-hidden="true"></ion-icon>
+            <ion-label class="ion-text-wrap">
+              <p>{{ dato.titulo }}</p>
+              <h3>{{ dato.valor }}</h3>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-list class="ficha-secciones" lines="full">
+      <ion-item *ngFor="let seccion of secciones" [button]="seccion.disponible" [disabled]="!seccion.disponible" detail
+        (click)="abrirSeccion(seccion)">
+        <ion-icon [name]="seccion.icono" slot="start" aria-hidden="true"></ion-icon>
+        <ion-label>
+          <h3>{{ seccion.titulo }}</h3>
+          <p *ngIf="!seccion.disponible">Próximamente</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </ng-container>
+</ion-content>

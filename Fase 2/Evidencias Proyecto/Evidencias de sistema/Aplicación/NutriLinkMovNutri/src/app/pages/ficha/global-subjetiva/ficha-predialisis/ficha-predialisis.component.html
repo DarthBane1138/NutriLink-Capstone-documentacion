@@ -1,0 +1,60 @@
+<ion-accordion-group [multiple]="true" [value]="abiertas">
+
+  <ion-accordion value="historia">
+    <ion-item slot="header">
+      <ion-label>Historia clínica</ion-label>
+    </ion-item>
+    <div slot="content" class="pre-seccion">
+      <app-campos-egs [campos]="pesos" [respuestas]="respuestas" [soloLectura]="soloLectura" [deshabilitada]="deshabilitada"
+        (cambio)="alCambiar()"></app-campos-egs>
+
+      <!-- Como la web: se marca solo, y no se puede elegir -->
+      <div class="pre-calculado">
+        <p class="pre-titulo">{{ cambioPorcentual.titulo }}</p>
+        <ion-radio-group class="pre-opciones" [value]="cambioMarcado">
+          <ion-radio *ngFor="let opcion of cambioPorcentual.opciones" [value]="opcion.valor" [disabled]="true" labelPlacement="end" justify="start">
+            {{ opcion.texto }}
+          </ion-radio>
+        </ion-radio-group>
+        <div class="pre-formula">
+          <p *ngFor="let linea of formula">{{ linea.texto }}<strong *ngIf="linea.resultado">{{ linea.resultado }}</strong></p>
+        </div>
+      </div>
+
+      <app-campos-egs [campos]="historia" [respuestas]="respuestas" [soloLectura]="soloLectura" [deshabilitada]="deshabilitada"
+        (cambio)="alCambiar()"></app-campos-egs>
+    </div>
+  </ion-accordion>
+
+  <ion-accordion value="exploracion">
+    <ion-item slot="header">
+      <ion-label>Exploración física</ion-label>
+    </ion-item>
+    <div slot="content" class="pre-seccion">
+      <app-campos-egs [campos]="exploracion" [respuestas]="respuestas" [soloLectura]="soloLectura" [deshabilitada]="deshabilitada"
+        (cambio)="alCambiar()"></app-campos-egs>
+    </div>
+  </ion-accordion>
+
+  <ion-accordion value="clase">
+    <ion-item slot="header">
+      <ion-label>Clasificación global</ion-label>
+    </ion-item>
+    <div slot="content" class="pre-seccion">
+      <app-campos-egs [campos]="clases" [respuestas]="respuestas" [soloLectura]="soloLectura" [deshabilitada]="deshabilitada"
+        (cambio)="alCambiar()"></app-campos-egs>
+    </div>
+  </ion-accordion>
+
+</ion-accordion-group>
+
+<!-- Lo que muestra la web bajo la ficha. En una encuesta guardada, la página muestra el resultado de la base. -->
+<div *ngIf="!soloLectura" class="pre-clase" role="status">
+  <ng-container *ngIf="clase; else sinClase">
+    <span>Clase elegida</span>
+    <strong>{{ clase }}</strong>
+  </ng-container>
+  <ng-template #sinClase>
+    <p>La clase aparece cuando se elige.</p>
+  </ng-template>
+</div>

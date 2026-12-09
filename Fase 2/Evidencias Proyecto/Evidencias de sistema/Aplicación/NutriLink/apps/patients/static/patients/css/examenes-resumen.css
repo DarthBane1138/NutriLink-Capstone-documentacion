@@ -1,0 +1,200 @@
+/* Resumen de un examen (Paso 12.5), en un modal que abre el botón de cada examen de la lista.
+   Usa las variables de examenes.css y .lector-actualizar de examenes-lector.css, que se cargan antes. */
+
+/* Logo de NutrIA junto al título, centrado con el texto */
+.resumen-logo {
+    width: 3em;
+    height: 3em;
+    vertical-align: middle;
+}
+
+/* Título del modal: el logo y "Resumen del examen: [nombre]". Un nombre largo baja de línea junto al logo */
+.resumen-titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow-wrap: anywhere;
+}
+
+.resumen-titulo .resumen-logo {
+    flex-shrink: 0;
+}
+
+/* Sin texto del resumen, el estado va solo: centrado en los dos sentidos y más grande */
+.resumen-solo-estado {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 200px;
+    text-align: center;
+}
+
+.resumen-solo-estado .resumen-estado {
+    align-items: center;
+    font-size: 1.05rem;
+    font-weight: 500;
+    margin-bottom: 0;
+}
+
+.resumen-solo-estado .resumen-estado.resumen-neutro,
+.resumen-solo-estado .resumen-estado.resumen-pendiente {
+    color: var(--secondary-color);
+}
+
+/* La barra superior es fija (55 px): "Ver original" lleva la vista al visor sin que la barra lo tape */
+.examenes-visor-card {
+    scroll-margin-top: 70px;
+}
+
+/* Línea de estado: el color sale de la situación, nunca de la descripción */
+.resumen-estado {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--light-text);
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.resumen-estado .spinner-border {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* Espera la relectura: el violeta de la marca "requiere GPU" */
+.resumen-estado.resumen-relectura {
+    color: #5b3cc4;
+}
+
+.resumen-estado.resumen-fallido {
+    color: #a32020;
+}
+
+/* El texto del modelo es texto plano: se conservan sus saltos de línea */
+.resumen-texto {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    color: var(--text-color);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 0 0 12px 0;
+}
+
+/* Aviso de IA, siempre junto al texto. Naranjo si la lectura es de calidad baja, como el aviso del lector */
+.resumen-aviso {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: #f5f5f5;
+    border-left: 4px solid #9e9e9e;
+    border-radius: 6px;
+    color: var(--secondary-color);
+    font-size: 0.8rem;
+    padding: 8px 10px;
+}
+
+.resumen-aviso .bi {
+    color: #555555;
+    line-height: 1.3;
+}
+
+.resumen-aviso p {
+    margin: 0;
+}
+
+.resumen-aviso p + p {
+    margin-top: 4px;
+}
+
+.resumen-aviso-calidad-baja {
+    background: #fff1e6;
+    border-left-color: #f0903c;
+}
+
+.resumen-aviso-calidad-baja .bi {
+    color: #a14a00;
+}
+
+/* Consulta fallida o detenida: texto y enlace para reanudarla */
+.resumen-pausa {
+    color: var(--light-text);
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+}
+
+/* Botón del resumen en la lista, en la columna de la fecha. Sin resumen, solo el logo en gris, que
+   igual se puede apretar: el modal explica el motivo */
+.examenes-lado {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.btn-ver-resumen {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px 2px 6px;
+    white-space: nowrap;
+}
+
+.btn-ver-resumen.sin-resumen {
+    padding: 2px 6px;
+    opacity: 0.5;
+}
+
+.btn-ver-resumen.sin-resumen:hover {
+    opacity: 0.8;
+}
+
+.btn-ver-resumen-logo {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    background: url('../img/nutria-logo.png') center / contain no-repeat;
+}
+
+.btn-ver-resumen.sin-resumen .btn-ver-resumen-logo {
+    filter: grayscale(1);
+}
+
+/* Aviso de un resumen que quedó listo con la página abierta: un toast de Bootstrap abajo al centro, por
+   encima del modal, con el logo de NutrIA, el texto centrado, "Ver resumen" y el botón para cerrarlo.
+   Opaco: el de Bootstrap es semitransparente y dejaría ver la lista de atrás */
+.resumen-listo {
+    --bs-toast-max-width: min(400px, calc(100vw - 32px));
+    background-color: var(--white);
+    border: none;
+    border-left: 5px solid var(--accent-color);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+}
+
+.resumen-listo-cuerpo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    color: var(--text-color);
+    font-size: 0.95rem;
+}
+
+.resumen-listo-cuerpo .btn-ver-resumen-logo {
+    width: 30px;
+    height: 30px;
+}
+
+.resumen-listo-texto {
+    flex: 1;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.resumen-listo-ver {
+    flex-shrink: 0;
+    white-space: nowrap;
+}

@@ -1,0 +1,77 @@
+/* Botones de la cabecera de la ficha y modal de datos personales */
+
+/* Los botones quedan centrados entre el nombre del paciente y el borde derecho de la tarjeta:
+   el avatar y el nombre ocupan solo su ancho (basePerfil.css les da flex: 1) y los botones el resto */
+.profile-header .avatar-section {
+  flex: 0 1 auto;
+}
+
+.perfil-acciones {
+  flex: 0 1 auto;
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+
+.perfil-accion {
+  display: inline-block;
+  text-decoration: none;
+  color: var(--secondary-color);
+  background: var(--white);
+  font-weight: 500;
+  padding: 8px 14px;
+  border: 1px solid var(--primary-color);
+  border-radius: 6px;
+  transition: all 0.3s;
+}
+
+.perfil-accion i {
+  margin-right: 6px;
+}
+
+.perfil-accion:hover:not(:disabled) {
+  color: #0d6efd;
+  background: #f0f7ff;
+}
+
+.perfil-accion:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Aviso que reemplaza a la contraseña provisoria cuando el paciente ya la cambió */
+.datos-aviso-contrasena {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #f0f7ff;
+  border: 1px solid #000;
+  border-radius: 6px;
+  color: var(--secondary-color);
+  text-align: center;
+}
+
+.datos-aviso-contrasena[hidden] {
+  display: none;
+}
+
+/* El segundo título usa mt-4, que gana por !important */
+.datos-paciente-body .section-title {
+  margin-top: 0;
+  margin-bottom: 20px;
+  padding-bottom: 8px;
+}
+
+/* A la altura del texto de los títulos, que bdCrud.css (cargado en base.html) corre 10px */
+.datos-paciente-body .basic-info-item {
+  padding-left: 10px;
+}
+
+.datos-paciente-body .form-label {
+  margin-bottom: 10px;
+}

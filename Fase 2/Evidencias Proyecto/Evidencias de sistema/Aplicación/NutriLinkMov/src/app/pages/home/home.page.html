@@ -1,0 +1,69 @@
+<ion-header class="ion-padding-top">
+  <ion-toolbar class="toolbar">
+    <ion-title class="titulo-head">Home</ion-title>
+    <ion-buttons slot="end">
+      <ion-button id="present-alert" expand="block" color="danger">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<!-- Bienvenida a Paciente -->
+<ion-content [fullscreen]="true">
+  <div class="panel-uno">
+    <h1>Hola {{ datosUsuarios.primer_nombre }} {{ obtenerEmojiGenero() }} !!</h1>
+  </div>
+  <div class="panel-dos">
+    <p>Seleccione una actividad</p>
+      <!-- Menú selección actividad -->
+    <div class="cuadrados">
+      <div class="cuadro azul" (click)="irDatosAntropometricos()">Ver datos antropométricos</div>
+      <div class="cuadro verde" (click)="irPlanNutricional()">Plan nutricional</div>
+      <div class="cuadro amarillo" (click)="irAgendarCita()">Agenda</div>
+      <div class="cuadro celeste" (click)="irExamenes()">Mis exámenes</div>
+    </div>
+  </div>
+
+  <!-- Card para mostrar Mis Nutricionistas -->
+  <ion-card class="mis-nutris">
+    <ion-card-header>
+      <ion-card-title>Mis nutricionistas</ion-card-title>
+    </ion-card-header>
+    <ion-card-content *ngFor="let nutricionista of datosNutris" class="lista-nutris">
+      <!-- Nutricionista -->
+      <ion-item lines="none" class="nutricionista-item" (click)="agendar.abrir(nutricionista)">
+        <ion-thumbnail slot="start">
+          <img [src]="nutricionista.fotoUrl || 'https://ionicframework.com/docs/img/demos/thumbnail.svg'"
+            alt="Foto del nutricionista" />
+        </ion-thumbnail>
+        <ion-label class="ion-text-wrap">
+          <h2 class="ion-text-capitalize">{{ nutricionista.primer_nombre }} {{ nutricionista.apellido_p }}</h2>
+          <p>{{ nutricionista.correo }}</p>
+          <!-- Especialidades -->
+          <div *ngIf="nutricionista.especialidades.length > 0; else sinEspecialidades">
+            <ion-chip *ngFor="let especialidad of nutricionista.especialidades" class="especialidad-chip">
+              {{ especialidad.descripcion }}
+            </ion-chip>
+          </div>
+          <!-- Si no tiene especialidades -->
+          <ng-template #sinEspecialidades>
+            <p><i>Sin especialidades registradas</i></p>
+          </ng-template>
+        </ion-label>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <div (click)="irNutricionistas()">
+    <p class="link-nutris">Ver más nutricionistas</p>
+  </div>
+</ion-content>
+<!-- Alertas -->
+<!-- Alerta para cierre de sesión -->
+<ion-alert trigger="present-alert" header="¿Está seguro que desea cerrar sesión?" [buttons]="confirmButtons"
+  cssClass="cerrar-sesion-alerta"></ion-alert>
+<app-nav-bar></app-nav-bar>
+
+<!-- Modal para agendar cita (componente compartido con Nutricionistas) -->
+<app-agendar-cita-modal #agendar [idPaciente]="id_paciente"></app-agendar-cita-modal>

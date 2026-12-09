@@ -1,0 +1,30 @@
+<ion-header>
+  <ion-toolbar class="toolbar">
+    <ion-title>Añadir alimento</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Cerrar" (click)="cerrar()">
+        <ion-icon slot="icon-only" name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar placeholder="Buscar alimento" (ionInput)="buscar($event)"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <p *ngIf="!busqueda.trim()" class="elegir-ayuda">Escribe el nombre del alimento.</p>
+  <p *ngIf="busqueda.trim() && coincidencias === 0" class="elegir-ayuda">Ningún alimento coincide con la búsqueda.</p>
+  <p *ngIf="coincidencias > maximo" class="elegir-ayuda">Se muestran {{ maximo }} de {{ coincidencias }}. Escribe más para acotar.</p>
+
+  <ion-list *ngIf="resultados.length > 0" lines="full">
+    <ion-item *ngFor="let resultado of resultados; trackBy: porId" [button]="!resultado.yaEsta" [disabled]="resultado.yaEsta"
+      (click)="elegir(resultado)">
+      <ion-label class="ion-text-wrap">
+        <h3>{{ resultado.alimento.nombre_alimento }}</h3>
+        <p *ngIf="resultado.porcion">{{ resultado.porcion }}</p>
+        <p *ngIf="resultado.yaEsta">Ya está en este tiempo de comida</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>
